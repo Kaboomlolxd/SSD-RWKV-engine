@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Georgia}
+\setsansfont{Arial}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue,pdftitle={Decode, compute and reuse: Packed weights on a CPU},pdfauthor={Jincheng Shen}}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\sffamily\bfseries\color{MidnightBlue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{MidnightBlue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\itshape}{\thesubsubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gray} SSD-RWKV research manuscripts}
+\fancyhead[R]{\small\sffamily\color{gray} Jincheng Shen}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setlength{\headheight}{14pt}
+\begin{document}
+\begin{center}
+{\Huge\sffamily\bfseries\color{MidnightBlue} Decode, compute and reuse: Packed weights on a CPU}\\[0.55em]
+{\large\sffamily Jincheng Shen}\\
+{\small\sffamily SSD-RWKV Engine project · October 2026}
+\end{center}
+\vspace{0.5em}
+\begin{abstract}
+We compare grouped U8 and LUT2 execution on three real RWKV-7 matrices. Across 18 tested matrix/codec/group settings, the current decoder has a lower median than its retained reference, and packed matrix-vector multiplication has a lower median than decode-plus-multiply. We then compare decode once and dense reuse against repeated packed computation. The first tested reuse count favoring decode once varies by codec and shape. These warm in-memory measurements describe a local memory/time tradeoff, with no end-to-end inference or SSD performance claim.
+\end{abstract}
+\vspace{0.5em}
+\section{Introduction}
+
+\noindent A compact model file does not imply fast inference. A runtime may decode each tensor before computing, retain decoded tensors in RAM, or compute directly from packed weights. Each choice trades memory against work. The best choice depends on how often the same weights are reused.
+
+\noindent This draft compares those choices using the project's existing grouped codecs and native CPU kernels. The contribution is an explicit measurement of the execution tradeoff on real model matrices. It separates the cost of decoding from the cost of multiplying an already decoded matrix.
+\section{Execution paths}
+
+\noindent Grouped U8 stores a local minimum and maximum with eight-bit indices. LUT2 stores four learned values with two-bit indices. The retained U8 reference builds element-to-group indices and gathers the metadata. The current decoder reshapes full groups and broadcasts their metadata across rows. The retained LUT2 reference loops through groups in Python. The current implementation performs the grouped lookup in larger array operations.
+
+\noindent We measure five paths: the retained decoder, the current decoder, current decode followed by matrix-vector multiplication, the native packed matrix-vector kernel, and multiplication with a previously decoded matrix. The last path pays the RAM cost in advance. The packed path reads the compact payload and accumulates the output without constructing a full dense weight matrix for that call.
+
+\noindent We force the existing C kernel for packed execution and make no engine changes. All decoded destinations and input vectors use FP32. This removes destination dtype conversion as a difference between the retained and current decoders.
+\section{Evaluation}
+
+\noindent The first experiment tests three real matrices, two codecs and group sizes 64, 128 and 256. Nine alternating samples of three calls each compare five paths. Current U8 decoders beat their retained references by 5.7 to 7.1 times; LUT2 decoders by 3.6 to 6.8 times. The LUT2 reference contains a Python group loop, so this is an implementation comparison.
+
+\noindent The follow-up fixes group size 128 and tests 1, 2, 4, 8, 16 and 32 uses. One path executes each input directly from packed weights. The other decodes once into FP32 and reuses that matrix. Each sequence receives the same input vectors. Eleven alternating samples time two sequences each. Decode and allocation are included once in every retained sequence.
+
+\noindent Table 1. First tested reuse count with a lower decode-once median.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+\toprule
+Matrix / codec & Dense MB & First win & Retained / packed at 32 uses \\
+\midrule
+Attention key / U8 & 2.36 & 32 & 0.973 \\
+Attention key / LUT2 & 2.36 & 4 & 0.220 \\
+FFN key / U8 & 9.44 & None <=32 & 1.346 \\
+FFN key / LUT2 & 9.44 & 4 & 0.131 \\
+FFN value / U8 & 9.44 & None <=32 & 1.450 \\
+FFN value / LUT2 & 9.44 & 4 & 0.124 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\noindent A ratio below one favors decode once. Counts are discrete tested values, not exact transition points. Warm payload and code-path caches are common to both paths.
+\section{Results}
+
+\noindent Already decoded resident multiplication remains faster than packed computation in the first experiment. Paying the initial decode changes the comparison for short sequences. The follow-up directly measures that tradeoff rather than inferring it from separate component medians.
+
+\noindent The largest packed-versus-decoded relative L2 output difference in the follow-up is 1.15e-06. This checks execution agreement against decoded weights, rather than quantization error against the original weights.
+\section{Interpretation and limits}
+
+\noindent LUT2 has smaller packed payloads but a larger compute penalty in the tested C kernel. Dense reuse can therefore repay its decode cost after fewer uses. The memory price remains the full FP32 matrix. A runtime should use measured total sequence cost and a memory budget when deciding what to retain.
+
+\noindent The experiment uses one CPU, one architecture and in-memory payloads. It excludes SSD reads, whole-block activation work, changing cache pressure and request arrivals. BLAS configuration and thread count can change the crossover. The retained references are internal implementations rather than tuned external competitors.
+
+\noindent The next comparison should measure complete blocks at a fixed process memory cap and include a tuned external low-bit kernel. The current evidence supports a local routing decision and provides raw measurements for that comparison.
+\section{Related work and conclusion}
+
+\noindent LUT-GEMM already studies low-bit lookup-based multiplication [1]. FlexGen and LLM in a flash study scheduling and access under memory constraints [2, 3]. This study contributes RWKV CPU measurements of the decode, compute and reuse choices. A small weight representation is useful only when its access path fits the workload.
+\section{Reproducibility}
+
+\noindent Run from the repository root in PowerShell after placing the author's local experiment archive at \texttt{\$S}. These are the commands used for the reported result. They rerun the experiment and write outputs under the ignored study folder. The tested engine revision is \texttt{8ded4aa7\allowbreak{}f4918438\allowbreak{}31dd750d\allowbreak{}1592cdcb\allowbreak{}5859aa38}. The machine was Windows 11 with an Intel Core Ultra 7 258V, Python 3.14.3, PyTorch 2.13.0+cpu, and OMP/MKL/RWKV thread counts 4/4/1.
+\begin{verbatim}
+$P = ".venv-cpu/Scripts/python.exe"
+$S = "_local_paper_studies/2026-10-21"
+& $P "$S/experiments/run_studies.py" codecs
+& $P "$S/round2/experiments/systems_research.py" reuse
+\end{verbatim}
+
+
+\noindent The experiment scripts, raw outputs, text inputs, and checkpoint access are intentionally not included in this repository. This manuscript is therefore not yet an artifact-complete public reproduction release.
+\section*{References}
+\begingroup\footnotesize
+
+\noindent [1] Park et al. LUT-GEMM: Quantized Matrix Multiplication based on LUTs for Efficient Inference in Large-Scale Generative Language Models. 2022. arXiv:2206.09557. \url{https://arxiv.org/abs/2206.09557}
+
+\noindent [2] Sheng et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU. 2023. arXiv:2303.06865. \url{https://arxiv.org/abs/2303.06865}
+
+\noindent [3] Alizadeh et al. LLM in a flash: Efficient Large Language Model Inference with Limited Memory. 2023. arXiv:2312.11514. \url{https://arxiv.org/abs/2312.11514}
+\endgroup
+\end{document}

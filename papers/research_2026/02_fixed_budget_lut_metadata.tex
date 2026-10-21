@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Georgia}
+\setsansfont{Arial}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue,pdftitle={A fixed metadata budget: Tensor fidelity and recurrent model loss},pdfauthor={Jincheng Shen}}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\sffamily\bfseries\color{MidnightBlue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{MidnightBlue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\itshape}{\thesubsubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gray} SSD-RWKV research manuscripts}
+\fancyhead[R]{\small\sffamily\color{gray} Jincheng Shen}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setlength{\headheight}{14pt}
+\begin{document}
+\begin{center}
+{\Huge\sffamily\bfseries\color{MidnightBlue} A fixed metadata budget: Tensor fidelity and recurrent model loss}\\[0.55em]
+{\large\sffamily Jincheng Shen}\\
+{\small\sffamily SSD-RWKV Engine project · October 2026}
+\end{center}
+\vspace{0.5em}
+\begin{abstract}
+A two-bit codec also spends bytes on local codebooks and corrections. We compare three equal-byte layouts in the existing LUT2 codec. In a paired sample of three matrices and 32 random inputs per matrix, sparse repairs lower weight RMSE by 12.0\% versus FP32 centroids. We then quantize all 72 large block matrices, keeping controls, embedding and output head dense. Each LUT layout uses 244,150,848 logical model bytes. The repaired layout adds 2.977 nats per target in the primary pilot and 2.801 in a midpoint re-evaluation of the same files. The repairs improve this layout in the tested comparisons, but the absolute loss penalty remains large.
+\end{abstract}
+\vspace{0.5em}
+\section{Question and prior work}
+
+\noindent At a fixed encoded size, should a local codebook codec spend its metadata on precise centroids, smaller groups or explicit residual repairs? We examine that choice without changing the decoder or tuning on the evaluation text.
+
+\noindent Learned codebooks and sparse corrections have substantial prior art. AQLM learns additive codebooks; SpQR and SqueezeLLM use sparse treatment of difficult weights [1-3]. RWKVQuant already combines quantization choices for RWKV and optimizes codebooks for element-wise multiplication [4]. This study contributes a controlled comparison of three fixed-record layouts and tests whether their tensor gains survive recurrence.
+\section{Three layouts, equal bytes}
+
+\noindent The baseline uses two-bit indices and four FP32 centroids per 128 weights. It needs 32 index bytes and 16 metadata bytes. The smaller-group layout uses four FP16 centroids per 64 weights. Two such groups use the same 48 bytes per 128 weights.
+
+\noindent The repair layout keeps groups of 128. Its 16 metadata bytes hold four FP16 centroids, two one-byte positions, two FP16 residuals and two reserved bytes. The two largest residual magnitudes receive corrections. All layouts use deterministic groupwise k-means and occupy three effective bits per weight before tensor headers.
+
+\noindent The comparison allocates a fixed metadata rate. It does not match these formats against a trained or activation-calibrated quantizer. U8 and a mixed-role alternative are higher-byte reference points.
+\section{Model-level numerical test}
+
+\noindent Each treatment starts from the original source tensors. We quantize and decode every large two-dimensional block weight, 72 matrices in total, then upload the reconstructed matrices into the native evaluator. Controls and global embedding/head tensors stay dense. No packed model file is created and no quantization certificate is bypassed.
+
+\noindent The pilot uses eight fixed windows from the public WikiText-2 and Penn Treebank test files, 32 context tokens and 128 scored targets each. Every candidate sees the same 1,024 targets. Loss is natural-log next-token loss. The unchanged native FP16 loss is 3.6465 nats.
+
+\noindent Table 1. All selected block matrices quantized. Logical bytes include unchanged dense tensors.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+\toprule
+Representation & Model MB & Delta loss & Mean KL \\
+\midrule
+FP32 g128 & 244.15 & +7.3653 & 5.941 \\
+FP16 g64 & 244.15 & +7.0008 & 6.526 \\
+FP16 + repairs g128 & 244.15 & +2.9771 & 3.063 \\
+U8 g64 & 307.85 & -0.0004 & 0.001 \\
+FFN repairs, attention U8 & 265.38 & +1.0109 & 1.146 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\noindent The three LUT treatments have exactly equal byte totals. The U8 and hybrid rows use larger budgets. They are quality references rather than equal-budget competitors. The byte count excludes pack alignment and describes representation size, not measured process memory.
+
+\noindent Sparse repairs lower loss relative to FP32 g128 in all eight windows. The paired mean difference is -4.388 nats, with a conditional window-bootstrap interval [-5.094, -3.312]. The remaining 2.977-nat penalty shows that dense controls alone do not rescue these uncalibrated block weights.
+\section{Tensor evidence and its limit}
+
+\noindent Table 2. Same three matrices and 32 paired random inputs per matrix; 1,990,680 encoded bytes in each row.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+\toprule
+Layout & Weight RMSE & Output RMSE \\
+\midrule
+FP32 g128 & 0.003803 & 0.12846 \\
+FP16 g64 & 0.003642 & 0.12276 \\
+FP16 + repairs g128 & 0.003347 & 0.11359 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+
+\noindent Repairs give the lowest aggregate tensor error in this sample. A separate historical 12-tensor sample shows the same ordering. Random normal inputs omit the real activation distribution. The full-block text test is the stronger check of the current codec as a model representation.
+\section{Limits and next step}
+
+\noindent The midpoint replication uses the same files and candidates at new window locations. FP32 g128 adds +7.6823 nats; repairs add +2.8008 [+2.4597, +3.1489]. Repairs improve in all eight windows, but the absolute penalty remains large.
+
+\noindent Two selected-text pilots on one checkpoint limit this result; training overlap is unknown. The study lacks direct RWKVQuant or calibrated baselines. A stronger comparison needs separate calibration text, role-aware precision and matched full-model bytes. No deployment-quality or speed claim follows.
+\section{Reproducibility}
+
+\noindent Run from the repository root in PowerShell after placing the author's local experiment archive at \texttt{\$S}. These are the commands used for the reported result. They rerun the experiment and write outputs under the ignored study folder. The tested engine revision is \texttt{8ded4aa7\allowbreak{}f4918438\allowbreak{}31dd750d\allowbreak{}1592cdcb\allowbreak{}5859aa38}. The machine was Windows 11 with an Intel Core Ultra 7 258V, Python 3.14.3, PyTorch 2.13.0+cpu, and OMP/MKL/RWKV thread counts 4/4/1.
+\begin{verbatim}
+$P = ".venv-cpu/Scripts/python.exe"
+$S = "_local_paper_studies/2026-10-21"
+& $P "$S/experiments/paired_lut_quality.py"
+& $P "$S/round2/experiments/quality_research.py" corpus
+& $P "$S/round3/experiments/replication.py"
+& $P "$S/round3/experiments/analyze_replication.py"
+\end{verbatim}
+
+
+\noindent The experiment scripts, raw outputs, text inputs, and checkpoint access are intentionally not included in this repository. This manuscript is therefore not yet an artifact-complete public reproduction release.
+\section*{References}
+\begingroup\footnotesize
+
+\noindent [1] Egiazarian et al. Extreme Compression of Large Language Models via Additive Quantization. 2024. arXiv:2401.06118. \url{https://arxiv.org/abs/2401.06118}
+
+\noindent [2] Dettmers et al. SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression. 2023. arXiv:2306.03078. \url{https://arxiv.org/abs/2306.03078}
+
+\noindent [3] Kim et al. SqueezeLLM: Dense-and-Sparse Quantization. 2023. arXiv:2306.07629. \url{https://arxiv.org/abs/2306.07629}
+
+\noindent [4] Xu et al. RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization. 2025. arXiv:2505.03803. \url{https://arxiv.org/abs/2505.03803}
+\endgroup
+\end{document}

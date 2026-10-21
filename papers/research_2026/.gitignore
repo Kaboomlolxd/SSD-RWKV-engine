@@ -1,0 +1,7 @@
+*.aux
+*.log
+*.build.log
+*.out
+*.toc
+*.xdv
+/review/

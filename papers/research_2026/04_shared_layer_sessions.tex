@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Georgia}
+\setsansfont{Arial}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue,pdftitle={One layer, several sessions: Shared-weight recurrent inference on a CPU},pdfauthor={Jincheng Shen}}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{parskip}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\titleformat{\section}{\large\sffamily\bfseries\color{MidnightBlue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{MidnightBlue}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\sffamily\itshape}{\thesubsubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{gray} SSD-RWKV research manuscripts}
+\fancyhead[R]{\small\sffamily\color{gray} Jincheng Shen}
+\fancyfoot[C]{\small\sffamily\thepage}
+\setlength{\headheight}{14pt}
+\begin{document}
+\begin{center}
+{\Huge\sffamily\bfseries\color{MidnightBlue} One layer, several sessions: Shared-weight recurrent inference on a CPU}\\[0.55em]
+{\large\sffamily Jincheng Shen}\\
+{\small\sffamily SSD-RWKV Engine project · October 2026}
+\end{center}
+\vspace{0.5em}
+\begin{abstract}
+A recurrent runtime can load a layer once and advance several session states before releasing it. We evaluate that schedule through one API: repeated singleton generate\_batch calls versus a shared generate\_batch call. Five alternating pairs at each size generate eight tokens per session. At four sessions, median total time changes from 16.493 to 4.658 seconds, a 3.54-fold ratio. All decoded output text matches. These warm-cache native measurements support sharing layer preparation across sessions, with limits on latency and physical storage claims.
+\end{abstract}
+\vspace{0.5em}
+\section{Introduction}
+
+\noindent Independent sessions use the same model weights and different recurrent states. A conventional session-at-a-time schedule repeatedly walks the model for each session. A layer-at-a-time schedule can load one layer, apply it to all active sessions and then continue. The change is useful when loading or preparing weights is expensive relative to the extra session computation.
+
+\noindent The project has implementations in ChatRWKV and the native rwkv.cpp backend. The native route shares the Python-side layer schedule and calls the existing per-layer evaluator for each session. It does not require one large matrix multiplication over a batch. This makes shared loading available even when the backend exposes a session-oriented layer interface.
+\section{Mechanism}
+
+\noindent Each session owns its recurrent state and current activation. At a decoding step, the runtime loads the next layer once, then advances each session through that layer with its own state. After all layers finish, each session chooses its next token independently. Greedy decoding should therefore produce the same output as separate execution when arithmetic order within a session is preserved.
+
+\noindent Prompt prefill uses a related layer-outer schedule. Prompts can have different lengths. The runtime retains separate activations and recurrent states, and shares ordinary layer weights. Token-dependent lookup rows, including those used by the DeepEmbed paths elsewhere in the project, remain session-specific. This draft measures ordinary RWKV-7; it makes no new DeepEmbed throughput claim.
+
+\noindent The mechanism reduces repeated layer preparation across sessions. It does not reduce each session's arithmetic or promise that a user's first token arrives sooner. Admission, deadlines and fairness need a serving policy above this schedule.
+\section{Evaluation through the same API}
+
+\noindent We use the dense BF16 0.1B runtime pack, the native backend and one loaded engine. Prefetch, decoded provider retention and disk decoding caches are disabled. Each size receives singleton and shared warm-up calls. Timing includes prompt prefill and eight generated tokens per session, while excluding engine load.
+
+\noindent Independent service calls generate\_batch([prompt]) once per session. Shared service calls generate\_batch(prompts) once for the group. Five paired repeats alternate order for one, two and four sessions. Both conditions use the same public entry point, backend and retained engine. This controls the different API paths in the first experiment.
+
+\noindent Table 1. Total time for all sessions, five paired repeats.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+\toprule
+Sessions & Singleton calls, s & Shared call, s & Ratio \\
+\midrule
+1 & 4.404 & 4.495 & 0.98x \\
+2 & 8.227 & 4.119 & 2.00x \\
+4 & 16.493 & 4.658 & 3.54x \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Results}
+
+\noindent The paired four-session speed ratios range from 3.03 to 3.82. All fifteen pairs return matching decoded text. This is output-text parity through the public API; it is not a separate claim about raw token-ID equality.
+
+\noindent Logical streamed-byte counters at four sessions are 5804.7 MB summed over singleton calls and 1451.2 MB for a shared call. These are engine counters, not measured physical SSD traffic. The raw per-call metrics are preserved.
+\section{Interpretation and limits}
+
+\noindent The result survives a common API and a reused engine. The one-session control shows the residual variability of that comparison. Larger groups amortize layer preparation, but the experiment does not isolate every fixed call cost within the scheduler.
+
+\noindent The small pack fits in the page cache. Native layer-cache occupancy reaches 15,114,240 bytes while provider counters report zero retained bytes. These counters do not measure physical SSD traffic. The comparison concerns warm streaming and staging, and cannot establish scaling with SSD bandwidth or model size.
+
+\noindent All sessions arrive together and use short fixed-length requests. Aggregate completion time omits admission delay, per-session first-token latency, fairness and cancellation. Continuous arrivals and unequal session lengths are the next useful workloads. A scheduler ablation that disables sharing within the same native implementation would further isolate the mechanism.
+\section{Related work and conclusion}
+
+\noindent FlexGen already uses scheduling and batching to amortize movement [1]. PagedAttention addresses memory use and sharing for Transformer sessions [2]. The project applies layer sharing to separate recurrent states. This study supplies matched native evidence for that implementation, without claiming that weight-stationary batching is new.
+\section{Reproducibility}
+
+\noindent Run from the repository root in PowerShell after placing the author's local experiment archive at \texttt{\$S}. These are the commands used for the reported result. They rerun the experiment and write outputs under the ignored study folder. The tested engine revision is \texttt{8ded4aa7\allowbreak{}f4918438\allowbreak{}31dd750d\allowbreak{}1592cdcb\allowbreak{}5859aa38}. The machine was Windows 11 with an Intel Core Ultra 7 258V, Python 3.14.3, PyTorch 2.13.0+cpu, and OMP/MKL/RWKV thread counts 4/4/1.
+\begin{verbatim}
+$P = ".venv-cpu/Scripts/python.exe"
+$S = "_local_paper_studies/2026-10-21"
+& $P "$S/round2/experiments/systems_research.py" batching
+\end{verbatim}
+
+
+\noindent The experiment scripts, raw outputs, text inputs, and checkpoint access are intentionally not included in this repository. This manuscript is therefore not yet an artifact-complete public reproduction release.
+\section*{References}
+\begingroup\footnotesize
+
+\noindent [1] Sheng et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU. 2023. arXiv:2303.06865. \url{https://arxiv.org/abs/2303.06865}
+
+\noindent [2] Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. 2023. arXiv:2309.06180. \url{https://arxiv.org/abs/2309.06180}
+\endgroup
+\end{document}
