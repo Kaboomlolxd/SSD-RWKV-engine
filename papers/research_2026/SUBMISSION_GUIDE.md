@@ -1,0 +1,59 @@
+# Zenodo and arXiv submission guide
+
+## Prepared records
+
+Use three related Zenodo records if separate citations are useful:
+
+1. The main technical report, resource type **Publication / Report**.
+2. The focused precision manuscript, resource type **Publication / Preprint**.
+3. The supporting research artifact, resource type **Dataset**, with its code license described separately.
+
+Two manuscript records plus one artifact record avoid calling the five appendices independent papers. The artifact is shared by both manuscripts. Use related-identifier fields after actual DOIs exist. Do not reuse a manuscript DOI for the artifact. A single collection can group the records later.
+
+Creator for each is **Shen, Jincheng**, person, given name Jincheng, family name Shen. Leave affiliation and ORCID empty. Do not infer a public email from Git configuration.
+
+## Local files
+
+`release/2026-10-22/` contains:
+
+- `zenodo-main-report/` and `zenodo-precision-paper/`: PDF, minimal source archive, draft citation metadata, description and field sheet.
+- `zenodo-artifact/`: evidence ZIP and record field sheet.
+- `arxiv-main-report.zip` and `arxiv-precision-paper.zip`: single-root `main.tex` plus the referenced vector PDF. Each source bundle compiles independently.
+- `research-evidence.zip`: recorded measurements, portable research scripts, offline analysis and guide.
+- `SHA256SUMS.txt`: hashes of prepared submission files.
+
+The field sheets are human review aids, not authenticated Zenodo API payloads. License and publication-date fields remain explicitly pending. Do not feed them blindly to an API. The preparation date is 22 October 2026; it is not an assertion that publication occurred on that date.
+
+## Finalize rights and public identifiers
+
+Choose the manuscript license. `LICENSING_OPTIONS.md` compares the options. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. Zenodo's public metadata terms and the deposited files' licenses are separate.
+
+In a Zenodo draft, reserve a real DOI if you want it in the paper before publication. Add only that actual DOI to the manuscript availability section, rebuild, inspect the final PDF and replace the draft file. Set the publication date to the correct first-public date. Once actual records exist, link the artifact and the two manuscripts through related identifiers. The packages currently contain no invented DOI, publisher, venue, acceptance date or arXiv ID.
+
+Check author, rights and record files in the draft, then publish when ready. Selecting a public manuscript license is a consequential release decision. The present preparation has not made that decision for the author.
+
+## arXiv source submission
+
+Submit each source ZIP separately, with pdfLaTeX and `main.tex` as the root. The bibliography is embedded, so no BibTeX/Biber step is needed. There are no font files, native model inputs, shell-escape commands, hidden folders or auxiliary build files in the bundles. The local extracted-bundle compile checks source completeness; arXiv's TeX environment and moderation remain authoritative.
+
+The focused paper fits a machine-learning submission for consideration; **cs.LG** is a reasonable proposed primary category. The systems report may fit **cs.PF** or **cs.DC** depending on the category scope and moderation. These are suggestions, not promises of classification or acceptance. Independent authors can submit, but account endorsement can be required.
+
+Select one of arXiv's accepted manuscript licenses in the submission form. PolyForm is not one of its standard manuscript choices. An arXiv nonexclusive distribution grant does not itself settle the license for a separate Zenodo deposit. Check future journal/funder policies if relevant. arXiv states that a submitted version's license cannot be revoked.
+
+Suggested overlap note for submission comments or cover notes:
+
+> The companion SSD-RWKV technical report summarizes the same recurrent-control precision experiment. This focused manuscript provides its detailed methods and results. The technical report also includes five supporting systems evaluations. The overlapping precision data are not independent replication evidence.
+
+If both are submitted, identify the actual companion ID after assignment. Avoid describing either as peer reviewed unless it later becomes so.
+
+## Reproducibility statement
+
+The offline reanalysis was performed and agrees with the recorded text-loss means and conditional intervals. Native rerun scripts and documented model access are included. We did not perform a fresh native rerun in a clean checkout, recreate the runtime packs or redistribute weights. The manuscripts state those limits. Timing claims remain restricted to the measured CPU host, warm payloads and declared workload.
+
+## Official guidance consulted
+
+- arXiv TeX submission: https://info.arxiv.org/help/submit_tex.html
+- arXiv licenses: https://info.arxiv.org/help/license/index.html
+- arXiv endorsement: https://info.arxiv.org/help/endorsement.html
+- Zenodo create upload: https://help.zenodo.org/docs/deposit/create-new-upload/
+- Zenodo fields and rights: https://help.zenodo.org/docs/deposit/describe-records/

@@ -5,3 +5,6 @@
 *.toc
 *.xdv
 /review/
+/release/
+/artifact_tools/
+__pycache__/

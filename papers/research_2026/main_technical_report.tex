@@ -1,136 +1,329 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.85in]{geometry}
-\usepackage{fontspec}
-\setmainfont{Georgia}
-\setsansfont{Arial}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
 \usepackage{microtype}
-\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{graphicx}
 \usepackage{enumitem}
-\usepackage[dvipsnames]{xcolor}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=MidnightBlue,urlcolor=MidnightBlue,citecolor=MidnightBlue,pdftitle={Memory-conscious recurrent inference: Six mechanisms, evidence, and limits},pdfauthor={Jincheng Shen}}
-\usepackage{fancyhdr}
-\usepackage{titlesec}
-\usepackage{parskip}
-\setlength{\parskip}{5pt}
-\setlength{\emergencystretch}{3em}
-\titleformat{\section}{\large\sffamily\bfseries\color{MidnightBlue}}{\thesection}{0.6em}{}
-\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{MidnightBlue}}{\thesubsection}{0.6em}{}
-\titleformat{\subsubsection}{\normalsize\sffamily\itshape}{\thesubsubsection}{0.6em}{}
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{gray} SSD-RWKV research manuscripts}
-\fancyhead[R]{\small\sffamily\color{gray} Jincheng Shen}
-\fancyfoot[C]{\small\sffamily\thepage}
-\setlength{\headheight}{14pt}
+\usepackage{fvextra}
+\usepackage{placeins}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Jincheng Shen},pdftitle={SSD-RWKV: Architecture and bounded evaluations of memory-conscious recurrent inference}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{3pt}
+\setlist{nosep,leftmargin=*}
+\title{SSD-RWKV: Architecture and bounded evaluations of memory-conscious recurrent inference}
+\author{Jincheng Shen}
+\date{October 2026}
 \begin{document}
-\begin{center}
-{\Huge\sffamily\bfseries\color{MidnightBlue} Memory-conscious recurrent inference: Six mechanisms, evidence, and limits}\\[0.55em]
-{\large\sffamily Jincheng Shen}\\
-{\small\sffamily SSD-RWKV Engine project · October 2026}
-\end{center}
-\vspace{0.5em}
+\maketitle
 \begin{abstract}
-This report organizes six research studies around a common engineering problem: running recurrent language models when model weights, working memory, and request concurrency compete for limited resources. The project combines grouped weight formats, layer streaming, packed matrix execution, session batching, recurrent-state snapshots, and request-aware retention. We summarize the implementation questions and the evidence collected for each mechanism. The strongest result is a controlled study of numerical precision in recurrent control tensors. In two sets of selected windows from the same two public test files, coarse quantization of all controls increases next-token loss; retaining dense normalization reduces that measured change. A fixed-budget two-bit lookup-table layout with sparse repairs improves on its uncorrected counterpart, but still incurs a large loss penalty. The other studies measure local CPU execution, batching, exact continuation, and a cost-based retention planner. These results establish bounded behaviors of one implementation on one checkpoint and host. They do not establish broad model equivalence, general performance gains, or priority over prior art. The report states what is measured, what remains conjectural, and what evidence would be needed for a stronger claim. \textbf{Keywords:} recurrent language models; RWKV; model quantization; lookup tables; CPU inference; streaming; state persistence; memory management
+This technical report describes a recurrent language-model engine that separates weight storage, memory residency, matrix execution and session state. The implementation combines manifest-based weight packs, grouped codecs, layer streaming, shared layer sweeps, exact state persistence and decoded-weight retention policies. We organize six local studies around those decisions. The strongest numerical result concerns recurrent controls in one 0.1B RWKV-7 checkpoint. Keeping normalization dense reduces the measured group-128 U8 loss change from 0.1628 to -0.0021 nats per target on endpoint windows and from 0.1998 to 0.0034 on midpoint windows from the same files. Five supporting evaluations examine equal-byte LUT metadata, packed execution reuse, shared sessions, exact continuation and lifetime-aware promotion. Several findings limit the design: repaired LUTs retain a large loss penalty, promotion heuristics can lose to a simple baseline, and deeper state delta chains increase restore time. The report distinguishes implemented mechanisms from measured behavior and hardware-gated work. It provides reproduction procedures and claim boundaries for one checkpoint and CPU host.
 \end{abstract}
-\vspace{0.5em}
-\section{Scope and central question}
+\section{Introduction}
 
-\noindent The SSD-RWKV engine explores how a recurrent model can execute when storing every weight and every live state tensor in memory is undesirable. Its current design includes resident execution, layer-at-a-time reads, bounded decoded caches, compact grouped representations, native packed kernels, and state save/restore paths. Some features are part of the engine; others are prototypes or experimental policies. Their presence in code is not, by itself, evidence of novelty or usefulness.
+A recurrent model keeps a state whose size is independent of the consumed context length for a fixed architecture. Its weights can still exceed a device's practical memory budget. Concurrent sessions also multiply state storage, while compressed weights introduce decoding costs and numerical error. These costs belong to different parts of the runtime and should be measured separately.
 
-\noindent This report treats the project as a research program rather than a single new algorithm. The common question is whether a runtime can choose where to spend bytes and compute across model representation, tensor role, execution reuse, concurrent sessions, saved state, and request lifetime. Six studies measure one part of that question each. Their results share one small RWKV-7 checkpoint and one CPU host, so the studies should not be read as six independent demonstrations of general effectiveness.
 
-\noindent The public repository documentation describes a broader runtime than the six experiments evaluate. In particular, layer streaming, packed execution, cache tiers, and grouped formats are implementation mechanisms. The scientific claims in this report are restricted to the local measurements summarized below. The related-work review was targeted and is not a complete prior-art search.
-\section{Mechanism map}
-\begin{table}[htbp]
-\centering
-\small
-\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+SSD-RWKV explores those decisions in a single engine. A pack describes how to locate and decode tensors. A provider decides what stays in memory. A backend executes model operations. Session state can be saved and restored independently of the weight store. This separation permits resident, partial-resident and streaming configurations without changing the mathematical model interface.
+
+
+The report has two purposes. It documents the full design, including mechanisms outside the six local experiments. It then states the evidence for six bounded questions, with the five supporting studies in Appendices A through E. A companion paper develops the recurrent-control precision result in detail using the same evidence. We claim no priority for lookup tables, residual quantization, weight offload, batching, state caching or benefit-per-byte selection as general ideas.
+
+
+\section{Related work}
+
+RWKV and RWKV-7 supply the recurrent model family used here \cite{rwkv,rwkv7}. RWKVQuant studies quantization for RWKV, while Quamba and Quamba2 study selective state-space models \cite{rwkvquant,quamba,quamba2}. These are direct context for role-dependent numerical sensitivity. Our control experiment isolates one checkpoint through matched native uploads; it does not compare against their complete methods.
+
+
+Codebooks and sparse corrections have substantial prior work. AQLM studies additive quantization; SpQR and SqueezeLLM combine compressed representations with exceptional values \cite{aqlm,spqr,squeezellm}. LUT-GEMM studies lookup-based matrix execution \cite{lutgemm}. Our equal-byte layouts and CPU reuse measurements examine implementation choices within that broader space.
+
+
+FlexGen and LLM in a flash study model execution across constrained memory and storage \cite{flexgen,flash}. PagedAttention studies serving memory management, and Marconi addresses prefix caching in hybrid language models \cite{paged,marconi}. Their settings differ from this CPU recurrent engine, but they preclude treating offload, shared weight use or prefix caching as new in themselves. This report supplies local evidence rather than a systematic prior-art search or a comparative state-of-the-art evaluation.
+
+
+\section{System architecture}
+
+\subsection{Pack and execution path}
+
+A model pack contains a manifest and weight payloads. Tensor entries record names, shapes, data types, codec identifiers, offsets, byte lengths, alignment and residency. Metadata binds the pack to its checkpoint and runtime assumptions. Optional fields describe shards, stripes or faster shadow representations. The baseline logical path is
+
+
+\begin{center}
+\fbox{\small Weight store}\ $\longrightarrow$\
+\fbox{\small Provider/cache}\ $\longrightarrow$\
+\fbox{\small Staging/codec}\ $\longrightarrow$\
+\fbox{\small Backend/state update}
+\end{center}
+
+The weight store supplies packed records through file-backed or read-based access. The provider serves tensor requests and tracks its owned allocations. Staging either reconstructs a dense tensor or passes a supported packed record to a kernel. The backend updates a session's recurrent state and produces logits. The manifest's physical layout can therefore change independently of the session interface.
+
+
+Resident mode retains model weights. Partial residency retains selected tensors or layers. Streaming mode loads layer payloads as needed. A fixed recurrent state removes growth with context length for that state; it does not make total model or process memory constant with respect to model size, concurrency or cache capacity.
+
+
+\subsection{Grouped formats and numerical safeguards}
+
+Grouped U8 stores an index per element and group extrema. LUT2 stores a two-bit index into four learned values per group. Group size changes both local approximation and metadata cost. FP16 centroids, sparse residual repairs and dense exceptions offer alternative uses of the same metadata budget. The evaluated LUT layouts are described in Appendix A.
+
+
+Quantization policy distinguishes large projection matrices, recurrent controls, embeddings and the vocabulary head. A compact format can be valid at the byte level while giving poor model quality. The implementation therefore has certificate and smoke-gate paths that bind a pack to checkpoint, tokenizer, prompts, format and native ABI. A passing certificate only supports its recorded checks. It is not a guarantee across prompts, trajectories or downstream tasks.
+
+
+\subsection{Memory accounting and reuse}
+
+Packed provider storage, decoded tensors and native backend allocations are distinct. File mappings and the operating system page cache are another domain. Summing a mapped view and its backing payload as separate heap allocations would overstate owned memory. Conversely, reporting a provider cache cap as total process RAM would omit backend and Python allocations.
+
+
+A packed kernel reduces the need for a dense copy, while retaining a decoded tensor can amortize decoding over later uses. The decision depends on codec, shape, host, expected reuse and available bytes. Appendix B measures a local crossover. Appendix E evaluates a planner that charges the one-time promotion cost before crediting future savings.
+
+
+\subsection{Shared sessions and state storage}
+
+For several sessions, a layer-outer, session-inner schedule applies one loaded layer to each session before advancing. It shares weight access while retaining separate recurrent states. The schedule is implemented through the batch generation path. Appendix C compares it with repeated singleton calls through the same API.
+
+
+State parking serializes enough state and model identity to resume a session. An exact delta DAG stores full checkpoints and content-addressed XOR deltas between states. Checkpoint spacing bounds the number of deltas needed for restoration. The native continuation API also carries a pending token. Correct reproduction must preserve whether that token has already been consumed. Appendix D tests serialization and continuation under this convention.
+
+
+\subsection{Scope of implementation}
+
+\begin{center}\small
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+
 \toprule
-Mechanism & Runtime decision & Evidence in this study & Main unresolved question \\
+
+Area & Implementation scope & Evidence in this report \\
+
 \midrule
-Tensor-role precision & Which recurrent controls stay dense when large matrices are compressed? & Family ablations and two selected-window text pilots & Does the pattern hold across checkpoints, corpora, and calibrated methods? \\
-Fixed-budget LUT metadata & Spend equal metadata bytes on larger codebooks, smaller groups, or residual repairs? & Equal-byte layouts, random-input tensor error, full-model loss & Can calibration close the remaining quality gap? \\
-Packed execution and reuse & Decode once and retain a dense matrix, or repeatedly compute from packed data? & CPU timing on three real matrices, six reuse counts & Does the crossover persist in complete inference under RAM and I/O pressure? \\
-Shared-layer sessions & Process several recurrent sessions during one layer sweep? & Same-API paired batching with exact text output & How do arrivals, unequal lengths, tail latency, and fairness change the result? \\
-State continuation and delta storage & Save full states or store exact deltas along a reusable prefix chain? & Bitwise continuation checks, restore and storage measurements & How does this behave under branching workloads, crashes, and long delta chains? \\
-Lifetime-aware promotion & Retain decoded weights only when expected future reuse repays decoding cost? & Measured-cost replay, matrix-level oracle, small GEMV scenarios & Does a live whole-engine policy improve end-to-end latency at equal RAM? \\
+
+CPU native backend & rwkv.cpp path, native bridge, grouped formats & Numerical, batching and state studies on 0.1B \\
+
+CPU reference and synthetic paths & ChatRWKV reference and synthetic infrastructure & Architecture context; no comparative result here \\
+
+Provider and pack management & Resident/partial/streaming, cache tiers, manifests & Used by the batch experiment; no isolated SSD study \\
+
+Pack variants & Shards/stripes, shadow data, overlays, optional compressed stores & Source-level mechanisms; no new benchmark here \\
+
+Additional policies & Adaptive residency, content-addressed stores, drive placement, handoff and telemetry & Implemented or exploratory components; not jointly evaluated \\
+
+Accelerators & CUDA/GDS adapters and other accelerator work depend on hardware and backend support & No accelerator performance claim \\
+
 \bottomrule
-\end{tabularx}
-\end{table}
+
+\end{tabularx}\end{center}
+
+The source map in the artifact guide identifies the relevant modules. A documented mechanism is not evidence that every combination works or that all features improve performance. Historical repository benchmarks remain separate from the measurements below.
 
 
-\noindent The mechanisms occupy different points in one execution path. A compact record is read from storage, decoded or consumed by a packed kernel, and used to update recurrent state. The runtime can retain the decoded matrix for later requests or process several sessions before moving to the next layer. It can also store a session state for exact continuation. A retention policy decides whether a decoded copy is worth its memory. No single experiment evaluates this whole path at once.
-\section{Six studies}
-\subsection{Precision in recurrent controls}
+\section{Evaluation design}
 
-\noindent The first study changes one tensor family at a time while every large matrix remains unchanged. It measures normalization, time-mixing, decay, adaptation, value-mixing, and output-gating tensors in a 0.1B RWKV-7 checkpoint. Across six fixed development prompts and 64 reference-generated transitions, normalization is the most sensitive tested family under the two-bit, group-128 treatment. Its maximum candidate-to-reference KL is 24.687. Adaptation and output gating also show large deviations. These are family-level ablations; they do not identify one causal parameter within each group.
+All six studies use engine revision \path{8ded4aa7f491843831dd750d1592cdcb5859aa38} and one available 0.1B RWKV-7 checkpoint. The host was Windows 11 on an Intel Core Ultra 7 258V. The environment recorded Python 3.14.3, PyTorch 2.13.0+cpu, OMP/MKL/RWKV threads 4/4/1 and seed 20261021. These are shared conditions, so the studies are not independent confirmations across models or machines.
 
-\noindent The text evaluation uses four 32-context, 128-target windows from each of two public files. In the first pilot, U8 group-128 quantization of all controls changes mean next-token loss by +0.1628 nats. A midpoint-window re-evaluation on the same files changes it by +0.1998 nats. Keeping normalization dense changes the corresponding measurements to -0.0021 and +0.0034 nats. The second result's conditional window-bootstrap interval is [+0.0002, +0.0066]. It is a small measured change, not proof of equivalence. Both pilots use eight selected windows on one checkpoint; training-data overlap is unknown.
 
-\noindent The defensible contribution is an implementation-specific sensitivity result: in this checkpoint and grouping, preserving normalization precision removes most of the observed coarse-control loss penalty. RWKVQuant and quantization work for state-space models already establish that recurrent models can have nonuniform sensitivity [1-3]. This study does not establish a new general quantization method.
-\subsection{Fixed-budget LUT metadata}
+The text pilots use four windows from each public preprocessed WikiText-2 and Penn Treebank test file. Every window resets state, consumes 32 context tokens and scores 128 targets. A pilot contains 1,024 targets. Endpoint starts use \path{linspace(0,L-161,4,dtype=int)}. Midpoint starts use \path{floor((i+0.5)*(L-161)/4)}, fixed before reading the follow-up results. Recorded windows contain 161 tokens, of which the first 160 are used. Training overlap is unknown, and no standard whole-corpus perplexity claim follows.
 
-\noindent The second study compares three two-bit layouts with the same logical storage budget: FP32 centroids for groups of 128, FP16 centroids for groups of 64, and FP16 centroids plus two sparse residual repairs for groups of 128. Each uses 244,150,848 logical model bytes when applied to the selected 72 large block matrices and combined with unchanged dense tensors. In a separate sample of three matrices and 32 random inputs per matrix, the repair layout lowers weight RMSE by 12.0\% relative to FP32 group-128 centroids.
 
-\noindent The model-level test gives the more important boundary. The repair layout adds +2.977 nats per target in the first text pilot and +2.801 in midpoint windows from the same files. It improves on the uncorrected FP32 group-128 LUT in all eight windows of each pilot, but remains far from native quality. This is evidence that local residual metadata can help a specific codec at fixed size. It is not evidence that the compressed model is usable. A calibrated comparison at matched total bytes remains necessary. AQLM, SpQR, SqueezeLLM, and RWKVQuant cover closely related codebook or sparse-correction ideas [1, 4-6].
-\subsection{Packed execution and decode reuse}
+Loss contrasts pair the same windows and tokens. Conditional intervals use 5,000 resamples of eight windows, seed 20261021. They quantify sensitivity within those windows rather than population uncertainty or equivalence. Numerical experiments encode and reconstruct selected tensors before dense native upload. They do not measure packed-runtime speed. Timing studies use warm local payloads and their own paired protocols. No experiment establishes physical SSD traffic or a joint system speedup.
 
-\noindent The third study separates decompression time from matrix-vector execution. It compares current decoders with retained reference paths, packed GEMV with decode-then-GEMV, and decode-once dense reuse with repeated packed execution. The initial experiment covers 18 matrix, codec, and group-size settings. A follow-up tests reuse counts of 1, 2, 4, 8, 16, and 32 for three real matrices.
 
-\noindent For LUT2, decode-once dense reuse first has a lower measured median at four uses for all three matrices. For U8, the first tested win is 32 uses for the attention-key matrix and does not occur through 32 uses for the two tested FFN matrices. These are discrete observations from warm in-memory sequences, not exact analytic crossover points. The dense path consumes a full FP32 copy; the packed path has a compute cost. A runtime could use this tradeoff, but the current study does not show an end-to-end speedup under an actual SSD, RAM cap, or concurrent workload.
-\subsection{Shared-layer session execution}
+\section{Recurrent-control precision}
 
-\noindent The fourth study tests layer-outer, session-inner execution: several session states consume the same layer weights before the runtime advances to another layer. It compares repeated singleton calls against a shared call through the same batch API. All paired outputs match as decoded text. The median total-call ratio is about 1.997x for two sessions and 3.541x for four sessions, favoring the shared call in this setup. A one-session comparison is near parity, which shows that the API path and call structure matter.
+The control inventory has 5,435,136 source elements in normalization, time mixing, decay, adaptation, value mixing and output gating. One-family LUT2 interventions leave every large matrix unchanged. Six fixed prompts, each followed for 64 reference-generated transitions, supply 390 positions per treatment. Normalization has the largest tested mean KL, 12.064, and maximum KL, 24.687. Its 56,832 elements are about 1.05\% of the control inventory. Adaptation and output gating also show large deviations. These are family-level observations under one codec.
 
-\noindent The result supports reduced repeated layer work in this local setting. It does not establish per-user latency improvements or request-throughput behavior under arrivals, unequal sequence lengths, SSD contention, or scheduler fairness. Weight-stationary execution and batching are established systems ideas; the project-specific question is their behavior through this engine's recurrent-session API [7, 8].
-\subsection{Exact recurrent-state continuation}
 
-\noindent The fifth study saves and restores recurrent states and checks the next generated continuation. Across 30 comparisons, generated tokens, final logits, and final state bytes match bit for bit. The checks include fresh prefixes, branches, and disk-only restores. A content-addressed delta DAG stores repeated states once and represents some later states relative to earlier states. Longer chains reduce storage but raise restore time.
+The text pilot compares grouped U8 policies. All-control group 128 increases mean loss by +0.1628 nats on endpoint windows and +0.1998 on midpoint windows. Preserving normalization at its dense native reference reduces those values to -0.0021 and +0.0034. The midpoint paired contrast is -0.1964 nats, with conditional interval [-0.2856, -0.1050], and lower loss in seven of eight windows. The endpoint contrast is -0.1649, with interval [-0.1996, -0.1305].
 
-\noindent Across checkpoint intervals 1, 4, and 8, the measured median restore times are 12.1, 170.3, and 413.4 ms. The interval-8 chain reaches depth seven. These measurements expose a real storage/restore tradeoff. The sample mixes selected identities and restore depths, so its p95 is descriptive rather than a production tail estimate. It also does not test crash consistency, concurrent writes, eviction under pressure, or request-level cache hits. Existing snapshot and prefix-cache systems make broad novelty claims inappropriate [8, 9].
-\subsection{Lifetime-aware promotion}
 
-\noindent The sixth study asks whether decoding a packed matrix into resident memory is worthwhile for the expected remaining uses. The planner estimates net benefit as expected future savings minus one-time promotion cost, rejects nonpositive candidates, and applies a byte cap. It tests benefit-per-byte against highest-stall and LRU-order policies. The first replay uses 12 equal-size layers and an exhaustive subset oracle. A follow-up uses three differently sized real matrices, advisory matrix-level planning, and concrete repeated-GEMV scenarios.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/control_precision.pdf}
+\caption{The report and companion paper use the same control evidence. Left: loss changes relative to native FP16. Right: the per-window midpoint effect of preserving normalization at group size 128. Intervals are conditional on the selected windows.}
+\end{figure}
 
-\noindent With heterogeneous LUT2 matrices and accurate reuse forecasts, benefit-per-byte loses to highest-stall in 8 of 24 modeled cases; the maximum oracle gap is 131.421 ms. This counters an easy claim that normalizing by bytes is always better. The replay does not execute live layer promotion in the engine, and its modeled savings omit full request behavior. Cost-aware cache admission is prior work, so the useful result here is a boundary case for this planner, not a new general cache policy [9, 10].
-\section{Shared evaluation design and limits}
+With dense normalization, group 32 gives +0.0019 nats on endpoint windows and -0.0002 on midpoint windows. Its direct contrasts against dense-normalization group 128 have opposite signs and intervals spanning zero. The evidence therefore supports preserving normalization in this configuration; it does not establish a need for finer groups afterward. The endpoint all-U8 group-32 and group-128 dense-normalization treatments were exploratory completions. The midpoint pilot uses the same source files and does not supply an independent-corpus replication.
 
-\noindent The experiments use the repository at commit \texttt{8ded4aa7\allowbreak{}f4918438\allowbreak{}31dd750d\allowbreak{}1592cdcb\allowbreak{}5859aa38}, a local 0.1B RWKV-7 checkpoint, Windows 11, an Intel Core Ultra 7 258V, Python 3.14.3, and PyTorch 2.13.0+cpu. The reported thread settings are OMP/MKL/RWKV = 4/4/1. The two text pilots score 1,024 targets each across eight selected windows, with a 32-token context and state reset at each window. The midpoint rule was specified before the new candidate results were examined.
 
-\noindent Each pilot reports paired candidate loss relative to dense native FP16 and resamples the eight windows. Those intervals describe sensitivity to this selected set. They do not establish a population interval. The second pilot uses the same two files at different window locations; it is not an independent corpus replication. The checkpoint's training overlap with those files is unknown. Neither pilot is standard whole-corpus perplexity.
+The companion paper provides the complete family table, codec details, treatment chronology and precision-specific limitations. Both documents describe the same experiment. Neither establishes broad quality equivalence or a new general quantization algorithm.
 
-\noindent The runtime experiments also have narrow scopes. CPU codec timings use warm in-memory payloads. Batch timings use one loaded engine and do not model cold storage. State restore timings reflect specific saved states and chain depths. Promotion replay uses local measured costs and a small oracle, not a live end-to-end service. No study spans several checkpoints, hardware platforms, or a production request distribution.
-\section{What is and is not new}
 
-\noindent The project brings together model streaming, grouped codecs, packed CPU execution, shared recurrent sweeps, exact state persistence, and cost-aware residency. That integration may be useful engineering. The six studies measure particular behaviors of the integrated code. Neither fact implies that the underlying mechanisms are new in the field.
+\section{Synthesis and open questions}
 
-\noindent The clearest paper-shaped finding is the interaction between tensor role and precision in one recurrent checkpoint. The equal-byte LUT study is potentially useful as a negative result, but its large remaining loss penalty limits a deployment claim. The CPU reuse, batching, exact-state, and promotion studies are best presented as implementation evaluations until they are compared against stronger systems baselines and broader workloads. A novelty claim would require a focused prior-art search for the specific algorithm or system combination, not a search for matching names alone.
+The experiments separate three decisions that a single compression ratio cannot answer. A tensor's numerical role affects whether it should be compressed. The layout determines how bytes are spent on indices, local values and corrections. Execution reuse determines whether decoding is worth retaining in RAM. Concurrency and state storage then add independent scheduling costs.
 
-\noindent These results also do not, by themselves, make a strong patent case. Most are measurements of known classes of mechanism, and several experimental proposals do not beat a simple baseline. A patent would need a concrete, useful, non-obvious implementation with a defensible claim boundary and commercial value. A technical preprint or public repository is more proportionate for establishing a timestamp and demonstrating research ability. Publication can also affect later patent options, so protection questions should be resolved before public release if there is a specific commercialization plan.
-\section{Reproduction and artifact status}
 
-\noindent The complete local study archive contains experiment programs, raw JSON records, environment notes, hashes, and the exact evaluation commands. It remains separate from the public engine repository. This manuscript therefore records the experimental design and source revision, but it is not yet accompanied by an artifact-complete public reproduction bundle. The full archive should be reviewed for licenses and private files before depositing it. The checkpoint itself is not redistributed here; the recorded archive identifies it by hash.
+The supporting results expose useful failures. Equal-byte repairs improve a poor LUT baseline but leave a large loss penalty. Decode-once wins after four measured uses for LUT2 on three matrices, while U8 often has no crossover through 32 uses. Shared sweeps improve completion time for simultaneous short requests, without establishing arrival-time fairness. Exact state restoration succeeds on the tested trajectories, but longer delta chains cost more time. A benefit-per-byte heuristic loses some heterogeneous cases even with an accurate reuse forecast.
 
-\noindent The engine source was not changed for these experiments. The paper package contains the manuscript sources and PDFs only. Before external peer review, publish a versioned research archive with scripts, raw evidence, corpus acquisition/tokenization notes, model access and hash, build instructions, and a short clean-machine reproduction check. Any results that cannot be rerun should be labeled as historical measurements rather than described as reproducible experiments.
+
+These observations do not combine into an end-to-end claim. The quality studies use dense uploads, the kernel studies use isolated matrices, and the promotion study uses replay. A joint evaluation would need a quality-qualified compact pack, an equal process-memory budget, physical I/O counters and complete request traces. It should include unequal lengths, arrivals, cache pressure and tail latency. Larger checkpoints and independent text are needed before generalizing the precision result.
+
+
+\section{Reproduction and availability}
+
+The engine source is at \href{https://github.com/Kaboomlolxd/SSD-RWKV-engine}{the project repository}. A separate prepared research artifact contains immutable JSON evidence, token-window specifications, input hashes, protocol records and adapted experiment scripts. It excludes model weights, native binaries, complete downloaded corpora and state snapshots. Local release candidates have no registered DOI or arXiv identifier at preparation time. Final public deposition and rights metadata remain release steps.
+
+
+The artifact's evidence-only analysis recomputes loss means and paired intervals from per-target records. Run it without a checkpoint or native backend:
+
+
+\begin{Verbatim}[fontsize=\small,breaklines=true]
+python analyze_evidence.py
+\end{Verbatim}
+
+Native reruns use a separate \path{native/} workspace and write there. Set \path{RWKV_RESEARCH_REPO} to a checkout of the measured engine revision. The artifact guide gives model URLs, complete hashes, path overrides, native build requirements and the per-study commands. Appendices A through E identify their commands. Run timing studies sequentially on an idle host. The reported measurements remain the original evidence, not a clean-machine reproduction claim. The evidence-only reanalysis and portable manuscript compilation were performed during this revision.
+
+
+The manuscript and code are separate works for licensing. The engine retains its existing PolyForm Noncommercial license. Release metadata leaves the manuscript and new research-file license choices pending; no license grant is inferred from this draft.
+
+
 \section{Conclusion}
 
-\noindent This project has enough substance for a careful technical report and a plausible early-stage empirical paper. The strongest claim is narrow: on one RWKV-7 checkpoint, coarse quantization of recurrent controls raised loss on selected windows, and retaining dense normalization removed most of the measured increase in a same-file midpoint replication. The repair LUT improved on an equal-size baseline but did not recover model quality. The systems studies reveal tradeoffs and failure cases, not a new universal runtime policy.
+SSD-RWKV separates storage, numerical representation, execution reuse and recurrent session state. Its strongest measured result is a control-precision contrast in one RWKV-7 checkpoint. Five supporting evaluations document local tradeoffs and failures. The current evidence supports specific implementation decisions and reproducible follow-up questions. It does not yet establish a broadly superior inference system.
 
-\noindent That is useful research material. It should be presented as a measured case study, with the limitations beside the results. The next scientific step is independent evaluation across checkpoints and text, followed by stronger baselines and a public artifact archive.
-\section*{References}
-\begingroup\footnotesize
-\begin{enumerate}[leftmargin=*]
-\item Xu et al. “RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization.” arXiv:2505.03803, 2025. \url{https://arxiv.org/abs/2505.03803}
-\item Chiang et al. “Quamba: A Post-Training Quantization Recipe for Selective State Space Models.” arXiv:2410.13229, 2024. \url{https://arxiv.org/abs/2410.13229}
-\item Chiang et al. “Quamba2: A Robust and Scalable Post-training Quantization Framework for Selective State Space Models.” arXiv:2503.22879, 2025. \url{https://arxiv.org/abs/2503.22879}
-\item Egiazarian et al. “Extreme Compression of Large Language Models via Additive Quantization.” arXiv:2401.06118, 2024. \url{https://arxiv.org/abs/2401.06118}
-\item Dettmers et al. “SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression.” arXiv:2306.03078, 2023. \url{https://arxiv.org/abs/2306.03078}
-\item Kim et al. “SqueezeLLM: Dense-and-Sparse Quantization.” arXiv:2306.07629, 2023. \url{https://arxiv.org/abs/2306.07629}
-\item Kwon et al. “Efficient Memory Management for Large Language Model Serving with PagedAttention.” arXiv:2309.06180, 2023. \url{https://arxiv.org/abs/2309.06180}
-\item Sheng et al. “FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU.” arXiv:2303.06865, 2023. \url{https://arxiv.org/abs/2303.06865}
-\item Pan et al. “Marconi: Prefix Caching for the Era of Hybrid LLMs.” arXiv:2411.19379, 2024. \url{https://arxiv.org/abs/2411.19379}
-\item SSD-RWKV Engine, project documentation at revision \texttt{8ded4aa}, October 2026.
-\end{enumerate}
-\endgroup
+
+\clearpage\appendix
+
+\section{Fixed-budget LUT metadata}
+
+\subsection{Question and representation}
+
+Can the same logical storage budget be spent more effectively on local values or residual repairs? The study applies three layouts to 72 large block matrices and leaves controls, embeddings and the vocabulary head dense. Each layout gives 244,150,848 logical model bytes. This includes selected encoded tensors and unchanged dense tensors, without claiming a physical file or process-RAM size.
+
+
+For 128 weights, the two-bit indices occupy 32 bytes. Each layout has another 16 metadata bytes. Four FP32 centroids per group 128 use all 16. Four FP16 centroids per group 64 use two eight-byte tables per 128 weights. The repair layout uses eight centroid bytes, two one-byte repair positions, four FP16 residual bytes and two reserved bytes. Each layout therefore costs three bits per selected weight before headers and padding. A two-bit index is not a two-bit total representation.
+
+
+\subsection{Measurements}
+
+A paired random-input test uses three actual matrices and 32 vectors per matrix. The repair layout lowers aggregate weight RMSE by about 12\% relative to FP32 group-128 centroids. The model-level comparison is more restrictive:
+
+
+\begin{table}[htbp]
+\centering\small
+\caption{LUT loss changes relative to the native model, nats per target. The three LUT layouts have the same logical byte total. The larger U8 reference is not a matched-byte competitor.}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Layout & Endpoint windows & Midpoint windows\\
+\midrule
+FP32 centroids, group 128 & $+7.3653$ & $+7.6823$\\
+FP16 centroids, group 64 & $+7.0008$ & Not evaluated\\
+FP16 centroids and repairs, group 128 & $+2.9771$ & $+2.8008$\\
+U8, group 64, larger reference & $-0.0004$ & $+0.0011$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Repairs have lower loss than the uncorrected FP32 LUT in all eight windows of each pilot. The midpoint paired difference is -4.8815 nats, with conditional interval [-5.1838, -4.5264]. The remaining +2.8008 nats penalty is large. The larger U8 reference uses about 307.85 MB logical bytes. Its small measured change does not validate LUT quality.
+
+
+\subsection{Boundary and reproduction}
+
+This comparison supports a local metadata allocation result, not a usable two-bit model or an improvement over calibrated quantization methods. It needs matched-byte calibrated baselines, independent checkpoints and longer scoring. Use \path{native/experiments/paired_lut_quality.py}, \path{native/round2/experiments/quality_research.py}\ \path{corpus} and \path{native/round3/experiments/replication.py}. Evidence is in \path{fixed_budget_lut.json}, \path{corpus_quality.json} and \path{complementary_replication.json} under the corresponding recorded rounds.
+
+
+\section{Packed execution and decode reuse}
+
+\subsection{Question and protocol}
+
+When does one full decode followed by dense matrix-vector products cost less than repeatedly computing from packed records? The initial scan covers 18 combinations of matrix, codec and group size. The follow-up fixes group 128 and uses \path{blocks.0.att.key.weight}, \path{blocks.5.ffn.key.weight} and \path{blocks.11.ffn.value.weight}. Each codec and matrix is measured at 1, 2, 4, 8, 16 and 32 uses.
+
+
+The paths consume identical input vectors. The retained path includes its decode once per sequence. Each setting has 11 alternating samples and two sequences per sample. Parity checks compare the outputs before timing. Payloads are warm and in memory. Retaining a decoded FP32 matrix adds four bytes per matrix element beyond any packed copy kept by the caller.
+
+
+\subsection{Results and boundary}
+
+For LUT2, the first tested reuse count with a lower decode-once median is four on all three matrices. For U8 it is 32 on the attention key matrix; neither feed-forward matrix shows a win through 32 uses. A first tested win is a discrete observation, not an exact continuous break-even point.
+
+
+These measurements show why a universal decode-and-retain rule is inadequate. They do not measure complete model inference, cold storage, physical SSD bandwidth, eviction pressure or process memory. CPU threading, BLAS, shape and cache warmth can change the result. Run \path{native/experiments/run_studies.py}\ \path{codecs} and \path{native/round2/experiments/systems_research.py}\ \path{reuse}. Raw evidence is \path{codec_execution.json} and \path{reuse_crossover.json}.
+
+
+\section{Shared layer sweeps across sessions}
+
+\subsection{Question and protocol}
+
+Does processing several sessions per loaded layer reduce the total completion time of a fixed simultaneous workload? Both the singleton and shared paths use \path{generate_batch} on the same loaded engine. The singleton path invokes batches of size one sequentially. The shared path submits the same prompts together. The study measures five alternating paired trials at one, two and four sessions, with eight generated tokens per session.
+
+
+\subsection{Results}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Warm shared-session evaluation. Ratio is singleton total median divided by shared total median. The equality check covers decoded text.}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Sessions & Singleton median, s & Shared median, s & Ratio\\
+\midrule
+1 & 4.404 & 4.495 & 0.980\\
+2 & 8.227 & 4.119 & 1.997\\
+4 & 16.493 & 4.658 & 3.541\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Decoded text matches in every recorded paired trial. This timing study does not record sufficient equality evidence to claim token, logit or state identity. Reported logical streamed bytes count provider activity; they are not physical SSD byte measurements. The operating system cache is warm.
+
+
+\subsection{Boundary and reproduction}
+
+The result applies to simultaneous short requests and total workload completion. It does not establish first-token latency, service throughput under arrivals, fairness or production tail behavior. Unequal prompt and output lengths may change the tradeoff. Run \path{native/round2/experiments/systems_research.py}\ \path{batching}. The artifact identifies the exact dense runtime pack by manifest and payload hashes. Evidence is \path{same_api_batch.json} and the derived summary.
+
+
+\section{Exact state continuation and delta storage}
+
+\subsection{Representation and protocol}
+
+The state store uses content-addressed nodes, full checkpoints and exact XOR deltas. Checkpoint intervals 1, 4 and 8 bound maximum delta depth to 0, 3 and 7. Reconstruction must recover every state byte. Model identity and the native pending-token convention are part of the continuation contract.
+
+
+The evaluation records 30 continuation comparisons. Checks cover restored state followed by generated tokens, final logits and final-state bytes, including disk-only restoration and fresh-prefix comparisons. For an independent uninterrupted reference, the fresh-prefix experiment saves state before the final prompt token and marks that token as pending. Treating it as already consumed would make the comparison invalid.
+
+
+\subsection{Results and boundary}
+
+The recorded continuation comparisons match exactly. Median restoration times are approximately 12.1, 170.3 and 413.4 ms for checkpoint intervals 1, 4 and 8. The storage saving is small for the tested states, while deeper chains cost more restore time. Descriptive p95 values mix a small set of identities and repeated warm restores; they are not production tail-latency estimates.
+
+
+Exactness in these tests does not prove crash consistency, concurrent writer safety, behavior under eviction pressure or a favorable compression ratio for other workloads. Nor does it make prefix caching a new general mechanism. Run \path{native/experiments/run_studies.py}\ \path{states} before \path{native/round2/experiments/systems_research.py}\ \path{continuation}, since the latter uses the former's temporary DAGs. Evidence is \path{real_state_storage.json} and \path{state_continuation.json}. State snapshots are excluded from the release candidate and are regenerated during a native rerun.
+
+
+\section{Lifetime-aware decoded-weight promotion}
+
+\subsection{Policy and comparisons}
+
+For a candidate with promotion cost $C$, saved time per future use $s$, predicted remaining uses $N$ and resident size $B$, the planner estimates net benefit $Ns-C$. It rejects nonpositive candidates, orders the rest by benefit per byte and greedily selects within a byte cap. Highest-stall and LRU-order policies use the same profitability filter. This is a heuristic for an indivisible selection problem; it has no optimality guarantee.
+
+
+The first replay uses 12 equal-size layers and enumerates all 4,096 subsets for an oracle. The follow-up uses three differently sized real matrices, 432 policy replays, an eight-subset oracle and eight actual repeated-GEMV scenarios. Costs come from local measurements. The replay remains advisory and does not install a live retention policy into full inference.
+
+
+\subsection{Results and boundary}
+
+Even with an accurate reuse forecast, heterogeneous LUT2 benefit-per-byte loses to highest-stall in eight of 24 comparisons, ties in 14 and wins in two. Maximum oracle regret is 131.421 ms. U8 ties highest-stall in all 24 accurate-forecast comparisons. These results rule out a blanket claim that the ratio heuristic is best. Divisibility, size heterogeneity and forecast error matter.
+
+
+A live policy needs evaluation under an equal process-memory budget, including allocation overhead, interference and complete request latency. The replay does not supply such a result. Run \path{native/experiments/run_studies.py}\ \path{promotion}, then \path{native/round2/experiments/systems_research.py}\ \path{reuse} and \path{native/round2/experiments/systems_research.py}\ \path{promotion}. Evidence is \path{promotion_replay.json}, \path{matrix_promotion.json} and \path{reuse_crossover.json}.
+
+\FloatBarrier
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{rwkv}B. Peng et al. RWKV: Reinventing RNNs for the Transformer Era. 2023. \href{https://arxiv.org/abs/2305.13048}{arXiv:2305.13048}.
+\bibitem{rwkv7}B. Peng et al. RWKV-7 "Goose" with Expressive Dynamic State Evolution. 2025. \href{https://arxiv.org/abs/2503.14456}{arXiv:2503.14456}.
+\bibitem{rwkvquant}Xu et al. RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization. 2025. \href{https://arxiv.org/abs/2505.03803}{arXiv:2505.03803}.
+\bibitem{quamba}Chiang et al. Quamba: A Post-Training Quantization Recipe for Selective State Space Models. 2024. \href{https://arxiv.org/abs/2410.13229}{arXiv:2410.13229}.
+\bibitem{quamba2}Chiang et al. Quamba2: A Robust and Scalable Post-training Quantization Framework for Selective State Space Models. 2025. \href{https://arxiv.org/abs/2503.22879}{arXiv:2503.22879}.
+\bibitem{aqlm}Egiazarian et al. Extreme Compression of Large Language Models via Additive Quantization. 2024. \href{https://arxiv.org/abs/2401.06118}{arXiv:2401.06118}.
+\bibitem{spqr}Dettmers et al. SpQR: A Sparse-Quantized Representation for Near-Lossless LLM Weight Compression. 2023. \href{https://arxiv.org/abs/2306.03078}{arXiv:2306.03078}.
+\bibitem{squeezellm}Kim et al. SqueezeLLM: Dense-and-Sparse Quantization. 2023. \href{https://arxiv.org/abs/2306.07629}{arXiv:2306.07629}.
+\bibitem{lutgemm}Park et al. LUT-GEMM: Quantized Matrix Multiplication based on LUTs for Efficient Inference in Large-Scale Generative Language Models. 2022. \href{https://arxiv.org/abs/2206.09557}{arXiv:2206.09557}.
+\bibitem{flexgen}Sheng et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU. 2023. \href{https://arxiv.org/abs/2303.06865}{arXiv:2303.06865}.
+\bibitem{flash}Alizadeh et al. LLM in a flash: Efficient Large Language Model Inference with Limited Memory. 2023. \href{https://arxiv.org/abs/2312.11514}{arXiv:2312.11514}.
+\bibitem{paged}Kwon et al. Efficient Memory Management for Large Language Model Serving with PagedAttention. 2023. \href{https://arxiv.org/abs/2309.06180}{arXiv:2309.06180}.
+\bibitem{marconi}Pan et al. Marconi: Prefix Caching for the Era of Hybrid LLMs. 2024. \href{https://arxiv.org/abs/2411.19379}{arXiv:2411.19379}.
+\end{thebibliography}
 \end{document}

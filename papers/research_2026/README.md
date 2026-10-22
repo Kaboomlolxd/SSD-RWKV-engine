@@ -1,32 +1,46 @@
-# Research manuscripts
+# SSD-RWKV research manuscripts
 
-This folder contains a six-paper set and one integrating technical report about the RWKV SSD inference project. The PDFs are set as conventional, single-column research manuscripts. Markdown and LaTeX sources are included for editing.
+The current release has two manuscripts by **Jincheng Shen**, with no institutional affiliation:
 
-## Read first
+1. **Main technical report.** [PDF](main_technical_report.pdf), [editable Markdown](sources/main_technical_report.md), [LaTeX](main_technical_report.tex). Architecture, measured scope and five supporting technical evaluations as Appendices A-E.
+2. **Focused precision paper.** [PDF](01_recurrent_control_precision.pdf), [editable Markdown](sources/01_recurrent_control_precision.md), [LaTeX](01_recurrent_control_precision.tex). The strongest matched result, preserving normalization precision in one RWKV-7 checkpoint.
 
-- [Main technical report, PDF](main_technical_report.pdf) · [Markdown](sources/main_technical_report.md) · [LaTeX](main_technical_report.tex)
-- [Recurrent-control precision, PDF](01_recurrent_control_precision.pdf) · [Markdown](sources/01_recurrent_control_precision.md) · [LaTeX](01_recurrent_control_precision.tex)
-- [Fixed-budget LUT metadata, PDF](02_fixed_budget_lut_metadata.pdf) · [Markdown](sources/02_fixed_budget_lut_metadata.md) · [LaTeX](02_fixed_budget_lut_metadata.tex)
-- [Packed execution and reuse, PDF](03_packed_execution_reuse.pdf) · [Markdown](sources/03_packed_execution_reuse.md) · [LaTeX](03_packed_execution_reuse.tex)
-- [Shared-layer sessions, PDF](04_shared_layer_sessions.pdf) · [Markdown](sources/04_shared_layer_sessions.md) · [LaTeX](04_shared_layer_sessions.tex)
-- [Exact state continuation, PDF](05_exact_state_continuation.pdf) · [Markdown](sources/05_exact_state_continuation.md) · [LaTeX](05_exact_state_continuation.tex)
-- [Lifetime-aware promotion, PDF](06_lifetime_aware_promotion.pdf) · [Markdown](sources/06_lifetime_aware_promotion.md) · [LaTeX](06_lifetime_aware_promotion.tex)
-- [Reproduction notes](REPRODUCE.md)
+The five earlier standalone manuscripts are retained under `superseded/2026-10-21/` for history. They are excluded from the current submission packages. The report and focused paper share the precision evidence and disclose this overlap.
 
-The main report maps the project mechanisms to the evidence and open questions. The recurrent-control study has the clearest empirical story. The LUT repair study reports a sizable improvement over its uncorrected same-budget baseline, but the resulting model still has a large loss penalty. The other four studies describe measured systems tradeoffs, not broad performance claims.
+## Release status
 
-## Evidence and release status
+Prepared for Zenodo and arXiv as local release candidates. Nothing in this revision has been uploaded or pushed. There is no DOI, arXiv identifier or acceptance claim. Author name and lack of affiliation are confirmed. ORCID and public contact details are omitted because none was supplied.
 
-All six studies refer to engine commit `8ded4aa7f491843831dd750d1592cdcb5859aa38`. The scripts, raw measurements, text inputs, and checkpoint files remain in the author's separate local archive. The individual manuscripts include the commands that were used and identify this limitation. These files are not yet an artifact-complete reproduction release. Before peer review or an archive deposit, the experiment source and raw evidence need to be reviewed for licenses and sensitive data, then deposited with model access, input hashes, and a clean reproduction guide.
+The manuscript license is still the author's decision. **MIT has not been granted for the new scripts.** The engine retains its existing PolyForm Noncommercial license. See [licensing options](LICENSING_OPTIONS.md) for the difference between copyright licensing, independent implementations and patents.
 
-The author line uses the repository's configured Git author, Jincheng Shen. No institutional affiliation, email, ORCID, or coauthor list was supplied. Confirm authorship, acknowledgments, and affiliation before external distribution. The literature review was targeted rather than systematic. No paper claims that a broad mechanism was invented here.
+[Submission guide](SUBMISSION_GUIDE.md) gives record fields, separate source bundles, overlap notes and the remaining publication steps. [Reproduction guide](REPRODUCE.md) gives input hashes, source access, commands and claim boundaries. The separate evidence ZIP is prepared under the ignored `release/` directory. It contains research scripts and about 10.5 MB of recorded text/JSON before ZIP compression. It contains no model weights or full corpora.
 
-## Build the PDFs
+## Build and prepare
 
-Install a TeX distribution that provides `xelatex`, Georgia, and Arial. From this directory in PowerShell, run:
+The PDFs use standard LaTeX fonts and pdfLaTeX. They do not require Georgia, Arial, XeLaTeX, shell escape or a local bibliography program.
 
 ```powershell
 ./build.ps1
 ```
 
-The build converts the editable Markdown sources and compiles each PDF. It writes intermediate files beside the LaTeX sources; `.gitignore` excludes them.
+The build generates only the two current TeX files from `sources/` and compiles each twice. An existing Python and a TeX distribution with the standard packages in the preamble are needed.
+
+Maintainers who have the ignored original study archive can regenerate the separate evidence candidate and vector figure:
+
+```powershell
+python prepare_release.py --stage
+./build.ps1
+python prepare_release.py --package
+```
+
+The preparation script needs the local ignored `artifact_tools/` scripts, NumPy and ReportLab for offline reanalysis and the vector figure. Experiment and analysis scripts stay in the separate local artifact rather than the GitHub manuscript tree. Downloaded evidence-ZIP users can run the contained analysis without the original local archive. They need only NumPy. Native model reruns have additional dependencies explained in REPRODUCE.md.
+
+## Evidence checked in this revision
+
+- Recomputed text means and intervals from per-target recorded measurements, with explicit window pairing and token hashes.
+- Recomputed the paired precision contrasts and reproduced the recorded continuation-check counts.
+- Generated the figure from the recomputed JSON rather than hand-entered values.
+- Compiled both manuscripts and the extracted arXiv source bundles with pdfLaTeX.
+- Rendered and reviewed every page of the two manuscript PDFs.
+
+No new native inference experiment, clean-machine model reproduction or engine test suite was run in this revision. The engine source and the user's unrelated working-tree changes were preserved. The local ZIP files remain excluded from Git; the manuscript sources, PDFs, guides and small preparation tools are the reviewable repository changes.
