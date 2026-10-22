@@ -1,6 +1,6 @@
 # Publication and software licensing choices
 
-Prepared for Jincheng Shen, 22 October 2026. This is a decision guide, not a new license grant or a legal opinion about an individual dispute. The engine's existing PolyForm Noncommercial 1.0.0 license remains in force. The author's paper-license answer is still pending. MIT has not been applied to the new scripts.
+Prepared for Jincheng Shen, 22 October 2026. This is a decision guide, not a new license grant or a legal opinion about an individual dispute. The engine's existing PolyForm Noncommercial 1.0.0 license remains in force. The author selected CC BY 4.0 for the two current manuscripts on 22 October 2026. MIT has not been applied to the new scripts.
 
 ## The distinction that matters
 
@@ -56,9 +56,9 @@ A patent must satisfy the applicable legal requirements, including novelty and a
 
 For the stated goal of a credible research record and resume evidence, my recommendation is a standard manuscript license and the existing PolyForm software license. CC BY offers the simplest manuscript reuse. An arXiv nonexclusive grant is another option if retaining broad manuscript permissions matters more than reuse convenience. Keep commercial licensing as an option for a useful implementation; the current pilot results do not establish a market or justify a revenue forecast.
 
-## Decision still needed
+## Decision recorded
 
-Choose a manuscript license for each preprint and its Zenodo record. A single shared choice is easiest to manage. Keep the engine and research scripts under the existing PolyForm terms unless the author explicitly chooses otherwise. A permissive license for a small independent analysis script can help replication without licensing the entire engine, but it has not been approved here.
+The two current manuscripts, their editable sources and author-created figures use CC BY 4.0. The notice and scope are recorded in `LICENSE-manuscripts.txt`. The choice applies to the report and focused paper, including the report's appendices. It does not relicense the engine, research scripts, raw evidence, model weights, tokenizer, source corpora or third-party materials. The engine and research scripts remain under the existing PolyForm Noncommercial terms. A permissive license for a small independent analysis script can help replication without licensing the engine, but no MIT grant has been approved.
 
 ## Primary sources consulted
 

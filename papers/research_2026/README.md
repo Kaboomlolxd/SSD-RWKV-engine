@@ -11,7 +11,7 @@ The five earlier standalone manuscripts are retained under `superseded/2026-10-2
 
 Prepared for Zenodo and arXiv as local release candidates. Nothing in this revision has been uploaded or pushed. There is no DOI, arXiv identifier or acceptance claim. Author name and lack of affiliation are confirmed. ORCID and public contact details are omitted because none was supplied.
 
-The manuscript license is still the author's decision. **MIT has not been granted for the new scripts.** The engine retains its existing PolyForm Noncommercial license. See [licensing options](LICENSING_OPTIONS.md) for the difference between copyright licensing, independent implementations and patents.
+Both current manuscripts, their editable manuscript sources and author-created figures are licensed under **CC BY 4.0**, selected by the author on 22 October 2026. See [the manuscript license notice](LICENSE-manuscripts.txt) for scope. The engine, research scripts and build tools retain their existing PolyForm Noncommercial license. No MIT grant has been made. The separate raw-evidence artifact still needs its own data rights statement before public deposit. [Licensing options](LICENSING_OPTIONS.md) explains the distinction between manuscript reuse, code permissions and patents.
 
 [Submission guide](SUBMISSION_GUIDE.md) gives record fields, separate source bundles, overlap notes and the remaining publication steps. [Reproduction guide](REPRODUCE.md) gives input hashes, source access, commands and claim boundaries. The separate evidence ZIP is prepared under the ignored `release/` directory. It contains research scripts and about 10.5 MB of recorded text/JSON before ZIP compression. It contains no model weights or full corpora.
 

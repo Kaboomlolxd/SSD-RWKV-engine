@@ -1,0 +1,31 @@
+Copyright (c) 2026 Jincheng Shen
+
+The following current manuscripts, their editable manuscript sources, and their
+author-created figures are licensed under the Creative Commons Attribution 4.0
+International License (CC BY 4.0):
+
+  SSD-RWKV: Architecture and bounded evaluations of memory-conscious recurrent
+  inference, including Appendices A-E.
+
+  Preserving normalization precision in RWKV-7 control quantization.
+
+License deed: https://creativecommons.org/licenses/by/4.0/
+Full legal terms: https://creativecommons.org/licenses/by/4.0/legalcode
+SPDX identifier: CC-BY-4.0
+
+The grant includes sharing and adaptation, including for commercial purposes,
+subject to attribution, a license link, indication of changes, and the other
+license conditions. This notice identifies the licensed works; the linked
+legal terms govern the grant.
+
+The engine, experiment scripts, analysis scripts, and build/preparation tools
+remain separately licensed under the repository's existing PolyForm
+Noncommercial 1.0.0 terms. This notice does not relicense them. No MIT grant is
+made. Model weights, tokenizer assets, source corpora, and other third-party
+material retain their original rights. The separate raw-evidence artifact
+requires its own data rights statement before public deposit.
+
+This notice applies to the two current manuscripts listed above. It does not
+change the license status of historical files under superseded/.
+
+Manuscript license selected by the author on 22 October 2026.

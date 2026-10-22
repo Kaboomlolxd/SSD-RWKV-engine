@@ -131,3 +131,7 @@ Design/status: `ENGINE.md`, `docs/V1_STREAMING.md`, `docs/SSD_STREAMING_FRONTIER
 ## What this revision actually ran
 
 This revision reran the saved-evidence analysis, regenerated the figures, compiled the two PDFs, and compiled the extracted arXiv source bundles independently. It did not rerun the native model studies or download weights. Exact recorded loss means and intervals agree with per-target reanalysis. The broader limitations in the manuscripts still apply.
+
+## Rights for the manuscripts
+
+The two current manuscripts, their editable source, and author-created figures are licensed under CC BY 4.0. See `LICENSE-manuscripts.txt` in the manuscript package. The engine and research scripts retain PolyForm Noncommercial 1.0.0. Raw evidence and third-party inputs are not silently covered by the manuscript license.

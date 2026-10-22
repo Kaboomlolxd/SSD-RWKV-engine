@@ -62,7 +62,7 @@ def convert(md):
                 block.append(body[i]); i += 1
             out.append('\n'.join(block) if raw else '\\begin{Verbatim}[fontsize=\\small,breaklines=true]\n' + '\n'.join(block) + '\n\\end{Verbatim}')
         elif line == '<!-- appendices -->':
-            flush(); out.append(r'\clearpage\appendix')
+            flush(); out.append(r'\FloatBarrier\appendix')
         elif line.startswith('## '):
             flush(); out.append(r'\section{' + inline(line[3:]) + '}')
         elif line.startswith('### '):
@@ -111,15 +111,25 @@ def document(title, abstract, body, refs):
 \usepackage{placeins}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdfauthor={Jincheng Shen},pdftitle={TITLE}}
+\hypersetup{pdfauthor={Jincheng Shen},pdftitle={TITLE},pdfsubject={Research preprint. Copyright 2026 Jincheng Shen. Manuscript licensed under CC BY 4.0.},pdfkeywords={RWKV-7, recurrent inference, quantization, CC BY 4.0}}
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 \setlist{nosep,leftmargin=*}
 \title{TITLE}
 \author{Jincheng Shen}
-\date{October 2026}
+\date{22 October 2026}
 \begin{document}
 \maketitle
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{\copyright\ 2026 Jincheng Shen. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Software and third-party materials retain their separate licenses.}
+\endgroup
 \begin{abstract}
 ABSTRACT
 \end{abstract}

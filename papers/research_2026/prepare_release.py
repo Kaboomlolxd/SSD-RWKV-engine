@@ -96,10 +96,11 @@ def metadata(slug, kind):
     return {'title':title,'creator':{'given_name':'Jincheng','family_name':'Shen','affiliation':None,'orcid':None},
       'resource_type':kind,'description':abstract,'version':'2026.10 release candidate',
       'keywords':['RWKV-7','recurrent inference','quantization','reproducibility'],
-      'publication_date':None,'license':None,'doi':None,'arxiv_id':None,
-      'pending_fields':['Author manuscript-license decision','Actual first-public date','Real DOI if reserved'],
+      'publication_date':None,'license':'cc-by-4.0','doi':None,'arxiv_id':None,
+      'pending_fields':['Actual first-public date','Real DOI if reserved'],
       'status':'Local candidate. Field sheet, not an API submission payload.',
       'overlap':'The technical report and focused paper share the precision experiment. The other five evaluations are report appendices.',
+      'manuscript_rights':'CC BY 4.0 for this manuscript, its editable source and author-created figures. See LICENSE-manuscripts.txt.',
       'software_rights':'Engine and research scripts retain PolyForm Noncommercial 1.0.0; no MIT grant approved.'}
 
 def package():
@@ -116,9 +117,9 @@ def package():
         copy(PAPER/(slug+'.tex'),stage_dir/'main.tex');copy(PAPER/'figures/control_precision.pdf',stage_dir/'figures/control_precision.pdf')
         archive(RELEASE/('arxiv-'+label+'.zip'),stage_dir,[stage_dir/'main.tex',stage_dir/'figures/control_precision.pdf'])
         dest=RELEASE/('zenodo-'+label);dest.mkdir(exist_ok=True)
-        copy(PAPER/(slug+'.pdf'),dest/(slug+'.pdf'));copy(RELEASE/('arxiv-'+label+'.zip'),dest/'source.zip')
+        copy(PAPER/(slug+'.pdf'),dest/(slug+'.pdf'));copy(RELEASE/('arxiv-'+label+'.zip'),dest/'source.zip');copy(PAPER/'LICENSE-manuscripts.txt',dest/'LICENSE-manuscripts.txt')
         fields=metadata(slug,kind);jsonwrite(dest/'record-fields.json',fields)
-        write(dest/'description.txt',fields['description']+'\n\n'+fields['overlap']+'\n')
+        write(dest/'description.txt',fields['description']+'\n\n'+fields['overlap']+'\n\n'+fields['manuscript_rights']+'\n')
         bib='@misc{shen2026'+label.replace('-','')+',\n  author = {Shen, Jincheng},\n  title = {'+fields['title']+'},\n  year = {2026},\n  note = {Unpublished release candidate; no public identifier assigned}\n}\n'
         write(dest/'CITATION.bib',bib)
         # Remove only this script's earlier draft metadata file, if present.
@@ -131,12 +132,12 @@ def package():
       'creator':{'given_name':'Jincheng','family_name':'Shen','affiliation':None,'orcid':None},'resource_type':'Dataset',
       'description':'Recorded measurements, selected token windows, analysis and native experiment copies supporting the SSD-RWKV technical report and precision paper. Weights, native binaries, full corpora and state snapshots are excluded.',
       'publication_date':None,'doi':None,'status':'Local candidate; human field sheet, not API payload.',
-      'rights':'Research software retains existing PolyForm Noncommercial 1.0.0 terms. Data/record and manuscript rights must be finalized before public deposit. Third-party corpus/checkpoint rights are not granted by this record.',
+      'rights':'Manuscripts are CC BY 4.0, but the evidence records and research software require a separate rights review. Research software retains existing PolyForm Noncommercial 1.0.0 terms. Third-party corpus/checkpoint rights are not granted by this record.',
       'pending_fields':['Public data/record rights statement','Actual first-public date','Reserved DOI and related manuscript identifiers']})
     for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md']:copy(PAPER/name,RELEASE/name)
     jsonwrite(RELEASE/'release-status.json',{'status':'Prepared local candidates; not uploaded','author':'Jincheng Shen','affiliation':None,
       'papers':records,'evidence_archive_bytes':(RELEASE/'research-evidence.zip').stat().st_size,
-      'license_decision_pending':True,'native_clean_machine_rerun':False,'engine_revision':REVISION})
+      'license_decision_pending':False,'artifact_data_rights_pending':True,'native_clean_machine_rerun':False,'engine_revision':REVISION})
     targets=[RELEASE/'research-evidence.zip',RELEASE/'arxiv-main-report.zip',RELEASE/'arxiv-precision-paper.zip',RELEASE/'release-status.json']
     for name in ['zenodo-main-report','zenodo-precision-paper','zenodo-artifact']:targets += filelist(RELEASE/name)
     targets += [RELEASE/name for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md']]

@@ -2,7 +2,7 @@
 
 ## Abstract
 
-This technical report describes a recurrent language-model engine that separates weight storage, memory residency, matrix execution and session state. The implementation combines manifest-based weight packs, grouped codecs, layer streaming, shared layer sweeps, exact state persistence and decoded-weight retention policies. We organize six local studies around those decisions. The strongest numerical result concerns recurrent controls in one 0.1B RWKV-7 checkpoint. Keeping normalization dense reduces the measured group-128 U8 loss change from 0.1628 to -0.0021 nats per target on endpoint windows and from 0.1998 to 0.0034 on midpoint windows from the same files. Five supporting evaluations examine equal-byte LUT metadata, packed execution reuse, shared sessions, exact continuation and lifetime-aware promotion. Several findings limit the design: repaired LUTs retain a large loss penalty, promotion heuristics can lose to a simple baseline, and deeper state delta chains increase restore time. The report distinguishes implemented mechanisms from measured behavior and hardware-gated work. It provides reproduction procedures and claim boundaries for one checkpoint and CPU host.
+This report describes an RWKV-7 inference engine that separates weight storage, memory residency, execution and recurrent session state. It documents pack formats, grouped codecs, layer streaming, shared layer sweeps and state persistence, then evaluates six local questions on one 0.1B checkpoint and CPU host. The strongest result concerns control precision. Preserving normalization at its native value reduces the change in next-token loss under group-128 U8 control quantization from +0.1628 to -0.0021 nats per target on endpoint windows and from +0.1998 to +0.0034 on midpoint windows. Five supporting evaluations find that residual repairs improve an otherwise poor LUT layout, decoded-weight reuse has shape-dependent crossovers, shared sweeps benefit short simultaneous sessions, exact continuation works on tested trajectories, and promotion heuristics can lose to a simpler baseline. These studies use different paths and do not establish an end-to-end speed or memory advantage. The report provides the measured scope and reproduction procedure for each claim.
 
 ## Introduction
 
@@ -59,14 +59,26 @@ State parking serializes enough state and model identity to resume a session. An
 
 ### Scope of implementation
 
-| Area | Implementation scope | Evidence in this report |
-| --- | --- | --- |
-| CPU native backend | rwkv.cpp path, native bridge, grouped formats | Numerical, batching and state studies on 0.1B |
-| CPU reference and synthetic paths | ChatRWKV reference and synthetic infrastructure | Architecture context; no comparative result here |
-| Provider and pack management | Resident/partial/streaming, cache tiers, manifests | Used by the batch experiment; no isolated SSD study |
-| Pack variants | Shards/stripes, shadow data, overlays, optional compressed stores | Source-level mechanisms; no new benchmark here |
-| Additional policies | Adaptive residency, content-addressed stores, drive placement, handoff and telemetry | Implemented or exploratory components; not jointly evaluated |
-| Accelerators | CUDA/GDS adapters and other accelerator work depend on hardware and backend support | No accelerator performance claim |
+```latex
+\begin{table}[!htbp]
+\centering\small
+\caption{System scope. Documented paths are distinguished from paths measured in this report.}
+\label{tab:scope}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.37\linewidth}X@{}}
+\toprule
+Area & Implementation & Evidence here\\
+\midrule
+Native CPU backend & RWKV native bridge and grouped formats & Numerical, batching and state studies on 0.1B\\
+Reference and synthetic paths & ChatRWKV reference; synthetic infrastructure & Architecture context only\\
+Provider and pack management & Resident, partial and streaming modes; cache tiers; manifests & Batch experiment uses the provider; no isolated SSD study\\
+Pack variants & Shards, stripes, shadow data, overlays and compressed stores & Source-level mechanisms; no new benchmark\\
+Additional policies & Adaptive residency, content-addressed stores, placement, handoff and telemetry & Implemented or exploratory; no joint evaluation\\
+Accelerators & CUDA and GDS adapters depend on hardware and backend support & No accelerator result\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+```
 
 The source map in the artifact guide identifies the relevant modules. A documented mechanism is not evidence that every combination works or that all features improve performance. Historical repository benchmarks remain separate from the measurements below.
 
@@ -82,14 +94,15 @@ Loss contrasts pair the same windows and tokens. Conditional intervals use 5,000
 
 The control inventory has 5,435,136 source elements in normalization, time mixing, decay, adaptation, value mixing and output gating. One-family LUT2 interventions leave every large matrix unchanged. Six fixed prompts, each followed for 64 reference-generated transitions, supply 390 positions per treatment. Normalization has the largest tested mean KL, 12.064, and maximum KL, 24.687. Its 56,832 elements are about 1.05% of the control inventory. Adaptation and output gating also show large deviations. These are family-level observations under one codec.
 
-The text pilot compares grouped U8 policies. All-control group 128 increases mean loss by +0.1628 nats on endpoint windows and +0.1998 on midpoint windows. Preserving normalization at its dense native reference reduces those values to -0.0021 and +0.0034. The midpoint paired contrast is -0.1964 nats, with conditional interval [-0.2856, -0.1050], and lower loss in seven of eight windows. The endpoint contrast is -0.1649, with interval [-0.1996, -0.1305].
+The text pilot compares grouped U8 policies. All-control group 128 increases mean loss by +0.1628 nats on endpoint windows and +0.1998 on midpoint windows. Preserving normalization at its dense native reference reduces those values to -0.0021 and +0.0034. The midpoint paired contrast is -0.1964 nats, with conditional interval [-0.2856, -0.1050], and lower loss in seven of eight windows. The endpoint contrast is -0.1649, with interval [-0.1996, -0.1305]. Negative contrasts favor dense normalization. The midpoint residual remains positive, so the result is penalty reduction, not reference equivalence.
 
 ```latex
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/control_precision.pdf}
 \caption{The report and companion paper use the same control evidence. Left: loss changes relative to native FP16. Right: the per-window midpoint effect of preserving normalization at group size 128. Intervals are conditional on the selected windows.}
 \end{figure}
+\FloatBarrier
 ```
 
 With dense normalization, group 32 gives +0.0019 nats on endpoint windows and -0.0002 on midpoint windows. Its direct contrasts against dense-normalization group 128 have opposite signs and intervals spanning zero. The evidence therefore supports preserving normalization in this configuration; it does not establish a need for finer groups afterward. The endpoint all-U8 group-32 and group-128 dense-normalization treatments were exploratory completions. The midpoint pilot uses the same source files and does not supply an independent-corpus replication.
@@ -106,7 +119,7 @@ These observations do not combine into an end-to-end claim. The quality studies 
 
 ## Reproduction and availability
 
-The engine source is at [the project repository](https://github.com/Kaboomlolxd/SSD-RWKV-engine). A separate prepared research artifact contains immutable JSON evidence, token-window specifications, input hashes, protocol records and adapted experiment scripts. It excludes model weights, native binaries, complete downloaded corpora and state snapshots. Local release candidates have no registered DOI or arXiv identifier at preparation time. Final public deposition and rights metadata remain release steps.
+The engine source is at [the project repository](https://github.com/Kaboomlolxd/SSD-RWKV-engine). A separate prepared research artifact contains immutable JSON evidence, token-window specifications, input hashes, protocol records and adapted experiment scripts. It excludes model weights, native binaries, complete downloaded corpora and state snapshots. Local release candidates have no registered DOI or arXiv identifier at preparation time. Public deposition and the evidence artifact's data rights statement remain release steps.
 
 The artifact's evidence-only analysis recomputes loss means and paired intervals from per-target records. Run it without a checkpoint or native backend:
 
@@ -116,7 +129,7 @@ python analyze_evidence.py
 
 Native reruns use a separate `native/` workspace and write there. Set `RWKV_RESEARCH_REPO` to a checkout of the measured engine revision. The artifact guide gives model URLs, complete hashes, path overrides, native build requirements and the per-study commands. Appendices A through E identify their commands. Run timing studies sequentially on an idle host. The reported measurements remain the original evidence, not a clean-machine reproduction claim. The evidence-only reanalysis and portable manuscript compilation were performed during this revision.
 
-The manuscript and code are separate works for licensing. The engine retains its existing PolyForm Noncommercial license. Release metadata leaves the manuscript and new research-file license choices pending; no license grant is inferred from this draft.
+This manuscript, Appendices A-E and its author-created figure are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The engine and research scripts retain their separate PolyForm Noncommercial 1.0.0 terms; third-party inputs retain their original rights. The artifact's raw-evidence data rights statement remains to be finalized before public deposit.
 
 ## Conclusion
 

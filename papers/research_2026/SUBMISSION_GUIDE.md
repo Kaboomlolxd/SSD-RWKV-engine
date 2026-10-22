@@ -22,15 +22,15 @@ Creator for each is **Shen, Jincheng**, person, given name Jincheng, family name
 - `research-evidence.zip`: recorded measurements, portable research scripts, offline analysis and guide.
 - `SHA256SUMS.txt`: hashes of prepared submission files.
 
-The field sheets are human review aids, not authenticated Zenodo API payloads. License and publication-date fields remain explicitly pending. Do not feed them blindly to an API. The preparation date is 22 October 2026; it is not an assertion that publication occurred on that date.
+The field sheets are human review aids, not authenticated Zenodo API payloads. Manuscript rights are set to `cc-by-4.0`; publication-date and identifier fields remain pending. Do not feed them blindly to an API. The preparation date is 22 October 2026; it is not an assertion that publication occurred on that date.
 
 ## Finalize rights and public identifiers
 
-Choose the manuscript license. `LICENSING_OPTIONS.md` compares the options. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. Zenodo's public metadata terms and the deposited files' licenses are separate.
+Use CC BY 4.0 for both manuscript records and copy the scope from `LICENSE-manuscripts.txt`. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. The evidence artifact still needs a separate data/record rights statement. Zenodo's public metadata terms and the deposited files' licenses are separate.
 
 In a Zenodo draft, reserve a real DOI if you want it in the paper before publication. Add only that actual DOI to the manuscript availability section, rebuild, inspect the final PDF and replace the draft file. Set the publication date to the correct first-public date. Once actual records exist, link the artifact and the two manuscripts through related identifiers. The packages currently contain no invented DOI, publisher, venue, acceptance date or arXiv ID.
 
-Check author, rights and record files in the draft, then publish when ready. Selecting a public manuscript license is a consequential release decision. The present preparation has not made that decision for the author.
+Check author, rights and record files in the draft, then publish when ready. The manuscript license has been selected; publication itself, DOI reservation and the artifact data-rights decision remain separate steps.
 
 ## arXiv source submission
 
@@ -38,7 +38,7 @@ Submit each source ZIP separately, with pdfLaTeX and `main.tex` as the root. The
 
 The focused paper fits a machine-learning submission for consideration; **cs.LG** is a reasonable proposed primary category. The systems report may fit **cs.PF** or **cs.DC** depending on the category scope and moderation. These are suggestions, not promises of classification or acceptance. Independent authors can submit, but account endorsement can be required.
 
-Select one of arXiv's accepted manuscript licenses in the submission form. PolyForm is not one of its standard manuscript choices. An arXiv nonexclusive distribution grant does not itself settle the license for a separate Zenodo deposit. Check future journal/funder policies if relevant. arXiv states that a submitted version's license cannot be revoked.
+Select **CC BY 4.0** in arXiv's manuscript-license field. PolyForm is not a manuscript choice. The CC BY grant covers the manuscript and author-created figures identified in `LICENSE-manuscripts.txt`, not the separately licensed engine or third-party inputs. Check future journal/funder policies if relevant. arXiv's license choice for a submitted version cannot be revoked.
 
 Suggested overlap note for submission comments or cover notes:
 

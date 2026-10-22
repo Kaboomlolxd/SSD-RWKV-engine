@@ -12,17 +12,27 @@
 \usepackage{placeins}
 \usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdfauthor={Jincheng Shen},pdftitle={Preserving normalization precision in RWKV-7 control quantization}}
+\hypersetup{pdfauthor={Jincheng Shen},pdftitle={Preserving normalization precision in RWKV-7 control quantization},pdfsubject={Research preprint. Copyright 2026 Jincheng Shen. Manuscript licensed under CC BY 4.0.},pdfkeywords={RWKV-7, recurrent inference, quantization, CC BY 4.0}}
 \setlength{\emergencystretch}{2em}
 \setlength{\parskip}{3pt}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.75}
 \setlist{nosep,leftmargin=*}
 \title{Preserving normalization precision in RWKV-7 control quantization}
 \author{Jincheng Shen}
-\date{October 2026}
+\date{22 October 2026}
 \begin{document}
 \maketitle
+\begingroup
+\renewcommand{\thefootnote}{}
+\footnotetext{\copyright\ 2026 Jincheng Shen. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Software and third-party materials retain their separate licenses.}
+\endgroup
 \begin{abstract}
-Small tensors can have a large numerical effect in recurrent inference. We study six control families in one 0.1B RWKV-7 checkpoint while keeping the large weight matrices unchanged. In a family ablation across 390 fixed prediction positions, group-128 two-bit quantization of normalization produces the largest mean and maximum candidate-to-reference KL divergence. We then compare grouped U8 control policies on two sets of eight selected text windows. Quantizing all controls with group size 128 increases next-token loss by 0.1628 and 0.1998 nats per target. Preserving dense normalization reduces the corresponding changes to -0.0021 and 0.0034. On the second set, the paired reduction is 0.1964 nats, with a conditional window-bootstrap interval of [0.1050, 0.2856]. The experiments identify a checkpoint-specific sensitivity and a simple precision safeguard. They do not establish quality equivalence, packed execution efficiency, or a general quantization method.
+We test whether a small set of normalization tensors should retain its native precision when recurrent controls are quantized. In one 0.1B RWKV-7 checkpoint, normalization accounts for 1.05\% of the tested control elements but produces the largest measured divergence under a one-family-at-a-time two-bit treatment. We then compare grouped eight-bit policies while holding the large matrices and input tokens fixed. Quantizing all controls in groups of 128 increases next-token loss by 0.1628 and 0.1998 nats per target on two sets of eight selected text windows. Preserving normalization reduces these changes to -0.0021 and 0.0034. The second set gives a paired reduction of 0.1964 nats, with a conditional window-bootstrap interval of [0.1050, 0.2856]. The result supports normalization preservation in this configuration. The short windows, shared source files and single checkpoint limit generalization; packed execution efficiency is not measured.
 \end{abstract}
 \section{Introduction}
 
@@ -32,7 +42,7 @@ Recurrent language models update a fixed-size state at each token. Their weights
 This paper asks whether preserving normalization precision can reduce the loss penalty of grouped control quantization in RWKV-7. We first intervene on one control family at a time. We then compare normalization precision and group size while holding the checkpoint, native evaluator, large matrices and input tokens fixed. The unit of evidence is a matched numerical intervention in one implementation.
 
 
-The contribution is an empirical result with explicit limits. Normalization is the most sensitive of the six tested families under the selected two-bit treatment. Keeping it dense removes most of the measured U8 group-128 penalty on both selected-window pilots. Once normalization is preserved, these pilots do not establish a consistent further benefit from changing group size to 32. We provide the treatment inventory, recorded inputs, raw measurements and analysis procedure in a separately prepared research artifact.
+The main result is a paired intervention: preserving normalization removes most of the measured group-128 U8 penalty on both selected-window pilots. A preceding family ablation identifies normalization as the most sensitive of six tested families under the selected two-bit treatment. After normalization is preserved, the pilots show no consistent further benefit from reducing group size to 32. The accompanying artifact records the tensor inventory, input identities, per-target measurements and analysis procedure.
 
 
 \section{Related work}
@@ -58,33 +68,26 @@ A treatment encodes selected source controls, decodes them, converts the reconst
 The inventory contains 5,435,136 source elements. Normalization comprises 56,832 elements, about 1.05\% of the inventory. The six attention time-mixing vectors are concatenated in the engine's native order before treatment. The artifact records each native target and its source element count.
 
 
-\begin{center}\small
-
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-
+\begin{table}[!htbp]
+\centering\small
+\caption{Tested control inventory. Counts refer to source elements before conversion to native tensors. The six time-mixing vectors are combined in the native representation.}
+\label{tab:inventory}
+\begin{tabularx}{\linewidth}{@{}lr>{\raggedright\arraybackslash}X@{}}
 \toprule
-
-Family & Native target pattern \\
-
+Family & Elements & Native targets\\
 \midrule
-
-Normalization & Block normalization weights and biases, including \path{att.ln_x} \\
-
-Time mixing & \path{att.x_rwkvag}, \path{ffn.x_k} \\
-
-Decay & \path{att.w0}, \path{att.w1}, \path{att.w2} \\
-
-Adaptation & \path{att.a0}, \path{att.a1}, \path{att.a2}, \path{att.k_k}, \path{att.k_a}, \path{att.r_k} \\
-
-Value mixing & \path{att.v0}, \path{att.v1}, \path{att.v2} \\
-
-Output gating & \path{att.g1}, \path{att.g2} \\
-
+Normalization & 56,832 & Block normalization weights and biases, including \path{att.ln_x}\\
+Time mixing & 64,512 & \path{att.x_rwkvag}, \path{ffn.x_k}\\
+Decay & 1,188,864 & \path{att.w0}, \path{att.w1}, \path{att.w2}\\
+Adaptation & 1,216,512 & \path{att.a0}, \path{att.a1}, \path{att.a2}, \path{att.k_k}, \path{att.k_a}, \path{att.r_k}\\
+Value mixing & 549,120 & \path{att.v0}, \path{att.v1}, \path{att.v2}\\
+Output gating & 2,359,296 & \path{att.g1}, \path{att.g2}\\
 \bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
 
-\end{tabularx}\end{center}
-
-The family ablation uses four learned LUT2 values per contiguous group of 128 flattened elements. A family is a functional grouping, so its result does not identify a single causal parameter. Nor does a ranking under LUT2 imply the same ranking under every codec.
+The family ablation uses LUT2, a two-bit index into four learned values per contiguous group of 128 flattened elements. Stored values add metadata beyond the two index bits. A family is a functional grouping, so its result does not identify a single causal parameter. A ranking under LUT2 need not hold under another codec.
 
 
 The text pilot uses the engine's grouped U8 min/max codec. For group minimum $a$, maximum $b$ and value $x$, it reconstructs
@@ -111,27 +114,34 @@ The first pilot uses endpoint-spaced starts from \path{linspace(0,}\ \path{L-161
 
 \subsection{Estimation}
 
-For each window we average the 128 target losses and subtract the reference window mean. All reported means weight the eight windows equally. Intervals use 5,000 bootstrap resamples of those eight paired windows, with NumPy generator seed 20261021 and percentile endpoints 2.5\% and 97.5\%. Pairing uses dataset and window identity. The intervals describe sensitivity to the selected windows. They are not population confidence intervals, and an interval spanning zero is not an equivalence test. Tokens within a window are not treated as independent samples.
+For each window we average the 128 target losses. Candidate-minus-reference changes and direct policy contrasts both weight the eight windows equally. The primary contrast is
+
+
+\begin{equation}
+D=\frac{1}{8}\sum_{w=1}^{8}\left(\bar\ell_{w,\text{dense norm},128}-\bar\ell_{w,\text{all U8},128}\right),
+\end{equation}
+
+where negative values favor dense normalization. Intervals use 5,000 bootstrap resamples of the eight paired windows, with NumPy generator seed 20261021 and percentile endpoints 2.5\% and 97.5\%. Pairing uses dataset and window identity. These conditional intervals describe sensitivity to the selected windows, not population confidence or quality equivalence. Tokens within a window are not treated as independent samples.
 
 
 \section{Results}
 
 \subsection{Normalization is the most sensitive tested family}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
 \caption{One control family quantized with LUT2, group size 128. All large matrices remain unchanged. KL is candidate-to-reference. State error is relative L2.}
 \label{tab:families}
-\begin{tabular}{@{}lrrrr@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Family & Elements & Mean KL & Max. KL & Max. state error\\
+Family & Mean KL & Max. KL & Max. state error\\
 \midrule
-Normalization & 56,832 & 12.064 & 24.687 & 1.514\\
-Time mixing & 64,512 & 0.136 & 1.100 & 0.332\\
-Decay & 1,188,864 & 0.061 & 1.875 & 0.310\\
-Adaptation & 1,216,512 & 2.717 & 12.896 & 0.971\\
-Value mixing & 549,120 & 0.149 & 4.970 & 0.483\\
-Output gating & 2,359,296 & 1.098 & 9.972 & 0.478\\
+Normalization & 12.064 & 24.687 & 1.514\\
+Time mixing & 0.136 & 1.100 & 0.332\\
+Decay & 0.061 & 1.875 & 0.310\\
+Adaptation & 2.717 & 12.896 & 0.971\\
+Value mixing & 0.149 & 4.970 & 0.483\\
+Output gating & 1.098 & 9.972 & 0.478\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -142,11 +152,13 @@ Normalization produces the largest mean and maximum KL under this treatment desp
 On the development traces, quantizing all controls with U8 group 128 gives maximum KL 6.4950. Group 32 lowers it to 0.3862. Group 32 with dense normalization gives 0.0119 and maximum relative state error 0.0215. These development results motivated the text policies; they are not an independent validation set.
 
 
+\FloatBarrier
+
 \subsection{Dense normalization reduces the group-128 penalty}
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering\small
-\caption{Change in mean next-token loss, nats per target. Brackets are conditional 95\% window-bootstrap intervals. E marks an exploratory endpoint completion. A dash means not evaluated.}
+\caption{Change in mean next-token loss, nats per target. Brackets are conditional 95\% window-bootstrap intervals. E marks an exploratory endpoint completion only; the midpoint treatment list was fixed before those results were read. A dash means not evaluated.}
 \label{tab:text}
 \begin{tabular}{@{}lrr@{}}
 \toprule
@@ -160,18 +172,19 @@ U8, group 32, dense norm & $+0.0019\ [-0.0016,0.0054]$ & $-0.0002\ [-0.0044,0.00
 \end{tabular}
 \end{table}
 
-Reference mean loss is 3.6465 nats on endpoint windows and 3.4521 on midpoint windows. Keeping normalization dense reduces the group-128 change to a small value on both. The midpoint residual is positive, including its conditional interval. We therefore describe a reduction of the penalty, not its elimination or proof of reference-equivalent quality.
+Reference mean loss is 3.6465 nats on endpoint windows and 3.4521 on midpoint windows. Keeping normalization dense reduces the group-128 change to a small value on both. The midpoint residual remains positive, including its conditional interval. The result is a reduction of the penalty and does not demonstrate reference-equivalent quality.
 
 
 The direct midpoint contrast of dense-normalization group 128 minus all-U8 group 128 is -0.1964 nats, with interval [-0.2856, -0.1050]. Dense normalization has lower loss in seven of eight midpoint windows. It has lower loss in all eight endpoint windows, with paired mean -0.1649 and interval [-0.1996, -0.1305]. This paired contrast is the paper's strongest result.
 
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/control_precision.pdf}
 \caption{Recorded loss contrasts. Left: candidate minus native reference, with conditional window-bootstrap intervals. Right: dense-normalization group 128 minus all-U8 group 128 in each midpoint window. One midpoint window reverses the aggregate direction. WT denotes WikiText-2; PTB denotes Penn Treebank.}
 \label{fig:precision}
 \end{figure}
+\FloatBarrier
 
 \subsection{Finer groups after normalization preservation}
 
@@ -180,7 +193,7 @@ With normalization dense, group 32 minus group 128 has paired mean +0.0040 nats 
 
 \section{Interpretation and limitations}
 
-The matched interventions support a narrow causal statement about this evaluator. Changing the normalization treatment while holding the other control policies fixed substantially changes loss on the selected windows. They do not identify which normalization tensor dominates, whether activation scale explains the effect, or whether recurrence amplifies it. A per-layer analysis and longer trajectories would address those questions.
+The direct policy contrast changes only normalization treatment within a common group-128 configuration. This isolates its effect on the selected-window losses in this evaluator. The family ablation uses a different codec and supplies a diagnostic rather than a numerical explanation of the U8 result. Neither experiment identifies which normalization tensor dominates, whether activation scale explains the effect, or whether recurrence amplifies it. Per-layer interventions and longer trajectories would address those questions.
 
 
 The evidence uses one small checkpoint and one CPU host. The six development prompts are short; text scoring uses 128 targets per reset. The endpoint treatment selection is partly exploratory, and the midpoint windows come from the same two files. There is no independent checkpoint, whole-corpus evaluation, task-accuracy study or calibrated competing-method baseline. The bootstrap does not correct selection bias or establish generalization. Runtime memory, compressed file size and packed inference speed are outside this experiment.
@@ -212,7 +225,10 @@ python native/round3/experiments/replication.py
 The measured system was Windows 11, Intel Core Ultra 7 258V, Python 3.14.3, PyTorch 2.13.0+cpu, with OMP/MKL/RWKV thread counts 4/4/1 and seed 20261021. The checkpoint SHA-256 begins \path{e10d7b1930c2644c}; the full digest and source URL are in the artifact guide. The engine is available at \href{https://github.com/Kaboomlolxd/SSD-RWKV-engine}{the project repository}. Model weights and native binaries are not redistributed in the research artifact.
 
 
-At preparation time the evidence archive and preprint bundles are local release candidates. They have no registered DOI or arXiv identifier. The evidence-only reanalysis was run during manuscript preparation; a clean-machine native rerun was not performed. Public deposition and final rights metadata remain release steps. The companion technical report summarizes the same precision experiments and carries five separate systems evaluations as appendices. The two manuscripts share data and should not be counted as independent studies.
+At preparation time the evidence archive and preprint bundles are local release candidates without a DOI or arXiv identifier. The evidence-only reanalysis was run during manuscript preparation; a clean-machine native rerun was not performed. Public deposition and the artifact's data rights statement remain release steps. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The engine and research scripts retain PolyForm Noncommercial 1.0.0; third-party inputs retain their own terms.
+
+
+The companion technical report summarizes the same precision experiment and includes five systems evaluations as appendices. The two manuscripts share precision data and are not independent studies.
 
 
 \section{Conclusion}
