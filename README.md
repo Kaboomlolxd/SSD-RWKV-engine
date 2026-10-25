@@ -101,6 +101,9 @@ This getting-started path covers RWKV CPU inference. CUDA and other accelerator 
 
 ## Where to read next
 
+For the directory map and cleanup policy, see [`REPO_LAYOUT.md`](REPO_LAYOUT.md)
+and [`docs/REPO_HYGIENE.md`](docs/REPO_HYGIENE.md).
+
 | Question | Document |
 |---|---|
 | What is supported now? | [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) |

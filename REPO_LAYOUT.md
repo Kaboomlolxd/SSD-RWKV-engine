@@ -89,3 +89,7 @@ throughput or structural verification alone.
    architecture/path matrix, evidence boundaries, working-tree risks, and
    production-readiness decision. Keep `PROJECT_STATUS.md` focused on the
    current recommendation rather than duplicating the full audit.
+
+6. Keep generated local output out of the root source view. See
+   [`docs/REPO_HYGIENE.md`](docs/REPO_HYGIENE.md) for the cleanup policy and
+   the list of disposable directories.
