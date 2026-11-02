@@ -1,0 +1,136 @@
+[
+  {
+    "citation_title": [
+      "RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization"
+    ],
+    "citation_author": [
+      "Xu, Chen",
+      "Yue, Yuxuan",
+      "Xu, Zukang",
+      "Hu, Xing",
+      "Yu, Jiangyong",
+      "Chen, Zhixuan",
+      "Zhou, Sifan",
+      "Yuan, Zhihang",
+      "Yang, Dawei"
+    ],
+    "citation_date": [
+      "2025/05/02"
+    ],
+    "abstract": "Abstract: RWKV is a modern RNN architecture with comparable performance to Transformer, but still faces challenges when deployed to resource-constrained devices. Post Training Quantization (PTQ), which is a an essential technique to reduce model size and inference latency, has been widely used in Transformer models. However, it suffers significant degradation of performance when applied to RWKV. This paper investigates and identifies two key constraints inherent in the properties of RWKV: (1) Non-linear operators hinder the parameter-fusion of both smooth- and rotation-based quantization, introducing extra computation overhead. (2) The larger amount of uniformly distributed weights poses challenges for cluster-based quantization, leading to reduced accuracy. To this end, we propose RWKVQuant, a PTQ framework tailored for RWKV models, consisting of two novel techniques: (1) a coarse-to-fine proxy capable of adaptively selecting different quantization approaches by assessing the uniformity and identifying outliers in the weights, and (2) a codebook optimization algorithm that enhances the performance of cluster-based quantization methods for element-wise multiplication in RWKV. Experiments show that RWKVQuant can quantize RWKV-6-14B into about 3-bit with less than 1% accuracy loss and 2.14x speed up.",
+    "id": "2505.03803",
+    "url": "https://arxiv.org/abs/2505.03803"
+  },
+  {
+    "citation_title": [
+      "LLM in a flash: Efficient Large Language Model Inference with Limited Memory"
+    ],
+    "citation_author": [
+      "Alizadeh, Keivan",
+      "Mirzadeh, Iman",
+      "Belenko, Dmitry",
+      "Khatamifard, Karen",
+      "Cho, Minsik",
+      "Del Mundo, Carlo C",
+      "Rastegari, Mohammad",
+      "Farajtabar, Mehrdad"
+    ],
+    "citation_date": [
+      "2023/12/12"
+    ],
+    "abstract": "Abstract: Large language models (LLMs) are central to modern natural language processing, delivering exceptional performance in various tasks. However, their substantial computational and memory requirements present challenges, especially for devices with limited DRAM capacity. This paper tackles the challenge of efficiently running LLMs that exceed the available DRAM capacity by storing the model parameters in flash memory, but bringing them on demand to DRAM. Our method involves constructing an inference cost model that takes into account the characteristics of flash memory, guiding us to optimize in two critical areas: reducing the volume of data transferred from flash and reading data in larger, more contiguous chunks. Within this hardware-informed framework, we introduce two principal techniques. First, \"windowing\" strategically reduces data transfer by reusing previously activated neurons, and second, \"row-column bundling\", tailored to the sequential data access strengths of flash memory, increases the size of data chunks read from flash memory. These methods collectively enable running models up to twice the size of the available DRAM, with a 4-5x and 20-25x increase in inference speed compared to naive loading approaches in CPU and GPU, respectively. Our integration of sparsity awareness, context-adaptive loading, and a hardware-oriented design paves the way for effective inference of LLMs on devices with limited memory.",
+    "id": "2312.11514",
+    "url": "https://arxiv.org/abs/2312.11514"
+  },
+  {
+    "citation_title": [
+      "FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU"
+    ],
+    "citation_author": [
+      "Sheng, Ying",
+      "Zheng, Lianmin",
+      "Yuan, Binhang",
+      "Li, Zhuohan",
+      "Ryabinin, Max",
+      "Fu, Daniel Y.",
+      "Xie, Zhiqiang",
+      "Chen, Beidi",
+      "Barrett, Clark",
+      "Gonzalez, Joseph E.",
+      "Liang, Percy",
+      "R\u00e9, Christopher",
+      "Stoica, Ion",
+      "Zhang, Ce"
+    ],
+    "citation_date": [
+      "2023/03/13"
+    ],
+    "abstract": "Abstract: The high computational and memory requirements of large language model (LLM) inference make it feasible only with multiple high-end accelerators. Motivated by the emerging demand for latency-insensitive tasks with batched processing, this paper initiates the study of high-throughput LLM inference using limited resources, such as a single commodity GPU. We present FlexGen, a high-throughput generation engine for running LLMs with limited GPU memory. FlexGen can be flexibly configured under various hardware resource constraints by aggregating memory and computation from the GPU, CPU, and disk. By solving a linear programming problem, it searches for efficient patterns to store and access tensors. FlexGen further compresses the weights and the attention cache to 4 bits with negligible accuracy loss. These techniques enable FlexGen to have a larger space of batch size choices and thus significantly increase maximum throughput. As a result, when running OPT-175B on a single 16GB GPU, FlexGen achieves significantly higher throughput compared to state-of-the-art offloading systems, reaching a generation throughput of 1 token/s for the first time with an effective batch size of 144. On the HELM benchmark, FlexGen can benchmark a 30B model with a 16GB GPU on 7 representative sub-scenarios in 21 hours. The code is available at  this https URL",
+    "id": "2303.06865",
+    "url": "https://arxiv.org/abs/2303.06865"
+  },
+  {
+    "citation_title": [
+      "Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models"
+    ],
+    "citation_author": [
+      "Cheng, Xin",
+      "Tian, Rui",
+      "Zeng, Wangding",
+      "Dai, Damai",
+      "Chen, Qinyu",
+      "Wang, Bingxuan",
+      "Xie, Zhenda",
+      "Huang, Kezhao",
+      "Yu, Xingkai",
+      "Deng, Chengqi",
+      "Zhou, Shangyan",
+      "Zhao, Chenggang",
+      "Hao, Zhewen",
+      "Li, Yukun",
+      "Zhang, Han",
+      "Zhang, Zhengyan",
+      "Wei, Yixu",
+      "Xu, M. Y",
+      "Zhang, Huishuai",
+      "Zhao, Dongyan",
+      "Liang, Wenfeng"
+    ],
+    "citation_date": [
+      "2026/01/12"
+    ],
+    "abstract": "Abstract: While Mixture-of-Experts (MoE) scales capacity via conditional computation, Transformers lack a native primitive for knowledge lookup, forcing them to inefficiently simulate retrieval through computation. To address this, we introduce conditional memory as a complementary sparsity axis, instantiated via Engram, a module that modernizes classic $N$-gram embedding for O(1) lookup. By formulating the Sparsity Allocation problem, we uncover a U-shaped scaling law that optimizes the trade-off between neural computation (MoE) and static memory (Engram). Guided by this law, we scale Engram to 27B parameters, achieving superior performance over a strictly iso-parameter and iso-FLOPs MoE baseline. Most notably, while the memory module is expected to aid knowledge retrieval (e.g., MMLU +3.4; CMMLU +4.0), we observe even larger gains in general reasoning (e.g., BBH +5.0; ARC-Challenge +3.7) and code/math domains~(HumanEval +3.0; MATH +2.4). Mechanistic analyses reveal that Engram relieves the backbone's early layers from static reconstruction, effectively deepening the network for complex reasoning. Furthermore, by delegating local dependencies to lookups, it frees up attention capacity for global context, substantially boosting long-context retrieval (e.g., Multi-Query NIAH: 84.2 to 97.0). Finally, Engram establishes infrastructure-aware efficiency: its deterministic addressing enables runtime prefetching from host memory, incurring negligible overhead. We envision conditional memory as an indispensable modeling primitive for next-generation sparse models.",
+    "id": "2601.07372",
+    "url": "https://arxiv.org/abs/2601.07372"
+  },
+  {
+    "citation_title": [
+      "A Collision-Free Hot-Tier Extension for Engram-Style Conditional Memory: A Controlled Study of Training Dynamics"
+    ],
+    "citation_author": [
+      "Lin, Tao"
+    ],
+    "citation_date": [
+      "2026/01/23"
+    ],
+    "abstract": "Abstract: We investigate whether high-frequency key collisions are a primary bottleneck in Engram-style conditional memory. To isolate the effect of collisions, we introduce Engram-Nine, a collision-free hot-tier extension that maps the most frequent n-grams through a Minimal Perfect Hash Function (MPHF) while retaining the original multi-head hashed lookup as a cold tier. Under a strictly iso-parameter setup, the collision-free design does not consistently improve validation loss.\n Through route-stratified evaluation (decomposing per-token loss into hot/cold contributions), we uncover a consistent \"hot-to-cold advantage flip\" during training: hot (high-frequency) positions initially have lower loss, but cold positions eventually surpass them. Crucially, collision-free configurations flip earlier than collision-prone baselines, suggesting that collisions act as implicit regularization. We also identify a gating mismatch: the gate learns to favor hot positions early in training, but this preference persists even after the flip, assigning higher weights to positions with higher loss.\n Our findings suggest that improving lookup precision alone does not guarantee better training outcomes. The dominant limitation may lie in gating credit assignment rather than index accuracy, and collision-induced noise may provide beneficial regularization that should not be naively eliminated.",
+    "id": "2601.16531",
+    "url": "https://arxiv.org/abs/2601.16531"
+  },
+  {
+    "citation_title": [
+      "Spectral-Sphere-Constrained Hyper-Connections"
+    ],
+    "citation_author": [
+      "Liu, Zhaoyi",
+      "Zhang, Haichuan",
+      "Li, Ang"
+    ],
+    "citation_date": [
+      "2026/03/21"
+    ],
+    "abstract": "Abstract: Hyper-Connections (HC) extend residual connections into multiple streams, employing residual matrices for cross-stream mixing to enrich model expressivity. However, unconstrained mixing disrupts the identity mapping property intrinsic to the residual connection, causing unstable training. To address this, Manifold-Constrained Hyper-Connections (mHC) and its variants restrict these matrices to be doubly stochastic via Sinkhorn-Knopp (SK) algorithm or permutation-based parameterizations. We reveal three limitations of this doubly stochastic constraint: (1) identity degeneration, where learned matrices collapse around the identity initialization and diminish cross-stream interactions, (2) a expressivity bottleneck, where the doubly stochastic constraint restricts the freedom of the subdominant spectrum of the residual matrices, preventing the model from selectively preserving or attenuating cross-stream variations, and (3) parameterization inefficiencies, manifesting as unstable SK iterations or the factorial-scaling overhead of permutation-based parameterizations. To overcome these flaws, we propose Spectral-Sphere-Constrained Hyper-Connections ($\\mathrm{s}^{2}$HC). By confining residual matrices to a spectral norm sphere, $\\mathrm{s}^{2}$HC restores free control over the subdominant spectrum, enabling the model to selectively preserve or attenuate cross-stream variations. This shift eliminates unstable SK iterations and factorial parameterization, enabling expressive, non-degenerate residual matrices while preserving training stability.",
+    "id": "2603.20896",
+    "url": "https://arxiv.org/abs/2603.20896"
+  }
+]

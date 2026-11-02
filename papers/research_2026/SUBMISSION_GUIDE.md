@@ -2,6 +2,11 @@
 
 ## Prepared records
 
+The packages listed below were prepared on 22 October 2026. They predate the
+30 October follow-up and the current manuscript revision, so they are historical
+release candidates and must not be submitted as the current versions. A new
+package needs updated sources, PDFs, evidence, hashes and an independent audit.
+
 Use three related Zenodo records if separate citations are useful:
 
 1. The main technical report, resource type **Publication / Report**.
@@ -22,15 +27,15 @@ Creator for each is **Shen, Jincheng**, person, given name Jincheng, family name
 - `research-evidence.zip`: recorded measurements, portable research scripts, offline analysis and guide.
 - `SHA256SUMS.txt`: hashes of prepared submission files.
 
-The field sheets are human review aids, not authenticated Zenodo API payloads. Manuscript rights are set to `cc-by-4.0`; publication-date and identifier fields remain pending. Do not feed them blindly to an API. The preparation date is 22 October 2026; it is not an assertion that publication occurred on that date.
+The field sheets are human review aids, not authenticated Zenodo API payloads. Manuscript rights are set to `cc-by-4.0`; the evidence artifact uses the scoped rights statement in `LICENSE-evidence.txt`. Publication-date and identifier fields remain pending. Do not feed them blindly to an API. The preparation date is 22 October 2026; it is not an assertion that publication occurred on that date.
 
 ## Finalize rights and public identifiers
 
-Use CC BY 4.0 for both manuscript records and copy the scope from `LICENSE-manuscripts.txt`. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. The evidence artifact still needs a separate data/record rights statement. Zenodo's public metadata terms and the deposited files' licenses are separate.
+Use CC BY 4.0 for both manuscript records and copy the scope from `LICENSE-manuscripts.txt`. Use the scoped custom rights text from `LICENSE-evidence.txt` for the evidence artifact. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. Zenodo's public metadata terms and the deposited files' licenses are separate.
 
 In a Zenodo draft, reserve a real DOI if you want it in the paper before publication. Add only that actual DOI to the manuscript availability section, rebuild, inspect the final PDF and replace the draft file. Set the publication date to the correct first-public date. Once actual records exist, link the artifact and the two manuscripts through related identifiers. The packages currently contain no invented DOI, publisher, venue, acceptance date or arXiv ID.
 
-Check author, rights and record files in the draft, then publish when ready. The manuscript license has been selected; publication itself, DOI reservation and the artifact data-rights decision remain separate steps.
+Check author, rights and record files in the draft, then publish when ready. The manuscript and evidence rights statements are selected; publication itself and DOI reservation remain separate steps.
 
 ## arXiv source submission
 

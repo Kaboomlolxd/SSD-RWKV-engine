@@ -7,6 +7,15 @@ Files
 - blockpack_engram_paper.tex: rewritten paper draft
 - blockpack_engram_paper.pdf: compiled PDF of the rewritten draft
 - blockpack_demo_small_results.csv: smoke-test output from a small local run
+- blockpack_replication_results.csv: three 5,000-query local-filesystem seeds
+  used in the paper's replication section
+
+The benchmark writes run metadata into every CSV row: seed, layout dimensions,
+key counts, Python version, platform and cache-thrash settings. Treat older
+CSV files without those columns as historical demonstrations rather than
+reproducible measurements. The script supports Windows and Unix hosts; it
+uses the platform's available peak-memory and positional-read APIs and does
+not require the Unix-only ``resource`` or ``os.pread`` interfaces on Windows.
 
 What to compare
 ---------------
@@ -57,3 +66,7 @@ Interpretation
 - If mean latency does not change much but p95/p99 improve, that is still a useful result.
 - If end_to_end_mean_us approaches zero under a realistic overlap window, SSD residency is plausible
   for that tier in that configuration.
+
+The checked-in replication is a Windows local-filesystem result. It confirms
+the read-call reduction, but its latency ordering varies by seed and does not
+establish a real-NVMe or production result.

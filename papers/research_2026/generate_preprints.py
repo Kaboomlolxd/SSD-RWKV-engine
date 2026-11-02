@@ -123,13 +123,13 @@ def document(title, abstract, body, refs):
 \setlist{nosep,leftmargin=*}
 \title{TITLE}
 \author{Jincheng Shen}
-\date{22 October 2026}
+\date{30 October 2026}
 \begin{document}
 \maketitle
-\begingroup
-\renewcommand{\thefootnote}{}
-\footnotetext{\copyright\ 2026 Jincheng Shen. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Software and third-party materials retain their separate licenses.}
-\endgroup
+\begin{center}
+\footnotesize
+\copyright\ 2026 Jincheng Shen. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Software and third-party materials retain their separate licenses.
+\end{center}
 \begin{abstract}
 ABSTRACT
 \end{abstract}

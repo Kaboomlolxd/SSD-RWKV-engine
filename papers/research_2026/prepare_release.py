@@ -81,12 +81,15 @@ def stage():
         dest=ARTIFACT/'recorded/inputs'/(label+'.manifest.sanitized.json'); jsonwrite(dest,data)
         record(source,dest,'only private source_checkpoint path replaced')
     for name in ['analyze_evidence.py','make_figure.py']: copy(PAPER/'artifact_tools'/name,ARTIFACT/name)
-    copy(PAPER/'REPRODUCE.md', ARTIFACT/'README.md'); copy(REPO/'LICENSE',ARTIFACT/'LICENSE-engine-and-scripts.txt')
+    copy(PAPER/'audit_recorded_evidence.py', ARTIFACT/'audit_recorded_evidence.py')
+    copy(PAPER/'REPRODUCE.md', ARTIFACT/'README.md'); copy(REPO/'LICENSE',ARTIFACT/'LICENSE-engine-and-scripts.txt'); copy(PAPER/'LICENSE-evidence.txt', ARTIFACT/'LICENSE-evidence.txt')
     jsonwrite(ARTIFACT/'provenance.json',dict(engine_revision=REVISION,recorded_date='2026-10-21',prepared_date='2026-10-22',
       note='Recorded JSON is copied byte-for-byte. Preexisting local changes were present during measurement; no pristine-checkout native reproduction is claimed. Native copies contain documented portability/input-validation changes. Existing PolyForm software terms are retained; no MIT grant has been approved.', files=provenance))
     subprocess.run([sys.executable,str(ARTIFACT/'analyze_evidence.py')], check=True)
+    subprocess.run([sys.executable,str(ARTIFACT/'audit_recorded_evidence.py')], check=True)
     subprocess.run([sys.executable,str(ARTIFACT/'make_figure.py'),str(ARTIFACT/'analysis/recomputed_summary.json'),str(PAPER/'figures/control_precision.pdf')],check=True)
-    copy(PAPER/'figures/control_precision.pdf',ARTIFACT/'figures/control_precision.pdf')
+    for figure in ['control_precision.pdf','precision_contrasts.pdf','supporting_evidence.pdf']:
+        copy(PAPER/'figures'/figure, ARTIFACT/'figures'/figure)
     print('Staged evidence and figure. Build the manuscripts, then run --package.')
 
 def metadata(slug, kind):
@@ -109,13 +112,16 @@ def package():
     sums(ARTIFACT,filelist(ARTIFACT))
     evidence_paths=[ARTIFACT/'recorded'/name for name in RECORDED]
     evidence_paths += [ARTIFACT/'native'/name for name in SCRIPTS]
-    evidence_paths += [ARTIFACT/name for name in ['analyze_evidence.py','make_figure.py','README.md','LICENSE-engine-and-scripts.txt','provenance.json','SHA256SUMS.txt','analysis/recomputed_summary.json','figures/control_precision.pdf','recorded/inputs/dense.manifest.sanitized.json','recorded/inputs/grouped-u8.manifest.sanitized.json']]
+    evidence_paths += [ARTIFACT/name for name in ['analyze_evidence.py','audit_recorded_evidence.py','make_figure.py','README.md','LICENSE-engine-and-scripts.txt','LICENSE-evidence.txt','provenance.json','SHA256SUMS.txt','analysis/recomputed_summary.json','analysis/rigor_audit.json','figures/control_precision.pdf','figures/precision_contrasts.pdf','figures/supporting_evidence.pdf','recorded/inputs/dense.manifest.sanitized.json','recorded/inputs/grouped-u8.manifest.sanitized.json']]
     archive(RELEASE/'research-evidence.zip',ARTIFACT,evidence_paths)
     records=[]
     for label,slug,kind in [('main-report','main_technical_report','Publication / Report'),('precision-paper','01_recurrent_control_precision','Publication / Preprint')]:
         stage_dir=RELEASE/('arxiv-'+label); stage_dir.mkdir(exist_ok=True)
-        copy(PAPER/(slug+'.tex'),stage_dir/'main.tex');copy(PAPER/'figures/control_precision.pdf',stage_dir/'figures/control_precision.pdf')
-        archive(RELEASE/('arxiv-'+label+'.zip'),stage_dir,[stage_dir/'main.tex',stage_dir/'figures/control_precision.pdf'])
+        copy(PAPER/(slug+'.tex'),stage_dir/'main.tex')
+        required_figures = ['control_precision.pdf','supporting_evidence.pdf'] if label == 'main-report' else ['control_precision.pdf','precision_contrasts.pdf']
+        for figure in required_figures:
+            copy(PAPER/'figures'/figure,stage_dir/'figures'/figure)
+        archive(RELEASE/('arxiv-'+label+'.zip'),stage_dir,[stage_dir/'main.tex']+[stage_dir/'figures'/figure for figure in required_figures])
         dest=RELEASE/('zenodo-'+label);dest.mkdir(exist_ok=True)
         copy(PAPER/(slug+'.pdf'),dest/(slug+'.pdf'));copy(RELEASE/('arxiv-'+label+'.zip'),dest/'source.zip');copy(PAPER/'LICENSE-manuscripts.txt',dest/'LICENSE-manuscripts.txt')
         fields=metadata(slug,kind);jsonwrite(dest/'record-fields.json',fields)
@@ -132,15 +138,15 @@ def package():
       'creator':{'given_name':'Jincheng','family_name':'Shen','affiliation':None,'orcid':None},'resource_type':'Dataset',
       'description':'Recorded measurements, selected token windows, analysis and native experiment copies supporting the SSD-RWKV technical report and precision paper. Weights, native binaries, full corpora and state snapshots are excluded.',
       'publication_date':None,'doi':None,'status':'Local candidate; human field sheet, not API payload.',
-      'rights':'Manuscripts are CC BY 4.0, but the evidence records and research software require a separate rights review. Research software retains existing PolyForm Noncommercial 1.0.0 terms. Third-party corpus/checkpoint rights are not granted by this record.',
-      'pending_fields':['Public data/record rights statement','Actual first-public date','Reserved DOI and related manuscript identifiers']})
-    for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md']:copy(PAPER/name,RELEASE/name)
+      'rights':'Author-created evidence records and derived analysis outputs use the scoped CC BY 4.0 statement in LICENSE-evidence.txt. Research software retains existing PolyForm Noncommercial 1.0.0 terms. Third-party corpus/checkpoint rights are not granted by this record.',
+      'pending_fields':['Actual first-public date','Reserved DOI and related manuscript identifiers']})
+    for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md','LICENSE-evidence.txt']:copy(PAPER/name,RELEASE/name)
     jsonwrite(RELEASE/'release-status.json',{'status':'Prepared local candidates; not uploaded','author':'Jincheng Shen','affiliation':None,
       'papers':records,'evidence_archive_bytes':(RELEASE/'research-evidence.zip').stat().st_size,
-      'license_decision_pending':False,'artifact_data_rights_pending':True,'native_clean_machine_rerun':False,'engine_revision':REVISION})
+       'license_decision_pending':False,'artifact_data_rights_pending':False,'native_clean_machine_rerun':False,'engine_revision':REVISION})
     targets=[RELEASE/'research-evidence.zip',RELEASE/'arxiv-main-report.zip',RELEASE/'arxiv-precision-paper.zip',RELEASE/'release-status.json']
     for name in ['zenodo-main-report','zenodo-precision-paper','zenodo-artifact']:targets += filelist(RELEASE/name)
-    targets += [RELEASE/name for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md']]
+    targets += [RELEASE/name for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md','LICENSE-evidence.txt']]
     sums(RELEASE,sorted(targets))
     print('Prepared',RELEASE)
     for name in ['research-evidence.zip','arxiv-main-report.zip','arxiv-precision-paper.zip']:print(name,(RELEASE/name).stat().st_size,'bytes')

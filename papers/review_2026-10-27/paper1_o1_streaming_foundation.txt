@@ -1,0 +1,288 @@
+
+=== PAGE 1 ===
+From KV Random IOPS to Layer Streaming:
+A Systems Model for SSD-Resident Weights with O(1) Recurrent State
+Jincheng Shen
+25 October 2026
+Abstract
+Commodity SSD offload is often discussed as though large-model inference fails simply because
+NAND is slower than HBM. This paper argues for a narrower systems explanation: the decisive issue
+is the access pattern imposed by the model. Transformer decode on block storage is hostile because
+growing key-value state pushes the storage path toward queue-depth-1 random reads, whereas O(1)
+recurrent-state models restore a sequential layer-streaming regime. We formalize that distinction
+with a simple decode-time model, identify the critical batch point at which compute begins to hide
+storage, and discuss how mixture-of-experts routing can preserve or destroy sequentiality. Evaluation
+combines analytical bounds with a calibrated storage model derived from an io_uring-style SSD path.
+On a representative Gen4 TLC configuration, effective sequential bandwidth reaches 5.85 GB/s at
+queue depth 1 and 6.56 GB/s by queue depth 4, while the random 4 KB regime remains dominated
+by per-read latency. The contribution of the paper is therefore not a claim of end-to-end production
+throughput, but a systems model that explains when SSD-native inference is structurally implausible
+and when it becomes analytically defensible.
+Evidence status.The equations are analytical. The bandwidth points are outputs of a calibrated
+storage model, and the sensitivity figure uses declared scenario inputs rather than a live SSD trace. No
+end-to-end throughput, model-quality, or production deployment claim follows from these numbers.
+1 Introduction
+Large-model inference is usually framed as a memory-capacity problem: HBM is fast, SSD is slow,
+therefore SSD-resident inference is doomed. That framing is too coarse. The more important question
+is what the storage system is being asked to do. Block devices tolerate large sequential reads far
+better than fine-grained, low-queue-depth random lookups. If a model architecture forces the latter,
+SSD-native decode fails for structural reasons. If the architecture permits the former, the problem
+becomes one of bandwidth, overlap, and careful accounting.
+This distinction matters because the cost gap between accelerator memory and flash remains
+extreme. For many research and hobbyist deployments, terabytes of flash are economically realistic
+while large HBM footprints are not. The relevant question is not whether SSD can emulate HBM. It
+cannot. The question is whether a different model family can expose an SSD-friendly access pattern.
+The paper makes three contributions:
+1. It formalizes why Transformer decode is structurally hostile to block storage and why O(1) recurrent-
+state decode changes the dominant I/O path from random lookup to sequential layer streaming.
+2. It introduces a simple but useful storage-native timing model, including a critical batch point that
+explains when storage and compute begin to balance.
+1
+
+=== PAGE 2 ===
+3. It provides a calibrated storage-side evaluation that separates what is analytical from what is
+simulated, instead of collapsing all quantities into a single end-to-end throughput headline.
+2 Background and Problem Statement
+Autoregressive Transformers carry forward a key-value cache whose effective footprint grows with
+sequence length [1]. Even when concrete implementations differ in caching behavior, page layout, or
+prefetch policy, the structural problem remains: long-context decode increasingly depends on revisiting
+prior context rather than advancing through a bounded recurrent state. On block storage, that trend
+pushes the system toward the least favorable operating point.
+LetTrandom denote the latency of a low-depth random 4 KB read. Under the simplifying assumption
+that each context/head access reaches storage independently, the per-token storage-time model is
+Tkv =L·n h ·T random,(1)
+where L is sequence length andnh is the number of heads or equivalent accesses per layer. This is
+not a universal upper bound: caching, paging, batching and locality can reduce the realized cost. Its
+purpose is to expose the scaling pressure under an explicit worst-locality assumption.
+O(1) recurrent-state models such as Mamba and RWKV replace the unbounded cache with a
+fixed-size state update
+ht =f(h t−1,x t,θ).(2)
+The main systems consequence is not merely asymptotic elegance. It is that the dominant external
+traffic shifts back to streamed model weights plus a bounded recurrent state. This changes the storage
+problem from low-depth random IOPS to sequential bandwidth.
+2.1 Traffic units and comparison boundary
+The comparison has three different units that must not be merged. A random lookup count measures
+how many independent storage operations a token induces; sequential bandwidth measures how quickly
+a contiguous layer payload can be transferred; and end-to-end token time also includes compute,
+queueing, host copies and state updates. The paper uses the first two to explain the access pattern
+and does not convert them into a production token-rate claim.
+For a Transformer-like cache path, the simple expressionLnhTrandom is an upper-bound-style
+accounting device: it assumes each head/context access reaches storage independently. Real systems
+may page, batch, cache or compress those accesses. Those optimizations change the constant and
+sometimes the regime, but they do not invalidate the reason for reporting physical lookups separately
+from sequential bytes.
+3 Storage-Native Timing Model
+For a layer-streaming recurrent design, a useful first-order model is
+Tlayer = max(T io,T compute),(3)
+with
+Tio = Wlayer
+BWssd
+(4)
+2
+
+=== PAGE 3 ===
+Table 1: Declared inputs for the analytical sensitivity calculations. These values are scenario parameters,
+not measurements from a deployed model.
+Quantity Value Role in the calculation
+Layer payload 256 MB Illustrative streamed layer size, shared with the compression note
+Random read latency 20µs Low-depth 4 KB scenario value used for the scaling plot
+Attention heads 32 Number of independent lookup streams in the normalized cache path
+GPU rate 50 TFLOP/s Scenario compute ceiling for the critical-batch curve
+Layer work 2 GFLOP/token Scenario arithmetic intensity for one streamed layer
+Bandwidth points 3.93–10.99 GB/s Calibrated effective sequential values from Table 2
+and
+Tcompute = Flayer ·B
+FLOPS gpu
+,(5)
+where Wlayer is the layer payload in bytes,Flayer is the floating-point operation count for one token at
+that layer,BWssd is effective SSD bandwidth, andB is batch size. The model is intentionally simple,
+but it captures the main question for SSD-native inference: once weights are streamed rather than
+randomly chased, is the system limited by storage or by compute?
+Equating the two terms yields an idealized critical batch size,
+B∗ = FLOPS gpu ·W layer
+Flayer ·BW ssd
+,(6)
+which marks the approximate transition between I/O-bound and compute-hidden regimes. The equation
+is not a universal operating rule, but it provides a useful way to reason about when larger batches can
+amortize the storage path.
+3.1 MoE and Access Regularity
+Mixture-of-Experts models complicate the picture because sparse routing can reintroduce randomness.
+The cleanest storage-side mitigation is stripe batching: group tokens by routed expert so that expert
+weights are fetched in larger sequential sweeps rather than scattered micro-reads. This does not
+eliminate routing overhead, but it preserves the main insight of the paper: SSD-native inference is only
+plausible when the runtime protects sequentiality as a first-class invariant.
+4 Evaluation Method
+The paper intentionally combines two evidence classes:
+•Analytical: asymptotic reasoning and the timing model above.
+• Calibrated simulation: storage-pathbehaviorderivedfromanio_uring-stylepathmodel, including
+queue depth, effective NAND bandwidth, and per-command overhead.
+This paper does not claim a full end-to-end 70B deployment. It also does not claim that every
+runtime optimization multiplies independently. Instead, it asks a narrower question: when the dominant
+weight path is sequential, what kind of storage regime becomes available?
+3
+
+=== PAGE 4 ===
+Table 2: Representative calibrated sequential-read configurations from the io_uring simulation model.
+Config QD Raw BW (GB/s) Effective BW (GB/s) Bottleneck
+Gen4 TLC 1 6.03 5.85 PCIe/NAND path
+Gen4 TLC 4 6.79 6.56 PCIe/NAND path
+Gen5 TLC 1 10.33 9.82 NAND
+Gen5 TLC 4 11.64 10.99 NAND
+Azure Lasv4-like 1 4.01 3.93 NAND
+Azure Lasv4-like 4 4.51 4.41 NAND
+Gen4 TLC Gen5 TLC Azure Lasv4-like
+0
+2
+4
+6
+8
+10
+Effective sequential bandwidth (GB/s)
+6.56
+10.99
+4.41
+Calibrated storage model: small queue depth reaches most bandwidth
+QD 1 QD 4
+Figure 1: Effective bandwidth from the calibrated storage model. Queue depth 4 adds bandwidth on
+all three modeled platforms, but queue depth 1 already reaches most of the modeled sequential regime.
+5 Results
+Table 2 summarizes the calibrated storage-side results used in this paper. The important point is not a
+single absolute number, but the shape of the regime change: sequential bandwidth saturates quickly,
+while the random-read regime remains latency-dominated.
+4
+
+=== PAGE 5 ===
+4 6 8 10 12
+Effective sequential bandwidth (GB/s)
+20
+30
+40
+50
+60
+70
+80
+90
+100
+Layer read time (ms)
+Gen4 QD1
+Streaming path: inverse bandwidth
+29 210 211 212 213 214 215
+Context length (tokens)
+214
+215
+216
+217
+218
+219
+220
+Random reads per token (32 heads)
+16,384
+65,536
+262,144
+1,048,576
+Random path: reads grow with context
+500
+750
+1000
+1250
+1500
+1750
+2000
+2250
+2500
+Critical batch (scenario)
+Figure 2: Analytical sensitivity behind the access-pattern argument. Left: a 256 MB layer’s read
+time falls inversely with effective bandwidth; the dashed curve is the critical batch under the declared
+50 TFLOP/s and 2 GFLOP/token scenario. Right: a normalized 32-head random-read path grows
+linearly with context length. These curves are explanatory calculations, not device measurements.
+Three observations follow.
+Sequential saturation arrives early .On the representative Gen4 path, moving from queue depth 1
+to queue depth 4 raises effective bandwidth from 5.85 GB/s to 6.56 GB/s. This suggests that a carefully
+engineered sequential runtime does not need extreme queue depth to reach most of the available storage
+bandwidth.
+Storage remains a bandwidth problem, not an HBM problem.Even the strongest sequential
+regime remains far below accelerator-memory bandwidth. The claim of this paper is therefore not that
+SSD can replace HBM transparently. The claim is narrower: O(1) recurrent-state models expose a
+storage regime that is at least analyzable in terms of bandwidth rather than destroyed by random
+access.
+The right baseline for Transformers is not sequential throughput.A low-depth random
+4 KB regime incurs on the order of tens of microseconds per read. Any design that requires thousands
+of such reads per generated token is immediately hostile to SSD. This is why the access-pattern shift is
+the main contribution of the paper rather than a secondary optimization.
+5.1 Sensitivity and break-even interpretation
+The left panel of Fig. 2 makes the batch assumption visible. With the declared layer work and GPU
+ceiling, the model’s critical batch is above 1,000 even at 5.85 GB/s. This is not a recommendation
+to serve at that batch size. It is a warning that a layer-streaming design can remain I/O-bound for
+small batches even when the device is operating in its best sequential regime. The right panel supplies
+the complementary warning: the random path pays an additionalnhTrandom for every unit of context
+length in the simplified model.
+The two panels therefore answer different questions. Streaming asks whether a fixed payload can
+5
+
+=== PAGE 6 ===
+be moved efficiently; random lookup asks how the amount of storage work grows with context. A
+runtime can improve either constant through prefetching or caching, but it cannot honestly claim that
+a sequential-bandwidth number also describes a random-cache path.
+6 Discussion
+The model explains why many offload systems succeed as prefill or residency mechanisms yet remain
+fragile at decode time. It also clarifies why architecture and runtime cannot be separated in SSD-native
+inference. The hardware does not merely need a faster I/O library; it needs a workload that respects
+the physical strengths of flash.
+The model also helps discipline later optimizations. Compression, micro-pipelining, and multi-token
+prediction are only meaningful after the base schedule has been defined under one bandwidth budget.
+This paper therefore serves as the foundation on which later papers in the project build.
+7 Reproducibility checklist
+The table and figures can be regenerated without model weights or a device by running:
+python paper1_o1_streaming_foundation_model.py
+python build_paper_figures.py
+The first command prints the scenario table, sequential read times, critical batches and random-read
+counts. The second command regenerates the vector figures for all five historical papers and the two
+current-release papers. The calibrated bandwidth values in Table 2 remain scenario outputs from the
+earlier storage model; a clean-machine NVMe rerun is needed before making a hardware claim.
+8 Threats to validity
+The access-pattern comparison is sensitive to the unit of storage service. A page cache can turn
+repeated logical requests into memory hits, while a runtime that batches context pages can move the
+Transformer path away from the independent-read assumption. Conversely, a recurrent model with
+small layers, poor alignment or insufficient read-ahead can fail to achieve the sequential bandwidth in
+Table 2. The model does not resolve these implementation choices; it makes them visible as inputs.
+The critical-batch curve is also not a throughput prediction. It assumes one layer payload, one
+compute ceiling and perfect overlap. Kernel launch cost, host-to-device copies, synchronization and
+multiple concurrent layers can all move the crossover. The model is useful for rejecting inconsistent
+arithmetic, not for selecting a serving configuration without a trace.
+9 Limitations
+This paper makes a structural claim, not a full-system deployment claim. In particular:
+•it does not report measured end-to-end token throughput for a 70B recurrent model,
+•it uses a calibrated storage model rather than raw device traces for every platform,
+•it does not claim that MoE routing locality is guaranteed in all workloads,
+•and it does not remove host-memory transfer costs from the path.
+6
+
+=== PAGE 7 ===
+These limitations are deliberate. The paper is meant to establish the correct systems question
+before claiming a full implementation answer.
+10 Related Work
+The closest prior systems are SSD- or NVMe-backed offload frameworks such as FlexGen and DeepSpeed-
+Inference, which showed that flash can serve as a practical weight tier for Transformer systems [4, 5].
+Empirical studies such as CHEOPS characterize how these frameworks exercise NVMe in practice [6].
+The architectural contrast in this paper comes from O(1) recurrent-state models such as Mamba and
+RWKV [2, 3]. On the decode side, KV-cache systems and cache-compression work motivate why
+growing context is such a poor fit for block storage [7].
+11 Conclusion
+SSD-native inference should not be treated as a monolithic yes-or-no question. The decisive question is
+whether the model forces the storage subsystem into a random-IOPS regime or allows it to operate in
+its natural sequential-bandwidth regime. O(1) recurrent-state models do not solve the memory wall by
+themselves, but they transform the storage-side problem into one that can be analyzed, optimized,
+and, eventually, implemented with disciplined expectations.
+References
+[1] Ashish Vaswani et al. Attention Is All You Need. InNeurIPS, 2017.
+[2] Albert Gu and Tri Dao. Mamba: Linear-Time Sequence Modeling with Selective State Spaces. 2023.
+[3] Bo Peng et al. RWKV: Reinventing RNNs for the Transformer Era. 2023.
+[4] Zhen Zheng et al. FlexGen: High-Throughput Generative Inference of Large Language Models with a
+Single GPU. 2023.
+[5] Reza Aminabadi et al. DeepSpeed-Inference: Enabling Efficient Inference of Transformer Models at
+Unprecedented Scale. InSC Workshops, 2022.
+[6] Zebin Ren, Krijn Doekemeijer, Tiziano De Matteis, Christian Pinto, Radu Stoica, and Animesh Trivedi. An
+I/O Characterizing Study of Offloading LLM Models and KV Caches to NVMe SSD. InCHEOPS, 2025.
+[7] Yuhan Liu et al. CacheGen: KV Cache Compression and Streaming for Fast Large Language Model Serving.
+InSIGCOMM, 2024.
+7

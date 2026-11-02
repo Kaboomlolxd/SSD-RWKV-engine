@@ -1,15 +1,24 @@
 # Reproducing the report and precision paper
 
-## Artifact layout and scope
+## Manuscript hierarchy and artifact layout
 
-The release candidate is prepared locally under `release/2026-10-22/`. The evidence ZIP has:
+`main_technical_report.md` is the cumulative manuscript. It contains the
+measured results and connects the earlier Papers 1 through 4 and BlockPack in
+Appendix F. Those notes are not separate validated contributions. The
+precision manuscript is the only possible focused companion and shares the
+same numerical evidence as the report.
+
+The ZIPs under `release/2026-10-22/` are an earlier snapshot. They do not
+contain the 30 October experiments or current manuscript edits. Prepare and
+audit a new package before using it for submission. The older evidence ZIP has:
 
 - `recorded/`: original JSON measurements and protocol records. Reruns never write here.
 - `native/`: copies of the research scripts with repository/model path overrides. Reruns write their evidence and temporary states under this tree.
 - `analysis/`: summaries recomputed from the recorded per-target data.
 - `analyze_evidence.py`: offline NumPy analysis, with explicit window-identity checks.
 - `provenance.json` and `SHA256SUMS.txt`: source/copy hashes and documented adaptations.
-- `LICENSE-engine-and-scripts.txt`: existing PolyForm Noncommercial terms. A different license for new scripts has not been approved.
+- `LICENSE-engine-and-scripts.txt`: existing PolyForm Noncommercial terms.
+- `LICENSE-evidence.txt`: scoped rights for author-created records and derived analysis outputs. Third-party inputs retain their original rights.
 
 The package excludes checkpoint weights, generated weight packs, DLLs, complete downloaded corpora, state snapshots and literature full text. Token IDs describe the small selected windows and do not grant rights to the source corpora. Source links and their original rights still apply. No DOI or arXiv ID has been assigned. These are release candidates until publication and license metadata are completed.
 
@@ -22,6 +31,66 @@ python analyze_evidence.py
 ```
 
 This recomputes per-window means from 128 per-target rows, treatment deltas, paired 5,000-resample percentile intervals and family counts. It checks target position sequences, matching dataset/window IDs, stored token hashes, agreement with reported loss means/intervals and the recorded continuation exactness flags. It does not execute inference, rerun native measurements or prove the source measurements correct.
+
+Run the reviewer-facing audit after the reanalysis:
+
+```powershell
+python audit_recorded_evidence.py
+```
+
+It writes `analysis/rigor_audit.json` with the estimand, window count,
+relative effect sizes, exact two-sided sign sensitivity and continuation
+counts. The sign values are descriptive sensitivity checks over the eight
+selected windows; they are not population-level significance claims.
+
+To regenerate the additional report figures from the repository root, run:
+
+```powershell
+python papers/build_paper_figures.py --evidence-root papers/research_2026/release/2026-10-22/research-artifact/recorded
+```
+
+This writes `research_2026/figures/precision_contrasts.pdf`,
+`research_2026/figures/supporting_evidence.pdf` and
+`research_2026/figures/precision_followup.pdf` alongside the historical
+technical-note figures. It reads saved JSON evidence and the explicit scenario inputs
+used by the historical model scripts; it does not run a native model. The
+evidence-root argument is required when the private `_local_paper_studies`
+directory is unavailable.
+
+The same command also writes the historical sensitivity figures. Paper 1's
+analytical inputs can be printed independently with
+`python papers/paper1_o1_streaming_foundation_model.py`.
+
+Build the two current manuscript PDFs from the repository root with
+`powershell -NoProfile -ExecutionPolicy Bypass -File papers/research_2026/build.ps1`.
+Compile the five connected notes separately with pdfLaTeX if those PDFs need
+updating. The historical standalone `.tex` files are technical notes; the
+main report is the cumulative account.
+
+## 30 October consolidated-report follow-up
+
+The main report's new validation study is separate from the 22 October release
+artifact. It fixes its protocol before candidate scoring, downloads only the
+three small public validation sources listed in `protocol.json`, and writes all
+outputs below `papers/research_2026/evidence/2026-10-30/`:
+
+```powershell
+.venv-cpu/Scripts/python.exe papers/research_2026/experiments/consolidation_study.py prepare
+.venv-cpu/Scripts/python.exe papers/research_2026/experiments/consolidation_study.py quality-small
+.venv-cpu/Scripts/python.exe papers/research_2026/experiments/consolidation_study.py quality-large
+.venv-cpu/Scripts/python.exe papers/research_2026/experiments/consolidation_study.py systems
+.venv-cpu/Scripts/python.exe papers/research_2026/experiments/consolidation_study.py summarize
+```
+
+The native runs require the local 0.1B and 2.9B checkpoint files and their
+converted FP16 binaries under `test_model/`. `quality-small` uses 12 selected
+windows and 256 targets per window. `quality-large` uses six selected windows
+and 128 targets per window. The systems study uses unequal prompts, 16 output
+tokens per session, five alternating trials and one loaded 0.1B engine. It
+checks exact greedy text equality and records provider streamed bytes. The
+provider bytes are logical engine counters under a warm page cache, not device
+SSD traffic. `summary.json` is a derived report input; the per-target JSON
+files are the source records.
 
 To regenerate the vector figure, install ReportLab if needed and run:
 
@@ -130,8 +199,19 @@ Design/status: `ENGINE.md`, `docs/V1_STREAMING.md`, `docs/SSD_STREAMING_FRONTIER
 
 ## What this revision actually ran
 
-This revision reran the saved-evidence analysis, regenerated the figures, compiled the two PDFs, and compiled the extracted arXiv source bundles independently. It did not rerun the native model studies or download weights. Exact recorded loss means and intervals agree with per-target reanalysis. The broader limitations in the manuscripts still apply.
+The 30 October follow-up ran on the existing local native engine and
+checkpoints. Its source hashes, selected windows, per-target losses, logical
+provider byte counters and paired intervals are recorded under
+`papers/research_2026/evidence/2026-10-30/`. In `summary.json`, `environment`
+records the protocol/run environment; `analysis_environment` records the
+later summary invocation. The per-run JSON files retain the exact script hash
+associated with each native run. The follow-up extends the
+selected-window numerical result and warm-cache batch timing; it is not a
+clean-machine reproduction or physical-SSD measurement. The original
+22 October submission bundles were not refreshed and remain an earlier
+snapshot. Exact analysis of the older saved-evidence records still reproduces
+their reported means and intervals.
 
 ## Rights for the manuscripts
 
-The two current manuscripts, their editable source, and author-created figures are licensed under CC BY 4.0. See `LICENSE-manuscripts.txt` in the manuscript package. The engine and research scripts retain PolyForm Noncommercial 1.0.0. Raw evidence and third-party inputs are not silently covered by the manuscript license.
+The two current manuscripts, their editable source, and author-created figures are licensed under CC BY 4.0. See `LICENSE-manuscripts.txt` in the manuscript package. Author-created evidence records and derived analysis outputs use `LICENSE-evidence.txt`. The engine and research scripts retain PolyForm Noncommercial 1.0.0. Third-party inputs are not silently covered by either statement.

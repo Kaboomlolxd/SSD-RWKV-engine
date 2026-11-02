@@ -1,0 +1,40 @@
+[
+  {
+    "arxiv": "2601.07372",
+    "snippets": [
+      {
+        "term": "Multi-Head Hashing",
+        "text": " to arXiv Why HTML? Report Issue Back to Abstract Download PDF Abstract 1 Introduction 2 Architecture 2.1 Overview 2.2 Sparse Retrieval via Hashed N N -grams Tokenizer Compression Multi-Head Hashing. 2.3 Context-aware Gating 2.4 Integration with Multi-branch Architecture 2.5 System Efficiency: Decoupling Compute and Memory 3 Scaling Laws and Sparsity Allocation 3.1 Optimal Allocation Ratio Between MoE and Engram Compute-matched formulation. Allocation ratio. Experimental protocol. Results and Analysis. 3.2 Engram under Infinite Memory Regime Experimental protocol. Results. 4 Large Scale Pre-training 4.1 Experimental Setup Training Data and Model Configurations Evaluation Protocol 4.2 Exper"
+      },
+      {
+        "term": "multi-head hashing",
+        "text": " to arXiv Why HTML? Report Issue Back to Abstract Download PDF Abstract 1 Introduction 2 Architecture 2.1 Overview 2.2 Sparse Retrieval via Hashed N N -grams Tokenizer Compression Multi-Head Hashing. 2.3 Context-aware Gating 2.4 Integration with Multi-branch Architecture 2.5 System Efficiency: Decoupling Compute and Memory 3 Scaling Laws and Sparsity Allocation 3.1 Optimal Allocation Ratio Between MoE and Engram Compute-matched formulation. Allocation ratio. Experimental protocol. Results and Analysis. 3.2 Engram under Infinite Memory Regime Experimental protocol. Results. 4 Large Scale Pre-training 4.1 Experimental Setup Training Data and Model Configurations Evaluation Protocol 4.2 Exper"
+      },
+      {
+        "term": "concatenat",
+        "text": ", \u03c6 n , k \\varphi_{n,k} is implemented as a lightweight multiplicative-XOR hash. We construct the final memory vector \ud835\udc1e t \u2208 \u211d d mem \\mathbf{e}_{t}\\in\\mathbb{R}^{d_{\\text{mem}}} by concatenating all retrieved embeddings: \ud835\udc1e t \u225c \u2225 n = 2 N \u2225 k = 1 K \ud835\udc1e t , n , k . \\mathbf{e}_{t}\\triangleq\\mathop{\\|}_{n=2}^{N}\\mathop{\\|}_{k=1}^{K}\\mathbf{e}_{t,n,k}. (2) 2.3 Context-aware Gating The retrieved embeddings \ud835\udc1e t \\mathbf{e}_{t} serve as context-independent priors. Being static, however, they inherently lack contextual adaptability and may suffer from noise due to hash collisions or polysemy ( Haber and Poesio, 2024 ) . To enhance expressivity and resolve this ambiguity, we employ a context-awar"
+      },
+      {
+        "term": "normalization",
+        "text": "rstanding benchmark . Advances in Neural Information Processing Systems 37 , pp. 95266\u201395290 . Cited by: 2nd item . Whistler (2025) K. Whistler Unicode standard annex #15: unicode normalization forms . Unicode Standard Annex Technical Report 15 , The Unicode Consortium . Note: Version Unicode 17.0.0, Revision 57. Accessed 2026-01-04 External Links: Link Cited by: \u00a72.2 . Xiao et al. (2024) G. Xiao, Y. Tian, B. Chen, S. Han, and M. Lewis Efficient streaming language models with attention sinks . In The Twelfth International Conference on Learning Representations, ICLR 2024, Vienna, Austria, May 7-11, 2024 , External Links: Link Cited by: \u00a75.2 . Xie et al. (2025) Z. Xie, Y. Wei, H. Cao, "
+      },
+      {
+        "term": "layer norm",
+        "text": "onen, D. R. Traum, and L. M\u00e0rquez (Eds.) , pp. 4791\u20134800 . External Links: Link , Document Cited by: 2nd item . Zhang and Sennrich (2019) B. Zhang and R. Sennrich Root mean square layer normalization . Advances in neural information processing systems 32 . Cited by: \u00a72.3 . Zhang et al. (2020) C. Zhang, Y. Liu, Y. Xie, S. I. Ktena, A. Tejani, A. Gupta, P. K. Myana, D. Dilipkumar, S. Paul, I. Ihara, et al. Model size reduction using frequency based double hashing for recommender systems . In Proceedings of the 14th ACM Conference on Recommender Systems , pp. 521\u2013526 . Cited by: \u00a77 . Zhang et al. (2024) H. Zhang, Z. Liu, B. Chen, Y. Zhao, T. Zhao, T. Yang, and B. Cui Cafe: towards com"
+      }
+    ]
+  },
+  {
+    "arxiv": "2505.03803",
+    "snippets": [
+      {
+        "term": "normalization",
+        "text": "-fusion of both smooth- and rotation-based methods. Typically, these SQ approaches fuse the introduced parameters, i.e., smoothing vectors and orthogonal matrices, into neighbored normalization layers and linear layers of T-LLMs. However, the RWKV structure employs several non-linear operators along the fusion path, including token-shift, Sigmoid function, and exponential function. These modules can block the linear fusion process, inevitably leading to additional runtime overhead. \u2777 The larger amount of uniformly distributed weights poses challenges for cluster-based quantization. While such VQ methods benefit from distinctly categorized distribution, RWKV tends to have more uniform "
+      },
+      {
+        "term": "element-wise",
+        "text": "n (SQ) Vector Quantization (VQ) 3 Method 3.1 Coarse-to-fine Proxy for Hybrid Quantization Hybrid of SQ and VQ Coarse-grained Proxy Fine-grained Proxy 3.2 Codebook Optimization for Element-wise Multiplication 4 Experiments 4.1 Experimental Settings 4.2 Overall Results 4.3 Ablation Study 4.4 More Uniform Weights in RWKV 5 Conclusion References A Appendix A.1 Structure of Time- and Channel-Mixing A.2 RWKV Weight Distribution A.3 Compute-to-memory Ratio A.4 Additional Results A.5 Limitations and Future Work License: arXiv.org perpetual non-exclusive license arXiv:2505.03803v1 [cs.LG] 02 May 2025 RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantizat"
+      }
+    ]
+  }
+]

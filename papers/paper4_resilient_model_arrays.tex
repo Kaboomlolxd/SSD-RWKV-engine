@@ -1,25 +1,42 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,tabularx,array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=*}
 
 \title{Reliable and Update-Friendly SSD Model Arrays:\\Append-Only Adapter Logging and Application-Layer Erasure Coding for Streamed Weights}
-\author{[Author Name]}
-\date{}
+\author{Jincheng Shen}
+\date{30 October 2026}
 
 \begin{document}
 \maketitle
 
+\noindent\textbf{Relationship to the main report.} This is a technical note linked to Appendix F of \emph{SSD-RWKV: A systems study of memory-conscious recurrent inference}. The update and recovery endpoints are assigned scenarios, not measured write or failure-recovery results.
+
 \begin{abstract}
-SSD-native inference is usually evaluated as a read-only bandwidth problem. Real deployments also need to survive drive faults and absorb frequent adapter updates without destroying flash endurance. This paper studies those two neglected dimensions together. We present an update path that logs LoRA-style parameter deltas into an append-only zoned stream rather than rewriting large sparse blocks, and a reliability path that applies Reed-Solomon coding at the application layer across compressed model shards. In the simulated update path, an append-only delta log reduces physical writes for 100 updates from 4000~MB to 720~MB, cutting write amplification from 10.0$\times$ to 1.8$\times$ while raising effective write bandwidth from 0.70~GB/s to 1.98~GB/s. In the reliability path, a compressed 70B-class model stored across coded shards recovers from a single drive failure in 927~ms and from two failures in 1218~ms under the modeled reconstruction budget. The contribution is a storage-systems argument that SSD-resident model arrays should be designed not only for read bandwidth, but also for maintainability and survivability.
+This design note considers append-only adapter updates and erasure-coded model shards for SSD-backed inference. Its update table assigns 4,000~MB and 0.56~s to namespace rewriting, and 720~MB and 0.20~s to logging, for the same 400~MB of logical updates. The resulting write-amplification and time ratios are arithmetic consequences of those inputs. The recovery table likewise assigns 927 and 1,218~ms to one- and two-failure 70B-class cases; the companion script does not derive these times from shard reads or decoder throughput. The mechanisms remain proposals. A useful evaluation must specify compaction, durable version publication, failure detection, survivor reads, decoding and recovery destination under serving load.
 \end{abstract}
+
+\noindent\textbf{Evidence status.} The update and recovery values are
+outputs of a deterministic parameterized model. They are useful for sizing
+and sensitivity analysis, but they are not live ZNS writes, a multi-drive
+failure injection, or a service-level availability measurement.
 
 \section{Introduction}
 Most work on SSD-backed inference treats the model as static and the storage subsystem as a pure read path. That is a useful first approximation, but it is incomplete. In practice, two additional requirements appear quickly.
 
 First, modern inference stacks frequently rely on adapters or deltas rather than immutable base checkpoints. Naively rewriting small updates into flash can create pathological write amplification. Second, model serving on an SSD array should degrade gracefully under device failure rather than crashing outright.
 
-This paper argues that these are not secondary operational details. They are core design constraints for any serious SSD-native inference system. We therefore study two mechanisms together:
+This technical note records two design questions for SSD-backed model arrays. It sketches mechanisms that could address them, without measuring their performance:
 \begin{enumerate}
     \item an append-only delta log for adapter updates, and
     \item application-layer erasure coding across compressed model shards.
@@ -37,45 +54,92 @@ The reliability path shards the compressed model across drives and applies appli
 The systems goal is not perfect invisibility of failure. It is to turn a drive loss from a full-model crash into a bounded reconstruction pause or degraded serving interval.
 
 \section{Evaluation Setup}
-The paper uses simulation results derived from parameterized update and fault-tolerance benchmarks. The key point is not that every deployment will match these exact numbers. It is that the update and recovery costs are explicit and measurable rather than hand-waved away.
+The paper compares assigned update and recovery scenarios. No live write workload or multi-drive fault injection underlies the tables. The values make assumptions inspectable but do not validate the mechanisms.
+
+All numerical values come from the deterministic model in
+\path{paper4_resilient_model_arrays_model.py}. The update scenario models
+100~updates with 400~MB logical writes, 4000~MB physical writes and 0.56~s
+for namespace rewriting, versus 720~MB and 0.20~s for append-only logging.
+The recovery scenario assigns the four times in Table~\ref{tab:ec} directly.
+The script then recomputes write
+amplification, throughput, coding overhead and ratios. It does not calculate
+recovery from shard bytes, survivor bandwidth, erasure-decoder work, failure
+detection or reconstruction destination.
+
+\begin{table}[t]
+\centering\small
+\caption{Declared inputs for the update and recovery scenarios.}
+\label{tab:resilience-inputs}
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+Input & Value & Use\\
+\midrule
+Adapter updates & 100 & Number of logical update events\\
+Logical delta bytes & 400 MB & Same logical work for both update paths\\
+Rewrite physical bytes & 4,000 MB & Namespace-rewrite scenario\\
+Append physical bytes & 720 MB & Append-only scenario including modeled overhead\\
+Coding overhead & about 1.5$\times$ & Coded bytes divided by compressed bytes\\
+Recovery cases & one / two failures & Reconstruction-time scenarios in Table~\ref{tab:ec}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
 
 \section{Update-Path Results}
 Table~\ref{tab:lora} summarizes the write-path comparison for 100 adapter updates.
 
 \begin{table}[t]
 \centering
-\caption{Adapter-update write path: general namespace rewriting versus append-only delta logging.}
+\caption{Assigned update-path inputs and their arithmetic ratios. ``Physical'' is a scenario value, not measured NAND writes.}
 \label{tab:lora}
-\begin{tabular}{lrrrrr}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
-Method & Nominal Writes (MB) & Physical Writes (MB) & WA & Time (s) & Eff. BW (GB/s) \\
+Method & Nominal (MB) & Physical (MB) & WA & Time (s) & Logical BW (GB/s) \\
 \midrule
-General namespace rewrite & 400.0 & 4000.0 & 10.0$\times$ & 0.56 & 0.70 \\
-Append-only delta log & 400.0 & 720.0 & 1.8$\times$ & 0.20 & 1.98 \\
+General namespace rewrite & 400.0 & 4000.0 & 10.0$\times$ & 0.56 & 0.71 \\
+Append-only delta log & 400.0 & 720.0 & 1.8$\times$ & 0.20 & 2.00 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-The results in Table~\ref{tab:lora} show why an append-only update path matters. The nominal logical work is identical in both cases, but the physical flash cost is radically different. Sequential logging cuts physical writes by 82\%, reduces update time by nearly 3$\times$, and approaches a write path that is governed by compaction instead of flash-block mismatch.
+Within the assigned inputs, the logging row has 82\% fewer bytes and a 2.8$\times$ shorter time. The table does not derive either endpoint from update granularity, zone size, erase blocks or compaction. Application-issued writes and physical NAND writes also require separate counters in a measured study. A publishable update protocol must define when a version becomes durable, how accumulated adapter deltas are compacted and which version inference reads during that process.
 
 \section{Fault-Tolerance Results}
 Table~\ref{tab:ec} summarizes the coded-array results for two representative model sizes.
 
 \begin{table}[t]
 \centering
-\caption{Application-layer erasure coding for compressed model arrays.}
+\caption{Assigned coded-array sizes, throughput and recovery-time scenarios. Recovery times are direct inputs.}
 \label{tab:ec}
-\begin{tabular}{lrrrrr}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
-Model & Compressed Size (GB) & Total Coded Storage (GB) & Normal tok/s & 1-fail Recovery (ms) & 2-fail Recovery (ms) \\
+Model & Compressed (GB) & Coded (GB) & Normal tok/s & 1-fail (ms) & 2-fail (ms) \\
 \midrule
 70B-class & 17.5 & 26.2 & 0.98 & 927 & 1218 \\
 405B-class & 101.0 & 151.5 & 0.25 & 5300 & 6984 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-The main lesson is not that recovery is free. It is that failure can be turned into a bounded reconstruction event rather than an immediate service collapse. For the 70B-class configuration, a single-drive failure remains sub-second in the modeled recovery path. Even the larger 405B-class path remains in the few-second regime rather than requiring full manual reprovisioning before service can continue.
+The sub-second and few-second values in Table~\ref{tab:ec} are assumed recovery budgets, not model predictions. A recovery calculation must state whether it ends when missing bytes are reconstructed in RAM or when durable redundancy is restored on a replacement drive. It must include failure detection, bytes read from each survivor, competing serving reads, PCIe and memory limits and decoder throughput for both data and parity failures.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/paper4_resilience.pdf}
+\caption{Assigned update and recovery scenarios. The plotted writes and recovery times are inputs; the ratios and coding overhead are arithmetic outputs.}
+\label{fig:resilience-model}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/paper4_resilience_sensitivity.pdf}
+\caption{Sensitivity calculations for the two maintenance paths. Left: physical writes interpolate between the append-only and namespace-rewrite endpoints as more of an update batch is rewritten. Right: the 70B-class recovery times scale with the reconstruction workload; the marked point is the declared table scenario. These curves are model extrapolations, not additional fault-injection measurements.}
+\label{fig:resilience-sensitivity}
+\end{figure}
+\FloatBarrier
 
 \section{Why These Two Mechanisms Belong Together}
 Updateability and fault tolerance are often treated as separate operational concerns. In SSD-native inference they are tightly coupled because both determine whether the array behaves like a maintainable system or a fragile benchmark artifact.
@@ -90,15 +154,55 @@ An append-only adapter path reduces endurance pressure and background garbage co
 This is especially relevant for SSD-backed serving because flash arrays are attractive precisely in cost-sensitive deployments where operators may have more capacity than redundancy headroom.
 
 \section{Discussion}
-The paper's novelty is not the invention of zoned storage, LoRA, or Reed-Solomon coding. It lies in adapting those ideas to the specific needs of streamed-weight inference and showing that they materially change the maintainability envelope of the system.
+The proposed combination addresses maintenance of streamed-weight arrays. Its performance effect remains unevaluated under serving load.
 
 The write path also has an indirect performance benefit. By avoiding repeated rewrite amplification, it reduces the chance that background cleanup will interfere with the read-heavy inference path. That interaction is not fully quantified here, but it is a meaningful systems reason to treat update and serving paths together.
+
+\subsection{Sensitivity and operational boundary}
+The left panel of Fig.~\ref{fig:resilience-sensitivity} exposes the main
+assumption behind the write result: the append-only path is near the 720~MB
+endpoint only when updates remain appendable. If compaction rewrites the whole
+namespace for every batch, the physical cost returns to the 4,000~MB endpoint.
+The useful systems question is therefore the compaction policy and its
+interaction with serving traffic, rather than the log format in isolation.
+
+The right panel keeps the 70B-class numbers visible while varying the
+reconstruction workload. A 2$\times$ workload gives 1.854~s for one failure
+and 2.436~s for two failures under the same linear model. This is a planning
+curve, not a tail-latency guarantee: real arrays add queueing, degraded reads,
+thermal throttling and concurrent serving load.
+
+\section{Reproducibility checklist}
+Run the model and figure generator with:
+
+\begin{verbatim}
+python paper4_resilient_model_arrays_model.py
+python build_paper_figures.py
+\end{verbatim}
+
+The model script recomputes write amplification, logical and physical
+bandwidth and coding overhead, while echoing the assigned recovery times. A live validation
+should additionally report SSD model and firmware, zone size, compaction
+threshold, parity layout, reconstruction queue depth and service traffic during
+failure.
+
+\section{Threats to validity}
+The update calculation assumes that adapter deltas remain appendable until a
+compaction event. Small random updates, zone resets, metadata journaling and
+concurrent readers can change the physical write cost. The model also does not
+estimate garbage-collection interference with serving traffic.
+
+The coded-array calculation assumes a fixed parity layout and a reconstruction
+budget that scales with model size. Real recovery depends on stripe width,
+parallel read bandwidth, degraded-device behavior, parity placement and the
+serving workload during reconstruction. The reported milliseconds are planning
+inputs, not availability or tail-latency measurements.
 
 \section{Limitations}
 The paper is intentionally scoped.
 \begin{itemize}
     \item The update results are modeled around repeated adapter deltas rather than arbitrary full-model edits.
-    \item The erasure-coding results are application-layer recovery estimates, not production measurements from a live multi-drive failure test.
+    \item The erasure-coding recovery times are assigned planning inputs, not estimates derived from shard I/O or decoder work.
     \item The paper does not yet model tail-latency interaction between recovery traffic and simultaneous serving traffic in detail.
     \item The write-path evaluation assumes a zoned or append-friendly layout; a conventional filesystem may capture less of the benefit.
 \end{itemize}
@@ -106,12 +210,12 @@ The paper is intentionally scoped.
 These limits do not negate the mechanisms. They simply define where a future implementation effort should focus.
 
 \section{Related Work}
-LoRA-style adaptation dramatically reduces the amount of model state that must be updated for many downstream tasks~\cite{lora}. Zoned namespaces and log-structured designs provide a natural substrate for append-friendly updates on flash~\cite{zns,lfs}. Reed-Solomon coding is classical, but its application at the inference-system layer is less common than relying purely on block-device redundancy~\cite{rs}. This paper's contribution is to treat model-array maintenance as a first-class design problem rather than a deployment afterthought.
+LoRA-style adaptation limits the model state updated for many downstream tasks~\cite{lora}. Zoned namespaces and log-structured designs support append-friendly flash writes~\cite{zns,lfs}. Reed-Solomon coding is classical~\cite{rs}. This note connects those established mechanisms to model-array maintenance and identifies the measurements needed to assess them under serving load.
 
 \section{Conclusion}
-SSD-native inference should not be optimized only for the idealized read path. A practical system also needs to survive updates and faults without turning flash into a source of uncontrolled write amplification or catastrophic failure. The append-only delta log and application-layer erasure-coding path presented here show that both concerns can be addressed within the same storage-native design philosophy.
+SSD-backed model arrays need an update and recovery design alongside the read path. Append-only logging and application-layer erasure coding are candidate mechanisms. The numerical comparisons here depend on assigned write and recovery inputs; a measured update workload and derived fault-recovery budget are needed to evaluate them.
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 
 \bibitem{lora}
 Edward Hu et al.

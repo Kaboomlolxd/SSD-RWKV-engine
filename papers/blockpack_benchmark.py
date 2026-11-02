@@ -43,7 +43,6 @@ import hashlib
 import math
 import os
 import random
-import resource
 import shutil
 import statistics
 import struct
@@ -53,8 +52,25 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, Iterable, List, Sequence, Tuple
 
+try:
+    import resource  # Unix only
+except ImportError:  # pragma: no cover - exercised on Windows
+    resource = None
+
 BLOCK_SIZE = 4096
 UINT64 = struct.Struct("<Q")
+
+
+def read_at(fd: int, nbytes: int, offset: int) -> bytes:
+    """Read from a file descriptor at an offset on Unix and Windows."""
+    if hasattr(os, "pread"):
+        return os.pread(fd, nbytes, offset)
+    current = os.lseek(fd, 0, os.SEEK_CUR)
+    try:
+        os.lseek(fd, offset, os.SEEK_SET)
+        return os.read(fd, nbytes)
+    finally:
+        os.lseek(fd, current, os.SEEK_SET)
 
 
 def stable_u64(value: int, seed: int = 0) -> int:
@@ -113,12 +129,22 @@ class VariantStats:
     rss_mb: float
     end_to_end_mean_us: float
     end_to_end_p95_us: float
+    seed: int = 0
+    heads: int = 0
+    head_dim: int = 0
+    dtype_bytes: int = 0
+    hot_keys: int = 0
+    cold_keys: int = 0
+    platform: str = ""
+    python_version: str = ""
+    cache_thrashed: bool = False
+    thrash_bytes: int = 0
 
 
 class FileRegion:
     def __init__(self, path: Path):
         self.path = path
-        self.fd = os.open(path, os.O_RDONLY)
+        self.fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0))
         self.size = path.stat().st_size
 
     def close(self) -> None:
@@ -128,7 +154,7 @@ class FileRegion:
             pass
 
     def read(self, offset: int, nbytes: int) -> bytes:
-        return os.pread(self.fd, nbytes, offset)
+        return read_at(self.fd, nbytes, offset)
 
 
 class DataLayout:
@@ -246,7 +272,7 @@ class BenchHarness:
             read_calls += rc
             bytes_read += br
         total_s = time.perf_counter() - t0
-        rss_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0
+        rss_mb = peak_rss_mb()
         return VariantStats(
             variant=name,
             num_queries=len(queries),
@@ -265,6 +291,43 @@ class BenchHarness:
             end_to_end_mean_us=safe_mean(end_to_end_latencies_us),
             end_to_end_p95_us=percentile(end_to_end_latencies_us, 95),
         )
+
+
+def peak_rss_mb() -> float:
+    """Return peak resident memory without making the benchmark Unix-only."""
+    if resource is not None:
+        value = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        # Linux reports KiB; macOS reports bytes.
+        return value / (1024.0 if sys.platform != "darwin" else 1024.0 * 1024.0)
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            class Counters(ctypes.Structure):
+                _fields_ = [
+                    ("cb", ctypes.c_ulong),
+                    ("PageFaultCount", ctypes.c_ulong),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            counters = Counters()
+            counters.cb = ctypes.sizeof(Counters)
+            process = ctypes.windll.kernel32.GetCurrentProcess()
+            ok = ctypes.windll.psapi.GetProcessMemoryInfo(
+                process, ctypes.byref(counters), counters.cb
+            )
+            if ok:
+                return counters.PeakWorkingSetSize / (1024.0 * 1024.0)
+        except (AttributeError, OSError, TypeError):
+            pass
+    return 0.0
 
 
 def safe_mean(xs: Sequence[float]) -> float:
@@ -350,12 +413,12 @@ def maybe_thrash_cache(workdir: Path, thrash_bytes: int) -> None:
     if (not path.exists()) or (path.stat().st_size != thrash_bytes):
         print(f"Preparing thrash file: {thrash_bytes / (1024**2):.2f} MiB", file=sys.stderr)
         write_random_file(path, thrash_bytes, 101)
-    fd = os.open(path, os.O_RDONLY)
+    fd = os.open(path, os.O_RDONLY | getattr(os, "O_BINARY", 0))
     try:
         offset = 0
         chunk = BLOCK_SIZE
         while offset < thrash_bytes:
-            _ = os.pread(fd, chunk, offset)
+            _ = read_at(fd, chunk, offset)
             offset += chunk
     finally:
         os.close(fd)
@@ -434,6 +497,16 @@ def main() -> int:
             if args.thrash_before_run and args.thrash_bytes > 0:
                 maybe_thrash_cache(args.workdir, args.thrash_bytes)
             stats = harness.run_variant(name, queries, fn)
+            stats.seed = args.seed
+            stats.heads = args.heads
+            stats.head_dim = args.head_dim
+            stats.dtype_bytes = args.dtype_bytes
+            stats.hot_keys = args.hot_keys
+            stats.cold_keys = args.cold_keys
+            stats.platform = sys.platform
+            stats.python_version = sys.version.split()[0]
+            stats.cache_thrashed = bool(args.thrash_before_run and args.thrash_bytes > 0)
+            stats.thrash_bytes = args.thrash_bytes if stats.cache_thrashed else 0
             rows.append(stats)
             print(
                 f"{stats.variant:28s} mean={stats.mean_us:8.3f}us p95={stats.p95_us:8.3f}us "

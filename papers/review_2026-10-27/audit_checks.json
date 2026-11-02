@@ -1,0 +1,81 @@
+{
+  "review_date": "2026-10-27",
+  "scope": "Seven current and historical manuscripts; no superseded copies",
+  "native_model_experiments_run": 0,
+  "engine_test_suite_run": false,
+  "manuscripts_or_engine_edited": false,
+  "pdfs": [
+    {
+      "path": "papers/blockpack_engram_paper.pdf",
+      "pages": 12,
+      "sha256": "5061b096c5a5f2324218436bae7dc034edf127d202e6a07973fc335b67ea90cf"
+    },
+    {
+      "path": "papers/paper1_o1_streaming_foundation.pdf",
+      "pages": 7,
+      "sha256": "cad2fa7974cd01a7379728b2e153474f342aa7fb2067c8eb7baa9b53a8b7cda2"
+    },
+    {
+      "path": "papers/paper2_compression_thermal.pdf",
+      "pages": 6,
+      "sha256": "5672a0b8363520e755d4e3e5160dc9b093480607ba0365693ff14dd01407bf2f"
+    },
+    {
+      "path": "papers/paper3_scheduler_prefetch.pdf",
+      "pages": 6,
+      "sha256": "8a4890a428e4da8d1249f6b2995826dd1ad40b3488b86180cf7fcf903d376ab6"
+    },
+    {
+      "path": "papers/paper4_resilient_model_arrays.pdf",
+      "pages": 7,
+      "sha256": "d9dbe1bb8b9d247ad20b2dde2ca0579e73f3735773d384d4a41ebc22c452a4ae"
+    },
+    {
+      "path": "papers/research_2026/01_recurrent_control_precision.pdf",
+      "pages": 9,
+      "sha256": "748b5e566c0b3fb05c4235a2310a0d668833fbaebfdb30e648c29da31d0950a1"
+    },
+    {
+      "path": "papers/research_2026/main_technical_report.pdf",
+      "pages": 12,
+      "sha256": "7f71c7b39cbdd7e462b7025570cd8495486d90cb10b7d0b0fc9f23908874e156"
+    }
+  ],
+  "windows_binary_read_probe": [
+    {
+      "file": "tmp_blockpack_audit\\cold_head_0.bin",
+      "requested": 128,
+      "O_RDONLY": 82,
+      "O_RDONLY_O_BINARY": 128,
+      "first_raw_ctrl_z": 82
+    },
+    {
+      "file": "tmp_blockpack_audit\\blockpack_cold.bin",
+      "requested": 4096,
+      "O_RDONLY": 514,
+      "O_RDONLY_O_BINARY": 4096,
+      "first_raw_ctrl_z": 514
+    }
+  ],
+  "release_checks": {
+    "current_pdfs_equal_packaged_pdfs": true,
+    "current_tex_equal_arxiv_bundle_tex": true,
+    "three_archives_crc_pass": true,
+    "release_sha256_manifest_pass": true,
+    "recorded_text_reanalysis_pass": true,
+    "review_release_audit_stale_pages": {
+      "recorded_report": 10,
+      "actual_report": 12,
+      "recorded_precision": 6,
+      "actual_precision": 9
+    }
+  },
+  "confirmed_findings": [
+    "BP1 Windows binary reads use text mode",
+    "TR1 promotion chart compares highest-stall but is labeled oracle",
+    "TR2 packed chart adds a separate decode charge",
+    "C1 50 percent duty temperature is 104.0 C, not 98.8 C"
+  ],
+  "thermal_50_percent_c": 104.0,
+  "windows_probe_confirmed_on_system_python": "3.14.3"
+}

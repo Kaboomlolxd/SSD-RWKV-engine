@@ -1,23 +1,40 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
-\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,tabularx,array}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\setlist{nosep,leftmargin=*}
 
 \title{Honest Compression Accounting and Thermal Duty Cycle:\\Sustained Effective Bandwidth for Flash-Streamed Model Weights}
-\author{[Author Name]}
-\date{}
+\author{Jincheng Shen}
+\date{30 October 2026}
 
 \begin{document}
 \maketitle
 
+\noindent\textbf{Relationship to the main report.} This is a technical note linked to Appendix F of \emph{SSD-RWKV: A systems study of memory-conscious recurrent inference}. The payload, entropy, decode and thermal inputs are conditional examples, not results from an encoded model or SSD test.
+
 \begin{abstract}
-Compression is usually discussed as a pure bandwidth multiplier for SSD-backed inference. This paper argues that such accounting is often wrong in two ways: it incorrectly stacks incompatible storage gains, and it ignores the thermal consequences of reduced active duty cycle. We present a conservative compressed-weight path for SSD-native recurrent inference consisting of 2:4 structured sparsity at FP16, LUT-based 2-bit quantization, and ANS entropy coding via nvCOMP. The central correction is that sparsity should be counted primarily as a compute accelerator rather than an additional final storage win once the representation is packed to 2-bit indices. Under this accounting, a 256~MB FP16 layer compresses to 25.61~MB, yielding an end-to-end storage ratio of 10.0$\times$ rather than the inflated figures that arise from naive multiplication. The modeled GPU-path service time falls from 19.11~ms to 1.91~ms for a representative layer, a 9.34$\times$ reduction on the storage-critical path. We then show that the same compression ratio also reduces SSD active duty cycle and therefore improves thermal sustainability under an RC-style controller model. The result is not a claim of lossless model quality or production thermal validation; it is a corrected accounting framework that links bytes transferred, decode cost, and sustained flash behavior under one evidence model.
+This note gives a conditional sizing and thermal example for SSD-backed weights. It starts with a 256~MB FP16 layer and assigns 32.02~MB to a low-bit LUT payload, a further 1.25$\times$ entropy ratio and per-stage service times. Under those inputs, the final payload is 25.61~MB and the assigned read-plus-decode time is 1.92~ms versus 19.11~ms for the FP16 row. These are arithmetic scenario outputs, not an encoded tensor or measured kernel. A 2-bit index alone does not specify the stored record: sparse positions, codebooks, group metadata, headers and padding must be counted before the ratio can be claimed for a model. Fewer bytes can lower SSD active duty at fixed offered work; saturation can keep duty near one. The illustrative thermal equation gives 63.2$^\circ$C at 10\% duty and 104.0$^\circ$C at 50\% duty, without a drive calibration.
 \end{abstract}
+
+\noindent\textbf{Evidence status.} The compression table and curves are
+deterministic calculations from the declared payload, codec and thermal
+inputs. They are not a measured nvCOMP run, a drive temperature trace, or a
+quality evaluation of a quantized model.
 
 \section{Introduction}
 Low-bit compression is appealing for SSD-native inference because storage bandwidth, not parameter count alone, is the immediate bottleneck. However, compression papers and systems prototypes often overstate how much these gains stack. In particular, sparsity and quantization are frequently multiplied as though each independently reduces final storage, even when metadata and packed formats eliminate the expected additive savings.
 
-This paper makes a narrower and more useful contribution: it presents a conservative compressed-weight pipeline whose accounting is internally consistent and whose claims are explicitly bounded. The paper also argues that compression has a second systems benefit. By shortening the active read window, it reduces SSD duty cycle and can move the storage path into a more thermally sustainable regime.
+This technical note keeps the storage and service-time arithmetic explicit for a proposed compressed-weight pipeline. Its thermal calculation shows how an assumed active duty cycle changes the illustrative RC estimate. It does not evaluate an encoded artifact or measure a drive's temperature response.
 
 \section{Compression Pipeline}
 The proposed pipeline has three stages.
@@ -30,20 +47,20 @@ The main storage reduction comes from 2-bit LUT quantization:
 \begin{equation}
 R_{\text{LUT}} = \frac{16}{2} = 8\times.
 \end{equation}
-This stage converts a representative 256~MB FP16 layer into approximately 32.02~MB of compressed payload plus a small codebook.
+The scenario assigns 32.02~MB to this stage. Two index bits per value would use 32.00~MB for 128 million values before codebooks, sparse positions, group boundaries, alignment and headers. The additional 0.02~MB is an assigned allowance, not a demonstrated complete record for the proposed sparse pipeline. A concrete encoder must specify those fields and show that its total fits this budget.
 
 \subsection{Stage 3: ANS Entropy Coding}
-The final stage applies ANS entropy coding using nvCOMP on CUDA cores. In the evaluated path, ANS provides an additional lossless 1.25$\times$ reduction:
+The scenario assumes that ANS entropy coding achieves a further lossless 1.25$\times$ reduction of the assigned LUT payload. No tensor distribution or nvCOMP run establishes that ratio here:
 \begin{equation}
 R_{\text{ANS}} = 1.25\times.
 \end{equation}
 
 \subsection{Conservative End-to-End Accounting}
-The defended storage ratio is therefore
+The conditional storage ratio is therefore
 \begin{equation}
 R_{\text{total}} = R_{\text{LUT}} \cdot R_{\text{ANS}} \approx 10\times.
 \end{equation}
-The key methodological point is that sparsity is not multiplied in again as extra final storage shrinkage. In this paper, sparsity improves compute and decode behavior, while quantization and entropy coding dominate the final byte count.
+Sparsity is not multiplied in again as extra final storage shrinkage. The table does not demonstrate sparse-kernel acceleration or a working decoder. Such a path would also need to account for expanded output bytes and intermediate buffers.
 
 \section{Evaluation Setup}
 Evaluation combines two components:
@@ -59,38 +76,68 @@ The paper separates three notions that are often conflated:
     \item \textbf{task-level model quality}: determined by quantization, not by entropy coding.
 \end{enumerate}
 
+All numerical values in this paper come from the deterministic model in
+\path{paper2_compression_thermal_model.py}. The model uses decimal megabytes,
+a 256~MB FP16 input, 36 bits per four-value 2:4 sparse group, 2-bit indices,
+the listed codebook and entropy ratios, the listed read and decode times, and
+the thermal parameters shown below. The script prints the compression table,
+checks each ratio and bandwidth calculation, and evaluates the steady-state
+thermal equation. It is a model audit trail, not a device trace or a claim
+that nvCOMP produces the stated ratio for every tensor distribution.
+
+\begin{table}[t]
+\centering\small
+\caption{Inputs that determine the compression and thermal scenarios.}
+\label{tab:compression-inputs}
+\begin{tabularx}{\linewidth}{@{}l r X@{}}
+\toprule
+Input & Value & Interpretation\\
+\midrule
+Dense layer & 256.00 MB & Decimal-MB FP16 reference payload\\
+2:4 group record & 36 bits / 4 values & Two FP16 values plus four metadata bits\\
+LUT index & 2 bits / value & Four-codeword quantization index\\
+ANS ratio & 1.25$\times$ & Lossless ratio applied after the LUT payload\\
+Active / idle power & 10.0 / 1.5 W & Illustrative controller power states\\
+Ambient / resistance & 35 $^\circ$C / 12 $^\circ$C/W & First-order RC parameters\\
+Reference duty cycle & 10\% & Marked point in the thermal curve\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
 \section{Compression Results}
 Table~\ref{tab:compression} summarizes the conservative accounting.
 
 \begin{table}[t]
 \centering
-\caption{Compression stages for a representative 256~MB FP16 layer.}
+\caption{Assigned payload and service-time scenario for a 256~MB FP16 layer. The LUT record and decode path have not been implemented or measured.}
 \label{tab:compression}
-\begin{tabular}{lrrrrr}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xrrrrr@{}}
 \toprule
-Stage & Payload (MB) & Cumulative Ratio & Read ms & GPU Decode ms & Total GPU ms \\
+Stage & Payload (MB) & Ratio & Read (ms) & Decode (ms) & Total (ms) \\
 \midrule
 Baseline FP16 & 256.00 & 1.00$\times$ & 17.86 & 1.25 & 19.11 \\
-2:4 Sparse FP16 & 144.00 & 1.78$\times$ & 10.04 & 0.70 & 10.75 \\
+2:4 Sparse FP16 & 144.00 & 1.78$\times$ & 10.04 & 0.70 & 10.74 \\
 2-bit LUT & 32.02 & 8.00$\times$ & 2.23 & 0.16 & 2.39 \\
-ANS + 2-bit LUT & 25.61 & 10.00$\times$ & 1.79 & 0.13 & 1.91 \\
+ANS + 2-bit LUT & 25.61 & 10.00$\times$ & 1.79 & 0.13 & 1.92 \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 The conservative path produces three useful takeaways.
 
 \paragraph{First, the final storage ratio is substantial without inflated arithmetic.}
-The end-to-end payload drops from 256~MB to 25.61~MB, yielding a defensible 10.0$\times$ storage ratio.
+The assigned payload drops from 256~MB to 25.61~MB, yielding 10.0$\times$ within this scenario. Complete metadata accounting may change it.
 
 \paragraph{Second, sparsity must be interpreted correctly.}
 At the FP16 stage, sparsity materially reduces bytes. After packed 2-bit quantization, however, the metadata cancels the expected extra storage savings. Its value remains real, but it belongs on the compute side.
 
 \paragraph{Third, the compressed path changes service time by nearly an order of magnitude.}
-The modeled storage-critical path falls from 19.11~ms to 1.91~ms on the GPU-oriented decode path, corresponding to a 9.34$\times$ speedup in this representative per-layer model.
+The assigned read-plus-decode values fall from 19.11~ms to 1.92~ms, corresponding to 9.95$\times$ by division. This is not a measured GPU speedup.
 
 \section{Thermal Duty-Cycle Interpretation}
-Compression also changes how long the SSD remains active during each token cycle. We model this with a first-order RC thermal equation and a steady-state duty-cycle approximation:
+Compression can change how long the SSD remains active at a fixed offered token rate. A simple serial read model gives $D=\min(1,\lambda b/BW_{\rm eff})$, where $\lambda$ is offered tokens per second and $b$ is storage bytes per token. If demand rises to saturate the device, $D$ can remain near one after compression. Conditional on a chosen duty cycle, the steady-state RC approximation is:
 \begin{equation}
 T_{\text{steady}} = T_{\text{ambient}} + R_{\text{th}} \cdot \left(P_{\text{active}} D + P_{\text{idle}} (1-D)\right).
 \end{equation}
@@ -108,12 +155,74 @@ the steady-state estimate becomes
 T_{\text{steady}} = 63.2^\circ\mathrm{C}.
 \]
 
-This number should not be read as a calibrated measurement for a specific retail SSD. Its purpose is to demonstrate that compression changes more than bandwidth. By reducing active duty cycle, it can materially shift the operating regime away from sustained full-rate streaming.
+This is an illustrative temperature for an assigned 10\% duty cycle, not a drive measurement. The compression table does not derive that duty cycle from an offered workload.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/paper2_compression_thermal.pdf}
+\caption{Deterministic scenario sweep behind the compression model. The first two panels show payload and modeled read-plus-decode time for each stage. The third panel evaluates the illustrative RC thermal equation across active duty cycle and marks the stated 10\% case.}
+\label{fig:compression-thermal}
+\end{figure}
+\FloatBarrier
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/paper2_compression_sensitivity.pdf}
+\caption{Sensitivity to the three inputs that most affect the modeled conclusion. The 1.25$\times$ ANS point is the declared scenario; extra decode time is added to the compressed path; the thermal panel sweeps active duty cycle with all other RC inputs fixed. All panels are model calculations.}
+\label{fig:compression-sensitivity}
+\end{figure}
+\FloatBarrier
+
+\section{Sensitivity and break-even checks}
+The 10$\times$ headline is not a constant of the codec. If the entropy stage
+provides no additional reduction, the same LUT payload is 32.02~MB and the
+storage ratio is 8$\times$. At the declared 1.25$\times$ ratio, the payload is
+25.61~MB. The first panel of Fig.~\ref{fig:compression-sensitivity} makes
+that dependency explicit instead of presenting one compression ratio as a
+hardware invariant.
+
+The service-time panel adds decode work after the 1.79~ms read and 0.13~ms
+decode values. A one-millisecond implementation overhead would raise the
+modeled compressed path from 1.92 to 2.92~ms, reducing the speedup from 9.95$\times$
+to 6.55$\times$. This is why a production claim requires a fused-kernel
+measurement rather than a byte-count calculation alone.
+
+Finally, the thermal curve is linear in this first-order model. The stated
+10\% duty-cycle point is 63.2~$^\circ$C, while the same parameters at 50\%
+active duty are 104.0~$^\circ$C. The absolute temperatures are illustrative;
+the useful result is the direction and the sensitivity to sustained active
+time.
 
 \section{Discussion}
-The contribution of this paper is methodological as much as numerical. Honest compression accounting prevents overclaiming and makes later system design easier to reason about. Once the final storage ratio is correctly bounded, subsequent papers can treat compression as one stage in a schedule rather than as a free multiplier that compounds with everything else.
+The useful point of this note is the accounting boundary. A final storage ratio must include metadata, and a service-time comparison must include decode work. Later system studies can use those quantities as inputs without treating compression as a free multiplier.
 
-The thermal analysis contributes a second systems insight: compression can be justified not only because it multiplies effective bandwidth, but because it helps keep consumer flash in a more sustainable operating regime. This matters particularly for enthusiast and workstation deployments where airflow and controller headroom are limited.
+At fixed offered work, fewer transferred bytes can reduce active read time. Whether this lowers temperature depends on utilization, power states, cooling and firmware. The present RC curve shows sensitivity to duty cycle; it does not predict a temperature change caused by the proposed codec.
+
+\section{Reproducibility checklist}
+Run the arithmetic audit and figure generator from the paper directory:
+
+\begin{verbatim}
+python paper2_compression_thermal_model.py
+python build_paper_figures.py
+\end{verbatim}
+
+The model script checks the ratios and the 63.2~$^\circ$C duty-cycle point.
+The generator writes both the stage figure and the sensitivity figure. A
+measured follow-up should report tensor distributions, metadata bytes,
+decompression throughput, device firmware, ambient conditions and sustained
+temperature rather than substituting the scenario values above.
+
+\section{Threats to validity}
+The byte ratios depend on representation details that are easy to omit. The
+2-bit index is not the complete record: codebooks, group metadata, alignment,
+headers, entropy tables and any exception stream must be included before
+claiming a file-size ratio. The table uses the declared payload values and
+does not infer missing metadata from the headline bit width.
+
+The thermal curve is a steady-state linear RC approximation. Real controllers
+have transient behavior, sensor placement, firmware throttling, airflow and
+power limits. A lower modeled duty cycle therefore supports a hypothesis about
+sustainability; it does not establish a temperature or endurance guarantee.
 
 \section{Limitations}
 This paper is intentionally conservative.
@@ -127,12 +236,12 @@ This paper is intentionally conservative.
 These limits are essential to the paper's credibility. The goal is to establish a defensible baseline, not to maximize headline compression.
 
 \section{Related Work}
-Low-bit inference and post-training quantization have advanced rapidly in recent years, including aggressive codebook-based approaches such as QuIP\# and AQLM~\cite{quip,aqlm}. NVIDIA's 2:4 structured sparsity path demonstrates that hardware-aware sparsity can materially alter compute cost even when it does not dominate final storage size~\cite{ampere}. nvCOMP provides a practical entropy-coding implementation path on CUDA hardware~\cite{nvcomp}, while more recent compressed-weight systems such as EntroLLM illustrate growing interest in entropy-aware LLM serving paths~\cite{entro}. What distinguishes this paper is not a claim to have invented these ingredients, but the conservative integration of their storage and thermal consequences under one accounting model.
+Low-bit inference and post-training quantization include codebook methods such as QuIP\# and AQLM~\cite{quip,aqlm}. NVIDIA's 2:4 path shows how structured sparsity can affect compute cost~\cite{ampere}. nvCOMP provides entropy-coding tools for CUDA, and EntroLLM studies entropy-aware LLM serving~\cite{nvcomp,entro}. This note puts storage and thermal scenario arithmetic in one account; it does not claim a new compression method.
 
 \section{Conclusion}
-Compression for SSD-native inference is only useful if the arithmetic is honest. In the pipeline presented here, the correct end-to-end storage ratio is approximately 10$\times$, not a much larger number produced by double counting. That correction matters because it stabilizes every downstream claim about bandwidth, decode cost, and thermal sustainability. The paper therefore contributes a conservative but practical foundation for compressed weight streaming on commodity flash.
+The scenario illustrates how assumed payload, decode time and utilization affect a streaming design. Its 10$\times$ ratio and 9.95$\times$ service-time ratio are conditional on unverified record and timing inputs. A complete encoded artifact, byte breakdown, reconstruction checks and measured kernel path are needed to turn them into model results.
 
-\begin{thebibliography}{99}
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 
 \bibitem{ampere}
 NVIDIA.

@@ -1,0 +1,66 @@
+{
+  "status": "Fixed before candidate evaluation; selected after earlier pilot results",
+  "hypothesis": "Preserving normalization lowers next-token loss versus all-control U8 g128",
+  "small": {
+    "windows_per_source": 4,
+    "context": 64,
+    "targets": 256,
+    "policies": [
+      "native",
+      "all_u8_g128",
+      "u8_g128_dense_norm",
+      "norm_only_g128",
+      "u8_g32_dense_norm"
+    ]
+  },
+  "large": {
+    "windows_per_source": 2,
+    "context": 64,
+    "targets": 128,
+    "policies": [
+      "native",
+      "all_u8_g128",
+      "u8_g128_dense_norm"
+    ]
+  },
+  "selection": "Nonoverlapping equal-width source strata; seeded uniform start per stratum. Separate seed offset for model size. No old test-file windows are reused.",
+  "datasets": [
+    {
+      "name": "wikitext2_valid",
+      "url": "https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/valid.txt",
+      "bytes": 1121681,
+      "sha256": "f0737ed31fc1329026e95cb8b98e19c2a182c39c240ab909dc31abf2f8af58e8"
+    },
+    {
+      "name": "ptb_valid",
+      "url": "https://raw.githubusercontent.com/wojzaremba/lstm/master/data/ptb.valid.txt",
+      "bytes": 399782,
+      "sha256": "c9fe6985fe0d4ccb578183407d7668fc6066c20700cb4cf87d8ff1cc34df1bf2"
+    },
+    {
+      "name": "shakespeare",
+      "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+      "bytes": 1115394,
+      "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed"
+    }
+  ],
+  "seed": 20261030,
+  "primary_contrast": "dense_norm g128 minus all_u8 g128; equal window weights",
+  "interval": "5000 paired window bootstrap resamples; conditional on selected files and windows",
+  "scope": "Two checkpoints, one host; validation files and one Shakespeare work. Training overlap unknown. Not whole-corpus or downstream quality.",
+  "system_followup": "Unequal prompt lengths, simultaneous 1/2/4 sessions, 16 generated tokens, 5 alternating paired trials; fresh state per request, same API for both schedules. Warm page cache. Text equality, provider bytes, and timings recorded.",
+  "environment": {
+    "date": "2026-10-30",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.13.0+cpu",
+    "numpy": "2.4.6",
+    "native_threads": 1,
+    "torch_threads": 4,
+    "omp_threads": 4,
+    "git_head": "97bd13cab7a8b30ec6a497949566b3350d15c042",
+    "working_tree_dirty": true,
+    "script_sha256": "b43c1851dbece3940a5e405d22a26d6ab152d886ad539f285c126fcaf5e92a15",
+    "seed": 20261030
+  }
+}

@@ -1,0 +1,463 @@
+
+=== PAGE 1 ===
+BlockPack: Block-Local Probe Packing for SSD-Resident Engram
+Memory
+Jincheng Shen
+25 October 2026
+Abstract
+Engram-style conditional memory is attractive for large language models because its retrieval
+indices are deterministic, enabling precomputation, host-side prefetch, and memory-tier decoupling.
+However, the original multi-head hashed cold path is naturally designed for RAM-like random access
+rather than SSD-friendly block access. A naive SSD implementation can therefore turn one logical
+lookup into multiple scattered reads. This paper introducesBlockPack, a physical-layout companion
+for SSD-resident Engram memory. BlockPack does not change Engram’s lookup semantics, routing
+policy, or branch topology. Instead, it constrains a bounded candidate neighborhood to one aligned
+storage extent so that the cold path resolves through a block-local transaction rather than a
+probe-count-proportional series of reads. The proposal is compatible with the original Engram
+design, with Engram-Nine’s collision-free hot tier, and with multi-branch backbones such as mHC,
+because all three preserve deterministic key formation. The main claim is therefore architectural
+rather than algorithmic: if conditional memory is to scale into NVMe tiers, its physical layout must
+preserve bounded block-level service behavior. We formalize the method, clarify its compatibility
+boundaries, and provide a benchmark protocol for measuring mean, tail, and overlap-aware latency
+under realistic SSD constraints.
+Evidence status.The benchmark result is a historical 1,000-query host-file demonstration retained in
+blockpack_demo_small_results.csv. It is evidence for read-count and layout behavior under that
+protocol, not a real-NVMe trace or an Engram model evaluation. The overlap curve is derived from
+the recorded aggregate means.
+1 Introduction
+DeepSeek’s Engram frames conditional memory as a complementary sparsity axis to conditional com-
+putation: localN-gram patterns are retrieved through deterministic lookup rather than reconstructed
+through repeated Transformer computation [1]. This design is attractive not only for modeling reasons,
+but also for systems reasons. Because lookup IDs depend only on the token sequence, they can be
+computed before the corresponding layer executes, prefetched from host memory, and overlapped
+with preceding compute. The original paper further motivates a multi-level cache hierarchy in which
+frequent items live in faster tiers and the long tail can be placed in slower, higher-capacity media such
+as NVMe SSD. Those properties make Engram unusually amenable to storage hierarchy co-design.
+The challenge is thatdeterministic addressing alone does not guarantee SSD efficiency. An SSD
+favors a small number of aligned, block-sized reads. By contrast, a naive realization of multi-head
+hashed lookup can splinter a single logical access into several small, far-apart reads. This mismatch is
+most acute in the cold tier, where cache locality is weakest and random-access penalties matter most.
+A closely related follow-up, Engram-Nine, replaces the high-frequency collision-prone region with a
+collision-free hot tier built on a minimal perfect hash function (MPHF), while retaining the original
+1
+
+=== PAGE 2 ===
+hashed cold tier [2]. Importantly, that work reports that improving hot-tier index precision does
+not consistently improve validation loss under its controlled setup, and argues that collisions may
+sometimes act as implicit regularization. This result is highly relevant for systems positioning: it
+suggests that the next systems bottleneck may lie less in hot-tier precision and more in how the cold
+path is physically served. BlockPack is intended precisely as acold-tier serving primitive, not as a
+replacement for Engram-Nine’s hot tier.
+Finally, Engram is evaluated on a multi-branch backbone integrated with Manifold-Constrained
+Hyper-Connections (mHC), but the module is explicitly described as topology-agnostic. This distinction
+matters. mHC affects residual-stream stability and the compute available for overlap; it does not alter
+deterministic key formation. Consequently, the storage-layout problem studied here is orthogonal to
+whether the surrounding backbone uses vanilla residual streams, mHC, or a later alternative such as
+sHC [3].
+Core thesis.BlockPack should be understood as aphysical-layout extension for the SSD-resident
+cold path of Engram-style memory. It is compatible with:
+•Engram, because deterministicN-gram keys and host-side prefetch are preserved;
+• Engram-Nine, because the hot tier can remain collision-free while the cold tier adopts BlockPack;
+and
+• mHC or related multi-branch backbones, because branch topology affects fusion and overlap
+windows, not the key-to-address mapping itself.
+2 Positioning Relative to Engram, Engram-Nine, and mHC
+2.1 Engram
+Engram retrieves staticN-gram memory by tokenizer compression followed by deterministic multi-head
+hashing. The retrieved memory is then fused into the hidden state through context-aware gating
+and a lightweight convolution, and the full system is designed to support host-memory offload and
+overlap-aware prefetch. Thus, the original design already contains the systems premise on which this
+paper builds: deterministic IDs make storage hierarchy optimization possible.
+2.2 Engram-Nine
+Engram-Nine introduces a collision-free hot tier for the most frequentN-grams using an MPHF while
+keeping the long-tail cold keys on the original hashed path. Its most important lesson for the present
+paper is not that collisions are “solved,” but that hot-tier precision is not obviously the dominant
+training bottleneck. For serving, the consequence is straightforward: the hot tier can stay in HBM
+or DRAM, while the remaining cold tier still needs a block-friendly physical layout. BlockPack is
+proposed as that companion layout.
+2.3 mHC and related backbones
+The published Engram system uses a multi-branch backbone with branch-specific gating and, unless
+otherwise stated, integrates with mHC. This affects how much compute is available to overlap retrieval
+and may influence the best layer placement for an Engram module. It doesnotchange the fact that
+lookup IDs are deterministic functions of the token stream. Therefore, mHC does not require a different
+2
+
+=== PAGE 3 ===
+BlockPack design. In end-to-end benchmarks, it only affects the overlap term in the latency model
+introduced below.
+3 Problem Formulation
+Consider an Engram-style cold lookup that, for a query keygt, must evaluate a bounded set of candidate
+locations
+C(gt) ={c1,...,c K}.
+In a RAM-oriented implementation, theK candidates may be stored at unrelated physical offsets. If
+the memory tier is SSD, the service cost is then approximately proportional to the number of physically
+distinct reads required to resolve these candidates. The practical problem is therefore not merely the
+logical probe countK, but the number of physical transactions induced by those probes.
+Let B denote the aligned storage extent used for one SSD transaction (for example, a 4 KB page
+or a larger 16 KB/32 KB read unit), and lets denote the byte footprint of one cold-tier record. For
+BlockPack to resolve a bounded candidate set in one extent read, the packing constraint is
+K·s≤B.
+This formulation is intentionally more general than a fixed “nine candidates in 4 KB” slogan. Whether
+a single extent can store all candidate records depends on the actual record representation: compact
+cold codes, compressed payloads, or pointer-rich metadata all imply different values ofs.
+4 BlockPack Layout
+4.1 Design principle
+BlockPack maps all candidates in a bounded neighborhood to one aligned extent. The extent stores the
+per-candidate metadata required to test or rank those candidates, and, when the byte budget permits,
+also stores the compact value payloads needed for direct cold-tier retrieval. Bloom-filter miss gating is
+an optional front-end and follows the standard space/time trade-off for probabilistic membership tests
+[4].
+Formally, define a packing function
+ψ:gt↦→(bt,πt),
+where bt is an extent identifier andπt is an intra-extent permutation describing where the candidate
+records are placed inside that extent. Instead of issuingK unrelated reads forC(gt), the runtime issues
+one aligned read for extentbt and resolves the candidate set locally.
+4.2 Cold-tier retrieval path
+A practical BlockPack-compatible cold path consists of the following stages:
+1.Key formation.Build the canonical suffixN-gram exactly as in Engram.
+2. Route selection.If a hot-tier membership structure reports a hot hit, serve the request from the
+collision-free hot tier (Engram-Nine style) or from the original fast tier.
+3. Extent selection.Otherwise compute the cold-tier extent ID bt and intra-extent candidate
+orderingπt.
+3
+
+=== PAGE 4 ===
+4.Single-extent read.Issue one aligned SSD read for extentbt.
+5. In-extent resolution.Test fingerprints or metadata for theK packed candidates, recover the
+winning entry, and materialize the compact value vector.
+4.3 What BlockPack doesnotchange
+BlockPack does not alter:
+•the semantic role of Engram as conditional memory,
+•the use of context-aware gating,
+•the use of a collision-free hot tier if Engram-Nine is present,
+•or the surrounding residual-stream topology, including mHC.
+It is therefore best viewed as astorage-layout primitive, not a modeling primitive.
+5 Compatibility with Engram-Nine
+The most natural deployment is a tiered design:
+•Hot tier:collision-free MPHF tier in HBM or host DRAM for the most frequent keys;
+•Warm tier:optional DRAM cache for recently used cold extents;
+•Cold tier:BlockPack-organized SSD extents for the long tail.
+This hierarchy aligns with both papers’ assumptions. Engram-Nine keeps hot membership static and
+preserves deterministic indexing. Engram already motivates a cache hierarchy shaped by Zipfian
+access skew. BlockPack simply makes the bottom tier obey the same block-locality discipline that the
+upper tiers approximate through caching. The append-friendly storage rationale is consistent with
+log-structured storage systems, although BlockPack does not require a log-structured filesystem [5].
+One subtlety from Engram-Nine matters here: its analysis suggests that eliminating collisions may
+not improve training behavior and may even induce earlier hot/cold gating mismatches in deeper layers.
+BlockPack is unaffected by this modeling issue because it addresses theserving pathof cold memory,
+not the training dynamics of hot-tier precision. However, the paper should explicitly state that a
+BlockPack result says nothing by itself about whether MPHF hot routing helps model quality.
+6 Compatibility with mHC and Multi-Branch Fusion
+Because Engram is stated to be topology-agnostic, BlockPack requires no special architectural change
+for mHC. The only end-to-end systems interaction is through overlap. Let
+Tio
+be the cold lookup service time of one request, and let
+Toverlap(ℓ,B)
+be the amount of retrieval latency hidden by the compute performed before the Engram layer at
+positionℓunder backboneB. Then the user-visible stall is
+Tstall = max{0,Tio−Toverlap(ℓ,B)}.
+A multi-branch backbone such as mHC may changeToverlap by changing compute intensity and layer
+placement, but it does not alter the address-generation logic of BlockPack. This is why BlockPack
+should be evaluated both as a raw I/O microbenchmark and as an overlap-aware end-to-end benchmark.
+4
+
+=== PAGE 5 ===
+Table 1: Historical demonstration protocol and derived quantities. The source CSV is a recorded
+warm-cache host run; it does not include a device trace.
+Quantity Value Interpretation
+Queries 1,000 Same generated query sequence across variants
+Hot-key probability 0.498 Observed fraction in the saved run
+Miss probability 0.095 Observed fraction in the saved run
+Heads / row width 2 / 128 bytes Two 64-byte FP16-like head rows
+Read unit 4,096 bytes BlockPack cold extent alignment
+Baseline reads 2,000 Two head reads per logical lookup
+BlockPack reads 1,000 One hot or packed cold read per lookup
+7 Evaluation Protocol
+7.1 Variants
+A clean benchmark should compare at least the following four storage variants:
+1.Hashed-SSD baseline:original Engram-style multi-head cold lookup stored naively on SSD.
+2.Engram-Nine hot tier:MPHF hot tier plus naive hashed cold path.
+3.BlockPack cold tier:original hot path plus BlockPack-organized cold path.
+4.Engram-Nine + BlockPack:collision-free hot tier plus BlockPack cold tier.
+Optional ablations include Bloom-filter miss suppression, batched prefetch, layer placement, and overlap
+budget.
+7.2 Metrics
+The original draft reported relative lookup costs only. A more academic evaluation should add:
+•mean latency per lookup,
+•p50, p95, and p99 latency,
+•number of physical read calls per logical lookup,
+•bytes transferred per lookup,
+•hot-tier hit rate and cold-tier miss rate,
+•effective stall after overlap,
+•throughput under prefill batching,
+•and sensitivity to record widths, extent sizeB, and query skew.
+5
+
+=== PAGE 6 ===
+Table 2: Recorded aggregate results, including the byte-transfer trade-off hidden by read-call counts.
+Variant Meanµs P95µs Reads/query Bytes/query QPS
+Hashed baseline 17.84 25.15 2.00 232 54,431
+Engram-Nine 14.93 24.88 1.50 232 64,815
+BlockPack 11.71 21.77 1.00 1,795 81,878
+BlockPack + Bloom 12.39 28.63 0.91 1,795 77,472
+7.3 Illustrative synthetic result
+The repository includes one historical 1,000-query local demonstration inblockpack_demo_small_r
+esults.csv. It uses four lookup variants, a 0.498 hot-key probability and a 0.095 miss probability.
+BlockPack reduces mean lookup time from 17.84 us for the hashed baseline to 11.71 us, while the
+BlockPack path issues 1,000 reads instead of 2,000. The Bloom variant issues 905 reads, but its mean
+is slightly higher in this small warm-cache run. These are recorded host measurements, not an SSD
+trace or an Engram model evaluation.
+6
+
+=== PAGE 7 ===
+Hash
+Engram-NineBlockPack
+BlockPack + Bloom
+0
+5
+10
+15
+20
+25
+30
+Lookup time (us)
+17.8
+14.9
+11.7 12.4
+Recorded 1,000-query demonstration
+Mean
+P95
+Hash
+Engram-NineBlockPack
+BlockPack + Bloom
+0
+500
+1000
+1500
+2000
+File reads
+2,000
+1,502
+1,000
+905
+Reads issued per 1,000 queries
+Hash
+Engram-NineBlockPack
+BlockPack + Bloom
+0
+250
+500
+750
+1000
+1250
+1500
+1750
+Bytes per query
+232 232
+1795 1795
+Transfer volume
+Figure 1: Historical 1,000-query BlockPack demonstration. The panels show mean and p95 lookup
+latency, total file reads, and bytes transferred per logical query. BlockPack reduces calls but reads a
+larger aligned extent; the CSV predates the provenance fields added to the benchmark and is retained
+as a historical demonstration.
+0 5 10 15 20 25 30
+Hidden overlap window (us)
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+Derived exposed mean (us)
+Overlap sensitivity from recorded means
+Hash
+Engram-Nine
+BlockPack
+BlockPack + Bloom
+Hash
+Engram-Nine BlockPack
+BlockPack + Bloom
+0.0
+0.5
+1.0
+1.5
+2.0
+Read calls per query
+2.00
+1.50
+1.00 0.91
+Physical work per logical lookup
+Figure 2: Derived overlap view of the historical CSV. Left: the benchmark’s max(0, mean latency−
+overlap) rule applied to each recorded aggregate mean. Right: physical read calls per logical query.
+The left panel is not a new per-query trace; it is a transparent transformation of the saved means.
+7
+
+=== PAGE 8 ===
+The figure gives the result a useful scale without turning it into a production claim. The aligned
+BlockPack read transfers 1,795 bytes per query in this layout, compared with 232 bytes for the hashed
+baseline. That is a 7.7×increase in transfer volume even as read calls fall from 2.00 to 1.00 per query.
+Whether the trade-off wins on real hardware depends on device latency, request coalescing, cache state
+and record width. A follow-up benchmark must repeat the comparison on a real NVMe device, report
+cold-cache and queue-depth conditions, and sweep record width, extent size, hot-key skew and miss
+rate.
+The saved CSV also supports a useful negative result. Bloom gating removes 95 reads relative to
+the non-Bloom BlockPack path, but its mean and p95 are higher in this warm demonstration (12.39
+and 28.63µs versus 11.71 and 21.77µs). A miss filter is therefore not automatically a latency win: its
+hash work and false positives must be measured alongside avoided reads.
+7.4 Three-seed local replication
+To test whether the historical ordering was an artifact of one query sequence, we ran the same
+benchmark with 5,000 queries for seeds 123, 456, and 789. The protocol held the workload size, key
+counts, hot-key and miss generation, record width, and variant order fixed. The runs used Python
+3.14.3 on the Windows local filesystem with cache thrashing disabled. They are therefore a replication
+of the host-file protocol, not an independent NVMe measurement.
+Table 3 reports the arithmetic mean across the three seeds and the observed seed range. The
+replication confirms the layout effect on physical work: BlockPack issues exactly 1.00 read per query
+in all three runs, compared with 2.00 for the hashed baseline and 1.548 for Engram-Nine. It does
+not confirm a universal latency win. Engram-Nine is fastest on average at 5.061µs, while BlockPack
+averages 5.234µs, 3.4% slower than Engram-Nine and 29.3% faster than the hashed baseline. BlockPack
+is fastest in seed 456, but Engram-Nine is fastest in seeds 123 and 789. Its p95 latency is also higher than
+Engram-Nine’s in the aggregate (9.63µs versus 7.00µs). The result supports stable read-call reduction
+and workload-sensitive latency, not a claim that packing alone improves every latency statistic.
+8
+
+=== PAGE 9 ===
+Table 3: Three-seed replication on a Windows local filesystem. Values are the arithmetic mean across
+seeds, followed by the minimum and maximum seed-level values in parentheses. Bytes and reads are
+normalized per logical query.
+Variant Meanµs P95µs Reads/query Bytes/query
+Hashed baseline 7.404 (6.491–9.004) 7.935 (7.2–9.305) 2.000 (2.000–2.000) 181.8 (181.2–182.2)
+Engram-Nine 5.061 (4.578–5.401) 7.000 (6.4–7.4) 1.548 (1.545–1.554) 162.4 (161.5–162.9)
+BlockPack 5.234 (4.783–6.106) 9.633 (8.6–11.5) 1.000 (1.000–1.000) 188.3 (185.1–190.8)
+BlockPack + Bloom 6.673 (6.015–7.364) 12.702 (11.705–14.1) 0.904 (0.900–0.907) 188.3 (185.1–190.8)
+Hashed
+Engram-Nine BlockPack BlockPack+Bloom
+5
+6
+7
+8
+9
+Mean latency (us)
+Local 5,000-query runs
+seed 123
+seed 456
+seed 789
+mean / range
+Hashed
+Engram-Nine BlockPack BlockPack+Bloom
+1.0
+1.2
+1.4
+1.6
+1.8
+2.0
+Read calls / query
+Physical work
+Hashed
+Engram-Nine BlockPack BlockPack+Bloom
+165
+170
+175
+180
+185
+190
+Bytes / query
+Transfer volume
+Three-seed replication on a Windows local filesystem
+Figure 3: Three-seed local replication. Colored lines connect the four variants within each query seed.
+Black diamonds show the across-seed mean and whiskers show the observed minimum-to-maximum
+range. The read-count reduction is stable, whereas latency varies with the query seed and the Bloom
+filter adds overhead in all three runs.
+9
+
+=== PAGE 10 ===
+The replication changes the paper’s interpretation of the benchmark. The one-read property is
+repeatable under this layout, but the local timing result is mixed. The measurement does not include
+a real NVMe device, queue-depth sweeps, cold-cache runs, concurrent clients, or a model-level retrieval
+task. Those conditions are required before making a deployment or tail-latency claim. The complete
+per-seed records are retained inblockpack_replication_results.csv and can be regenerated with
+the benchmark script by changing--seedand--num-queries.
+8 Main Technical Corrections to the Earlier Draft
+The revised paper corrects four issues that would otherwise weaken the contribution.
+Correction 1: rename the method.The earlier name “Sector-Nine” risks confusion with Engram-
+Nine while the two ideas solve different problems. The revised name “BlockPack” makes the role of the
+method explicit: it is a block-local physical layout for the cold tier.
+Correction 2: generalize beyond “nine candidates in 4 KB.”A fixed claim of packing nine
+candidates into one 4 KB block is underspecified unless the record footprint is stated. The revised
+paper replaces that slogan with the packing inequalityKs≤B, which makes the feasibility condition
+explicit.
+Correction 3: narrow the claim from modeling to systems.The revised paper avoids implying
+that the method improves Engram’s training quality. The contribution is instead framed as a serving-
+path primitive for SSD-resident cold memory.
+Correction 4: separate hot-tier precision from cold-tier locality.Engram-Nine is about
+collision-free hot indexing; BlockPack is about cold-tier physical locality. The revised paper treats
+them as complementary rather than as successive versions of the same idea.
+9 Reproducibility checklist
+The historical result can be regenerated on a local filesystem with:
+python blockpack_benchmark.py --workdir ./blockpack_demo --prepare \\
+--hot-keys 1000 --cold-keys 5000 --num-queries 1000 \\
+--csv-out ./blockpack_demo_results.csv
+python build_paper_figures.py
+The benchmark records latency percentiles, read calls, bytes and checksums. For an SSD claim, the
+follow-up run should set a work directory larger than available memory, enable cache thrashing, report
+queue depth and repeat the query sequence across independent trials. The checked-in CSV is retained
+as a historical demonstration because it predates those provenance fields.
+10 Threats to validity
+The benchmark’s one-read result is a layout property, not a guarantee that a real SSD will be faster.
+BlockPack reads a larger aligned extent in the saved configuration, so the outcome depends on request
+10
+
+=== PAGE 11 ===
+latency, device bandwidth, read amplification, cache state, extent reuse and the probability that the
+candidate payload is actually consumed. The query sequence is also small and does not establish tail
+behavior under concurrency.
+The proposed packing function assumes that the candidate neighborhood can be computed without
+introducing a second random metadata lookup and that records fit the stated extent. A production
+implementation must measure collision resolution, false positives, extent fragmentation, rebuild cost
+and updates to the cold tier. The paper’s compatibility arguments do not substitute for that end-to-end
+implementation evidence.
+11 Limitations
+This work remains a systems proposal with a limited evidence base.
+• Without hardware benchmarks on a real NVMe device, the current evidence supports architectural
+plausibility rather than definitive deployment claims.
+• The benefit is expected to appear most strongly in tail latency and bounded read count, not
+necessarily in dramatic mean-latency reductions.
+• If cold records are too large to satisfyKs≤B, a second-stage payload fetch or a larger aligned
+extent may be required.
+• The method does not address Engram-Nine’s training-dynamics questions about gating mismatch,
+hot/cold flipping, or collision-induced regularization.
+12 Future Directions
+The revised framing suggests several concrete follow-ups.
+1. Overlap-aware end-to-end measurement.Evaluate BlockPack under different Engram insertion
+depths and different backbones to quantifyToverlap.
+2. Compressed cold records.Explore 8-bit, 4-bit, or product-quantized cold payloads to expand
+the feasible region ofKs≤B.
+3.Extent-level caching.Compare row caching versus extent caching under Zipfian access.
+4.Gating-aware prefetch.Use gate estimates to prefetch only likely-to-be-used cold extents.
+5. Learned cold packing.Instead of hash-only co-location, cluster cold keys with correlated access
+into the same extent.
+13 Conclusion
+BlockPack is best understood as a missing systems layer under Engram-style conditional memory.
+Engram provides deterministic retrieval, Engram-Nine optionally refines the hot tier, and mHC or other
+multi-branch backbones govern how retrieved memory is fused into the network. None of these, by
+themselves, guarantee that the SSD-resident cold path will remain block-friendly. BlockPack addresses
+that specific gap by reorganizing the long-tail memory layout so that one logical cold lookup can be
+served by one aligned extent read whenever the packing condition permits. This is a narrower claim
+than improving model quality, but it is also a cleaner and more defensible one.
+11
+
+=== PAGE 12 ===
+References
+[1] Xin Cheng, Wangding Zeng, Damai Dai, Qinyu Chen, Bingxuan Wang, Zhenda Xie,et al.Conditional
+Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models. arXiv:2601.07372, 2026.
+https://arxiv.org/abs/2601.07372
+[2] Tao Lin. A Collision-Free Hot-Tier Extension for Engram-Style Conditional Memory: A Controlled Study
+of Training Dynamics. arXiv:2601.16531, 2026.https://arxiv.org/abs/2601.16531
+[3] Zhaoyi Liu, Haichuan Zhang, and Ang Li. Beyond the Birkhoff Polytope: Spectral-Sphere-Constrained
+Hyper-Connections. arXiv:2603.20896, 2026.https://arxiv.org/abs/2603.20896
+[4] Burton Bloom. Space/Time Trade-offs in Hash Coding with Allowable Errors.Communications of the
+ACM, 1970.
+[5] Mendel Rosenblum and John Ousterhout. The Design and Implementation of a Log-Structured File System.
+ACM Transactions on Computer Systems, 1992.
+12

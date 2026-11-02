@@ -110,3 +110,6 @@ graphify-out/
 
 # Isolated local pytest bases used when the Windows global temp ACL is locked.
 /audit-pytest-tmp*/
+
+# Temporary BlockPack binary-read fixtures used by the paper audit.
+/tmp_blockpack_audit/

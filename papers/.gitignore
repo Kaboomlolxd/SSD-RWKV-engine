@@ -1,0 +1,14 @@
+# LaTeX intermediates for papers built from this directory.
+/*.aux
+/*.build.log
+/*.log
+/*.out
+/*.toc
+
+# Re-creatable page renders and review intermediates.
+/tmp/
+/review_2026-10-27/allpages/
+/review_2026-10-27/final_render/
+/review_2026-10-27/pdfs/
+/review_2026-10-27/rendered/
+/review_2026-10-27/recomputed/

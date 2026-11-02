@@ -1,0 +1,261 @@
+
+=== PAGE 1 ===
+Scheduling the SSD-Weight Critical Path:
+Micro-Pipelining, Recurrent Multi-Token Prediction, and Gate-Driven
+Prefetch Under One Bandwidth Budget
+Jincheng Shen
+25 October 2026
+Abstract
+Once SSD-native inference has been reduced to sequential layer streaming, throughput is no
+longer determined by raw storage bandwidth alone. It depends on how the decode loop overlaps
+I/O with compute, how many accepted tokens are obtained per weight sweep, and whether the
+runtime can hide host-side submission overhead without violating the same SSD bandwidth budget.
+This paper presents a scheduler-oriented view of recurrent SSD-native inference that combines three
+components: sub-layer micro-pipelining, recurrent multi-token prediction (MTP), and gate-driven
+weight prefetching. The central claim is not that these effects multiply independently. Rather,
+they must be composed inside one schedule. In the model, recurrent MTP with state rolling
+reaches a 2.07× speedup at k = 6on a 70B 2-bit Mamba-class scenario, while tree-style verification
+reaches 5.08× under the stated model assumptions. Separately, gate-driven prefetching reduces
+host submission-overhead share from 1.24% to 0.17% and lowers average per-request latency from
+633.96 ms to 631.82 ms at an 88% prefetch hit rate. The paper’s contribution is a disciplined
+scheduler model for recurrent SSD-native inference, together with a narrow novelty claim for
+gate-driven prefetching as a lightweight, model-internal timing signal for storage overlap.
+Evidence status.The throughput and prefetch values are outputs of the deterministic scheduler model
+in paper3_scheduler_prefetch_model.py. They are scenario calculations with stated accepted-token
+and latency inputs, not a production serving trace or a measured Mamba implementation.
+1 Introduction
+The moment SSD-native inference becomes sequential, the next bottleneck is scheduling. Compression
+shrinks bytes, but the runtime still must decide how to overlap reads with compute, how to amortize a
+full weight sweep over more than one accepted token, and how to avoid wasting CPU time posting I/O
+too late.
+These issues are often presented as independent speedups. That is misleading. Micro-pipelining,
+speculative decoding, and prefetching all operate on the same critical path and compete for the same
+bandwidth and wall-clock budget. The main argument of this paper is therefore methodological: the
+correct unit of reasoning is one composed decode schedule, not a multiplication table of free-standing
+gains. On the host side, this includes the timing of submission-queue work in an io_uring-style path
+rather than only the device-side transfer itself [5].
+1
+
+=== PAGE 2 ===
+Table 1: Representative recurrent MTP results from the scheduler model.
+Model Method Tokens/Sweep tok/s Speedup
+70B 2-bit Baseline 1.00 0.80 1.00×
+70B 2-bit StateRollk= 22.29 1.83 2.29×
+70B 2-bit StateRollk= 62.07 1.66 2.07×
+70B 2-bit Treek= 4, b= 34.51 3.61 4.51×
+70B 2-bit Treek= 6, b= 35.08 4.06 5.08×
+2 Scheduler Model
+We model a streamed layer as a sequence of chunks. A naive serial execution costs
+Tserial =T io +T compute.(1)
+Micro-pipelining splits the layer intoK chunks and overlaps read of chunki + 1with compute on chunk
+i, yielding the standard bound
+Tpipeline ≈max(T io,total, Tcompute,total)(2)
+in the balanced case. The important interpretation is that overlap acts as an efficiency factor on wall
+clock. It is not an additional multiplicative speedup on top of unrelated scheduler choices.
+On top of this base schedule, recurrent MTP changes the number of accepted tokens per weight
+sweep. If the base sweep time is Tsweep and the expected accepted tokens per sweep isA, then
+throughput scales as
+tok/s= A
+Tsweep
+,(3)
+subject to verification cost and prediction accuracy. Prefetching then acts on the same schedule by
+attempting to move I/O-submission work earlier, reducing exposed host overhead but not creating a
+separate bandwidth budget.
+3 Recurrent MTP
+Traditional speculative decoding often relies on a separate draft model. In SSD-native recurrent
+inference, that can defeat the memory goal by demanding extra model residency. The approach
+evaluated here instead uses embedded MTP heads and explicitly models the recurrent-state penalty:
+deeper predictions operate on older state estimates than in a Transformer with direct parallel context
+access.
+The paper treats state rolling as a mitigation, not as a claim of clean-sheet novelty. The more
+defensible contribution is the scheduler view: recurrent MTP should be evaluated in terms of accepted
+tokens per sweep under fixed storage assumptions.
+For clarity, the results reported in this paper come from a simulation model with explicit acceptance-
+rate assumptions for eachk and verification mode. The k = 6recurrent state-rolling path uses an
+acceptance regime centered around 2.07 accepted tokens per sweep, while the tree-style verifier at
+k = 6and branching factor b = 3reaches 5.08 accepted tokens per sweep under the strongest modeled
+assumptions. These numbers should therefore be read as scheduler-model outputs, not measured
+production serving results.
+2
+
+=== PAGE 3 ===
+Table 2: Submission-overhead reduction from gate-driven prefetching.
+Method Avg. Latency (ms) Submission Overhead Hit Rate
+No prefetch 633.96 1.24% 0.00
+Semantic prefetch baseline 632.81 0.42% 0.75
+Gate-driven prefetch 631.82 0.17% 0.88
+Oracle prefetch 631.40 0.00% 1.00
+BaselineStateRoll 2StateRoll 6
+Tree 4 Tree 6
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+Throughput (tokens/s)
+0.80
+1.83
+1.66
+3.61
+4.06
+Accepted tokens per 1.25 s sweep
+None
+Semantic
+Gate Oracle
+631.5
+632.0
+632.5
+633.0
+633.5
+634.0
+Average latency (ms)
+Prefetch model
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Hit rate
+Figure 1: Scheduler-model outputs. Left: throughput derived from accepted tokens per 1.25 s sweep.
+Right: modeled prefetch latency and hit rate. The tree and oracle rows are upper-end assumptions,
+not measured production serving results.
+Table 1 shows the two main regimes. Conservative state-rolled MTP roughly doubles throughput at
+moderate depth. Tree-style verification can push the speedup beyond 5×, but it also rests on stronger
+scheduling and verification assumptions. For that reason, this paper treats tree-style results as a
+modeled upper-end regime rather than a default deployment claim.
+4 Gate-Driven Prefetch
+The narrowest original mechanism in this paper is gate-driven prefetch. The idea is simple: use a
+lightweight signal already produced by the recurrent model’s internal gating behavior to predict when
+the next chunk should be posted to the storage queue. This is not a claim of oracle prediction and not
+a replacement for the main overlap schedule. It is a way to hide host-side submission latency without
+introducing a separate draft model or a heavyweight predictor.
+The absolute latency reduction in Table 2 is modest because submission overhead is only one piece
+of the full request. However, the mechanism nearly removes the exposed submission component and
+approaches the oracle bound more closely than the semantic-prefetch baseline. That is exactly the
+kind of improvement this paper claims: small but principled scheduler savings that compose cleanly
+with the main decode loop.
+3
+
+=== PAGE 4 ===
+0.8 1.0 1.2 1.4 1.6 1.8
+Sweep time (s)
+1
+2
+3
+4
+5
+6
+7
+Throughput (tokens/s)
+MTP sensitivity to sweep time
+1
+SR2
+SR6
+Tree4
+Tree6
+0.0 0.2 0.4 0.6 0.8 1.0
+Prefetch hit rate
+631.5
+632.0
+632.5
+633.0
+633.5
+634.0
+Modeled latency (ms)
+Submission hiding bound
+Figure 2: Scheduler sensitivity calculations. Left: each MTP row scales inversely with the declared
+sweep time; right: the prefetch latency curve interpolates between the recorded no-prefetch and oracle
+endpoints and marks the 88% gate-driven scenario. These curves expose model assumptions rather
+than adding measurements.
+5 Composing the Critical Path
+The most important systems rule in this paper is that overlap, prediction, and prefetch must be
+composed through one schedule:
+1. define bytes per layer after compression,
+2. define per-layer time under one I/O and compute budget,
+3. apply prediction as accepted tokens per sweep,
+4. apply prefetch only as latency hiding on the same stream.
+This avoids the common error of multiplying a pipeline speedup, an MTP speedup, and a prefetch
+speedup as if they acted on unrelated resources. In reality, the mechanisms interfere. A saturated
+micro-pipeline leaves little room for speculative prefetch. A more aggressive tree verifier may increase
+verification cost or consume bandwidth that was previously idle. The scheduler must account for those
+interactions explicitly.
+5.1 Sensitivity and composition checks
+The left panel of Fig. 2 shows why accepted tokens per sweep cannot be reported without the sweep
+duration. At the same 5.08 accepted tokens, increasing the sweep from 1.25 to 1.75 s lowers the derived
+throughput from 4.06 to 2.90 tokens/s. The right panel shows the opposite boundary: moving from no
+prefetch to the oracle only changes the modeled request by 2.56 ms, because submission overhead is a
+small fraction of the 633.96 ms request.
+The scheduler should therefore report both numerator and denominator: accepted tokens, sweep
+time, hit rateand exposed overhead. A claimthat multipliesthe 5.08× treevalueby anotherindependent
+prefetch multiplier would count the same sweep budget twice.
+4
+
+=== PAGE 5 ===
+6 Discussion
+The paper’s empirical message is intentionally asymmetric. Recurrent MTP provides the largest
+modeled gains. Gate-driven prefetch provides smaller but cleaner scheduler improvements. Micro-
+pipelining is essential as the base overlap mechanism, but its value is best expressed as a schedule
+discipline rather than a single universal number.
+This is exactly why the paper keeps token throughput as a derived quantity rather than a standalone
+headline. The stronger claim is that recurrent SSD-native inference admits a principled scheduler story
+in which each knob has a defined place in the same resource budget.
+7 Threats to validity
+Accepted-token count is not sufficient to reproduce speculative-decoding throughput. The result
+also depends on candidate-generation cost, verifier work, rollback behavior, memory traffic and the
+distribution of acceptance lengths. The table reports only the aggregate scenario inputs, so the MTP
+rows should be treated as a sensitivity envelope rather than an implementation benchmark.
+Prefetch hit rate is similarly incomplete. False positives consume bandwidth, late hits can add
+queue pressure, and a hit can be useless if the next chunk is already resident. The reported latency and
+overhead values should therefore be validated with event traces that record submission, completion,
+queue occupancy and bytes transferred for every request.
+8 Limitations
+The paper has several important limitations.
+•The MTP results are simulated and depend on model-specific acceptance assumptions.
+• State rolling should be treated as a concrete mitigation in an active prior-art area, not an unqualified
+originality claim.
+•Gate-driven prefetch improves a relatively small component of end-to-end latency.
+• The paper does not report a full implementation of the unified scheduler inside a production serving
+engine.
+These are acceptable limits for a scheduler paper as long as they remain explicit, which is why the
+paper avoids stronger claims than the current evidence supports.
+9 Model inputs and reproducibility
+The reported values are outputs of the deterministic scheduler model inpaper3_scheduler_prefetc
+h_model.py. The baseline is one accepted token per 1.25 s sweep, or 0.80 tokens/s. The state-rolled
+and tree rows supply accepted-token counts of 2.29, 2.07, 4.51 and 5.08 per sweep. The prefetch
+table supplies the four modeled request latencies, submission-overhead shares and hit rates as explicit
+scenario inputs. The script recomputes throughput, speedup, latency deltas and overhead reductions,
+and checks the printed table values. It does not claim to reproduce a production serving trace.
+The sensitivity figure is regenerated by the same command and uses only the table values. A
+measured follow-up should log per-sweep candidate counts, accepted-token histograms, verifier work,
+queue occupancy and false-prefetch costs; aggregate hit rate alone cannot establish scheduler stability.
+5
+
+=== PAGE 6 ===
+10 Related Work
+Embedded multi-token prediction is closely related to Medusa and EAGLE-style speculative decoding [1,
+2]. Mamba-specific speculative decoding has become an active area through systems such as Mamba
+Drafters and SpecMamba, which is why this paper makes only a narrow novelty claim around scheduler
+composition and gate-driven prefetch [3, 4]. More broadly, asynchronous scheduling and lookahead
+prefetching have been studied in MoE and serving runtimes; the distinguishing feature here is that all
+scheduling decisions are made under a single SSD weight-streaming budget.
+11 Conclusion
+Once SSD-native inference becomes a sequential-streaming problem, scheduling becomes the next
+decisive systems problem. The contribution of this paper is not a bag of independent multipliers. It
+is a disciplined scheduler model that explains how micro-pipelining, recurrent MTP, and gate-driven
+prefetch interact on one critical path. That framing makes the resulting throughput claims smaller,
+but much more credible.
+References
+[1] Tianle Cai et al. Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads.
+2024.
+[2] Yuhui Li et al. EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty. 2024.
+[3] Daewon Choi et al. Mamba Drafters for Speculative Decoding. 2025.
+[4] Linfeng Zhong et al. SpecMamba: Accelerating Mamba Inference on FPGA with Speculative Decoding.
+2025.
+[5] Jens Axboe. io_uring: Efficient IO with Shared Submission and Completion Queues. Linux kernel
+documentation.
+6

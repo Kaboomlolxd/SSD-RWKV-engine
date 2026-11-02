@@ -1,0 +1,23 @@
+SSD-RWKV research evidence rights statement
+
+Copyright 2026 Jincheng Shen for author-created measurement records,
+derived summaries, protocol descriptions and analysis outputs in this
+artifact, to the extent those materials are protectable by copyright. Those
+author-created materials are made available under the Creative Commons
+Attribution 4.0 International License (CC BY 4.0):
+
+https://creativecommons.org/licenses/by/4.0/
+
+The research scripts and build tools are not covered by this statement. They
+remain under the existing PolyForm Noncommercial 1.0.0 terms in
+LICENSE-engine-and-scripts.txt.
+
+This statement does not grant rights in checkpoint weights, native binaries,
+tokenizers, complete corpora, literature, or other third-party materials.
+Selected token IDs and hashes identify the recorded evaluation windows. Users
+must obtain any rights required for the source corpora and other third-party
+inputs before redistributing or using derived material. No warranty is made
+that a third party's rights are exhausted by this statement.
+
+Attribution should name Jincheng Shen, identify the artifact and version used,
+link the CC BY 4.0 license, and indicate changes.
