@@ -1,5 +1,13 @@
 # Publication and software licensing choices
 
+> Historical decision guide dated 22 October 2026. On 15 November 2026,
+> the author changed the current first-party software to the
+> [SSD-RWKV Engine License 1.0](../../LICENSE), derived from Apache 2.0
+> with network attribution obligations and an accompanying
+> [NOTICE](../../NOTICE). Commercial use is now allowed under those
+> conditions. Statements below about retaining PolyForm describe the
+> earlier decision. See the [current licensing summary](../../docs/LICENSING.md).
+
 Prepared for Jincheng Shen, 22 October 2026. This is a decision guide, not a new license grant or a legal opinion about an individual dispute. The engine's existing PolyForm Noncommercial 1.0.0 license remains in force. The author selected CC BY 4.0 for the two current manuscripts on 22 October 2026. MIT has not been applied to the new scripts.
 
 ## The distinction that matters

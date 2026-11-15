@@ -82,9 +82,9 @@ def stage():
         record(source,dest,'only private source_checkpoint path replaced')
     for name in ['analyze_evidence.py','make_figure.py']: copy(PAPER/'artifact_tools'/name,ARTIFACT/name)
     copy(PAPER/'audit_recorded_evidence.py', ARTIFACT/'audit_recorded_evidence.py')
-    copy(PAPER/'REPRODUCE.md', ARTIFACT/'README.md'); copy(REPO/'LICENSE',ARTIFACT/'LICENSE-engine-and-scripts.txt'); copy(PAPER/'LICENSE-evidence.txt', ARTIFACT/'LICENSE-evidence.txt')
+    copy(PAPER/'REPRODUCE.md', ARTIFACT/'README.md'); copy(REPO/'LICENSE',ARTIFACT/'LICENSE-engine-and-scripts.txt'); copy(REPO/'NOTICE',ARTIFACT/'NOTICE'); copy(PAPER/'LICENSE-evidence.txt', ARTIFACT/'LICENSE-evidence.txt')
     jsonwrite(ARTIFACT/'provenance.json',dict(engine_revision=REVISION,recorded_date='2026-10-21',prepared_date='2026-10-22',
-      note='Recorded JSON is copied byte-for-byte. Preexisting local changes were present during measurement; no pristine-checkout native reproduction is claimed. Native copies contain documented portability/input-validation changes. Existing PolyForm software terms are retained; no MIT grant has been approved.', files=provenance))
+      note='Recorded JSON is copied byte-for-byte. Preexisting local changes were present during measurement; no pristine-checkout native reproduction is claimed. Native copies contain documented portability/input-validation changes. First-party software uses the license and NOTICE included in this package.', files=provenance))
     subprocess.run([sys.executable,str(ARTIFACT/'analyze_evidence.py')], check=True)
     subprocess.run([sys.executable,str(ARTIFACT/'audit_recorded_evidence.py')], check=True)
     subprocess.run([sys.executable,str(ARTIFACT/'make_figure.py'),str(ARTIFACT/'analysis/recomputed_summary.json'),str(PAPER/'figures/control_precision.pdf')],check=True)
@@ -104,15 +104,18 @@ def metadata(slug, kind):
       'status':'Local candidate. Field sheet, not an API submission payload.',
       'overlap':'The technical report and focused paper share the precision experiment. The other five evaluations are report appendices.',
       'manuscript_rights':'CC BY 4.0 for this manuscript, its editable source and author-created figures. See LICENSE-manuscripts.txt.',
-      'software_rights':'Engine and research scripts retain PolyForm Noncommercial 1.0.0; no MIT grant approved.'}
+      'software_rights':'Current engine and research scripts use SSD-RWKV Engine License 1.0 with NOTICE and network attribution obligations; older snapshots retain their included terms.'}
 
 def package():
     if not (ARTIFACT/'analysis/recomputed_summary.json').is_file(): raise FileNotFoundError('Run --stage first')
     copy(PAPER/'REPRODUCE.md',ARTIFACT/'README.md')
+    copy(REPO/'LICENSE',ARTIFACT/'LICENSE-engine-and-scripts.txt')
+    copy(REPO/'NOTICE',ARTIFACT/'NOTICE')
+    copy(PAPER/'LICENSE-evidence.txt',ARTIFACT/'LICENSE-evidence.txt')
     sums(ARTIFACT,filelist(ARTIFACT))
     evidence_paths=[ARTIFACT/'recorded'/name for name in RECORDED]
     evidence_paths += [ARTIFACT/'native'/name for name in SCRIPTS]
-    evidence_paths += [ARTIFACT/name for name in ['analyze_evidence.py','audit_recorded_evidence.py','make_figure.py','README.md','LICENSE-engine-and-scripts.txt','LICENSE-evidence.txt','provenance.json','SHA256SUMS.txt','analysis/recomputed_summary.json','analysis/rigor_audit.json','figures/control_precision.pdf','figures/precision_contrasts.pdf','figures/supporting_evidence.pdf','recorded/inputs/dense.manifest.sanitized.json','recorded/inputs/grouped-u8.manifest.sanitized.json']]
+    evidence_paths += [ARTIFACT/name for name in ['analyze_evidence.py','audit_recorded_evidence.py','make_figure.py','README.md','LICENSE-engine-and-scripts.txt','NOTICE','LICENSE-evidence.txt','provenance.json','SHA256SUMS.txt','analysis/recomputed_summary.json','analysis/rigor_audit.json','figures/control_precision.pdf','figures/precision_contrasts.pdf','figures/supporting_evidence.pdf','recorded/inputs/dense.manifest.sanitized.json','recorded/inputs/grouped-u8.manifest.sanitized.json']]
     archive(RELEASE/'research-evidence.zip',ARTIFACT,evidence_paths)
     records=[]
     for label,slug,kind in [('main-report','main_technical_report','Publication / Report'),('precision-paper','01_recurrent_control_precision','Publication / Preprint')]:
@@ -138,7 +141,7 @@ def package():
       'creator':{'given_name':'Jincheng','family_name':'Shen','affiliation':None,'orcid':None},'resource_type':'Dataset',
       'description':'Recorded measurements, selected token windows, analysis and native experiment copies supporting the SSD-RWKV technical report and precision paper. Weights, native binaries, full corpora and state snapshots are excluded.',
       'publication_date':None,'doi':None,'status':'Local candidate; human field sheet, not API payload.',
-      'rights':'Author-created evidence records and derived analysis outputs use the scoped CC BY 4.0 statement in LICENSE-evidence.txt. Research software retains existing PolyForm Noncommercial 1.0.0 terms. Third-party corpus/checkpoint rights are not granted by this record.',
+      'rights':'Author-created evidence records and derived analysis outputs use the scoped CC BY 4.0 statement in LICENSE-evidence.txt. Research software uses the included SSD-RWKV Engine License 1.0 and NOTICE, including network attribution obligations. Third-party corpus/checkpoint rights are not granted by this record.',
       'pending_fields':['Actual first-public date','Reserved DOI and related manuscript identifiers']})
     for name in ['SUBMISSION_GUIDE.md','LICENSING_OPTIONS.md','REPRODUCE.md','LICENSE-evidence.txt']:copy(PAPER/name,RELEASE/name)
     jsonwrite(RELEASE/'release-status.json',{'status':'Prepared local candidates; not uploaded','author':'Jincheng Shen','affiliation':None,

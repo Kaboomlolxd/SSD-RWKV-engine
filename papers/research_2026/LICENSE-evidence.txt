@@ -9,8 +9,9 @@ Attribution 4.0 International License (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
 
 The research scripts and build tools are not covered by this statement. They
-remain under the existing PolyForm Noncommercial 1.0.0 terms in
-LICENSE-engine-and-scripts.txt.
+use the software license in ../../LICENSE and accompanying ../../NOTICE
+in a source checkout. Packaged snapshots use LICENSE-engine-and-scripts.txt
+and any accompanying NOTICE; older prepared snapshots retain their own terms.
 
 This statement does not grant rights in checkpoint weights, native binaries,
 tokenizers, complete corpora, literature, or other third-party materials.

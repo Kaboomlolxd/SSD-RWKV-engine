@@ -17,7 +17,7 @@ audit a new package before using it for submission. The older evidence ZIP has:
 - `analysis/`: summaries recomputed from the recorded per-target data.
 - `analyze_evidence.py`: offline NumPy analysis, with explicit window-identity checks.
 - `provenance.json` and `SHA256SUMS.txt`: source/copy hashes and documented adaptations.
-- `LICENSE-engine-and-scripts.txt`: existing PolyForm Noncommercial terms.
+- `LICENSE-engine-and-scripts.txt`: software terms accompanying that prepared snapshot; older packages use PolyForm Noncommercial. New packages include the current root software license and `NOTICE`.
 - `LICENSE-evidence.txt`: scoped rights for author-created records and derived analysis outputs. Third-party inputs retain their original rights.
 
 The package excludes checkpoint weights, generated weight packs, DLLs, complete downloaded corpora, state snapshots and literature full text. Token IDs describe the small selected windows and do not grant rights to the source corpora. Source links and their original rights still apply. No DOI or arXiv ID has been assigned. These are release candidates until publication and license metadata are completed.
@@ -214,4 +214,4 @@ their reported means and intervals.
 
 ## Rights for the manuscripts
 
-The two current manuscripts, their editable source, and author-created figures are licensed under CC BY 4.0. See `LICENSE-manuscripts.txt` in the manuscript package. Author-created evidence records and derived analysis outputs use `LICENSE-evidence.txt`. The engine and research scripts retain PolyForm Noncommercial 1.0.0. Third-party inputs are not silently covered by either statement.
+The two current manuscripts, their editable source, and author-created figures are licensed under CC BY 4.0. See `LICENSE-manuscripts.txt` in the manuscript package. Author-created evidence records and derived analysis outputs use `LICENSE-evidence.txt`. The current engine and research scripts use the separate software license in the repository root LICENSE and NOTICE. Older prepared archives retain the terms included with those snapshots. Third-party inputs are not silently covered by either statement.

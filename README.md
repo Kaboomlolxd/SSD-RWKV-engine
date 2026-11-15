@@ -1,6 +1,6 @@
 # RWKV SSD Inference Engine
 
-[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![License: SSD-RWKV Engine 1.0](https://img.shields.io/badge/license-SSD--RWKV%20Engine%201.0-blue)](LICENSE)
 
 RWKV SSD is an inference engine for recurrent models whose large per-layer
 weights can be stored on SSD and loaded through a bounded, instrumented
@@ -149,11 +149,22 @@ thread count, warm/cold state, and whether prompt prefill is included. See
 
 ## License
 
-This project is licensed under the
-[PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use is not
-permitted under the included license. See the license text for the complete
-terms and permitted noncommercial uses.
+First-party software is licensed under the [SSD-RWKV Engine License 1.0](LICENSE),
+derived from Apache License 2.0 with an added network attribution requirement
+in Section 10. **Commercial use, including selling API access, is allowed
+subject to the license conditions.**
+
+If you provide a network service using this engine or a modified version,
+you must credit **Jincheng Shen (Kaboomlolxd)** and make the applicable
+[NOTICE](NOTICE) attribution and license text readily accessible to service
+users, even when you do not distribute the engine. See
+[licensing and API attribution examples](docs/LICENSING.md).
+
+This is a custom license, not the unmodified Apache-2.0 license. Its SPDX
+identifier is `LicenseRef-SSD-RWKV-Engine-1.0`; it is not an OSI-approved
+license.
 
 The repository includes third-party source and submodules with their own
 licenses. Those terms remain applicable to the corresponding third-party
-components.
+components. Manuscripts and evidence with separate license notices retain
+those terms.

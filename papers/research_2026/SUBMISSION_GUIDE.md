@@ -31,7 +31,7 @@ The field sheets are human review aids, not authenticated Zenodo API payloads. M
 
 ## Finalize rights and public identifiers
 
-Use CC BY 4.0 for both manuscript records and copy the scope from `LICENSE-manuscripts.txt`. Use the scoped custom rights text from `LICENSE-evidence.txt` for the evidence artifact. The engine and currently prepared research scripts retain PolyForm Noncommercial; no MIT grant has been approved. Zenodo's public metadata terms and the deposited files' licenses are separate.
+Use CC BY 4.0 for both manuscript records and copy the scope from `LICENSE-manuscripts.txt`. Use the scoped custom rights text from `LICENSE-evidence.txt` for the evidence artifact. The current engine and research scripts use the root SSD-RWKV Engine License 1.0 and NOTICE. Older prepared archives retain their included software terms; rebuild packages before using current license metadata. Zenodo's public metadata terms and the deposited files' licenses are separate.
 
 In a Zenodo draft, reserve a real DOI if you want it in the paper before publication. Add only that actual DOI to the manuscript availability section, rebuild, inspect the final PDF and replace the draft file. Set the publication date to the correct first-public date. Once actual records exist, link the artifact and the two manuscripts through related identifiers. The packages currently contain no invented DOI, publisher, venue, acceptance date or arXiv ID.
 
@@ -43,7 +43,7 @@ Submit each source ZIP separately, with pdfLaTeX and `main.tex` as the root. The
 
 The focused paper fits a machine-learning submission for consideration; **cs.LG** is a reasonable proposed primary category. The systems report may fit **cs.PF** or **cs.DC** depending on the category scope and moderation. These are suggestions, not promises of classification or acceptance. Independent authors can submit, but account endorsement can be required.
 
-Select **CC BY 4.0** in arXiv's manuscript-license field. PolyForm is not a manuscript choice. The CC BY grant covers the manuscript and author-created figures identified in `LICENSE-manuscripts.txt`, not the separately licensed engine or third-party inputs. Check future journal/funder policies if relevant. arXiv's license choice for a submitted version cannot be revoked.
+Select **CC BY 4.0** in arXiv's manuscript-license field. The engine software license is separate from the manuscript-license selection. The CC BY grant covers the manuscript and author-created figures identified in `LICENSE-manuscripts.txt`, not the separately licensed engine or third-party inputs. Check future journal/funder policies if relevant. arXiv's license choice for a submitted version cannot be revoked.
 
 Suggested overlap note for submission comments or cover notes:
 

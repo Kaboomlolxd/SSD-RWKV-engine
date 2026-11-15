@@ -19,10 +19,10 @@ license conditions. This notice identifies the licensed works; the linked
 legal terms govern the grant.
 
 The engine, experiment scripts, analysis scripts, and build/preparation tools
-remain separately licensed under the repository's existing PolyForm
-Noncommercial 1.0.0 terms. This notice does not relicense them. No MIT grant is
-made. Model weights, tokenizer assets, source corpora, and other third-party
-material retain their original rights. The separate raw-evidence artifact
+remain separately licensed under the repository's software license in
+../../LICENSE and accompanying ../../NOTICE. This manuscript notice does not
+relicense them. No MIT grant is made. Model weights, tokenizer assets, source
+corpora, and other third-party material retain their original rights. The separate raw-evidence artifact
 requires its own data rights statement before public deposit.
 
 This notice applies to the two current manuscripts listed above. It does not
