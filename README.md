@@ -14,9 +14,12 @@ python -m app.cli --model demo_pack --backend synthetic --mode resident --prompt
 
 For a real checkpoint, see the [model import guide](docs/MODEL_IMPORT.md). Check available CPU backends with `rwkv-ssd doctor`.
 
-## Technical report
+## Papers
 
-[Read the systems study (PDF)](papers/SSD-RWKV-systems-study.pdf). It examines shared execution, worker serving, and memory-bounded deployment for specific RWKV-7 packs. The report is not peer reviewed; its measurements cover one Windows CPU host.
+- [Systems study](papers/SSD-RWKV-systems-study.pdf): shared execution, worker serving, and memory-bounded deployment.
+- [Main technical report](papers/SSD-RWKV-main-technical-report.pdf): the full study, including precision and quality analyses.
+
+These reports are not peer reviewed. Their measurements concern specific RWKV-7 packs and workloads on one Windows CPU host.
 
 ## More information
 
