@@ -28,6 +28,7 @@ The following are local outputs and can be deleted when they are not in use:
   `rwkv7-0.01b.pack/`
 - `.decode_cache/` inside a generated pack
 - `papers/research_2026/release/` and `papers/research_2026/review/`
+- `tmp/` for local scratch work and generated diagnostics
 
 The large payloads under `_local_paper_studies/` were removed on 26 November
 2026. If you rerun a study, treat newly generated packs, reference arrays and

@@ -113,9 +113,20 @@ def annotate_engine(deep: bool = False):
             (rwkv7_forward, "forward_one_streaming", "single_token_forward"),
             (rwkv7_forward, "sample_torch", "sample_token"),
             (albatross, "sample_torch", "sample_token"),
+            (albatross.AlbatrossBackend, "prefill_text", "albatross_prefill"),
+            (albatross.AlbatrossBackend, "decode_greedy", "albatross_decode"),
         ]
         if deep:
             targets += [
+                (Provider, "load_layer_tensors_dense", "load_dense_layer"),
+                (albatross.AlbatrossBackend, "_load_globals", "albatross_load_globals"),
+                (albatross.AlbatrossBackend, "_encode", "albatross_tokenize"),
+                (albatross.AlbatrossBackend, "_clone_runtime_state", "albatross_clone_state"),
+                (albatross.AlbatrossBackend, "_layer_step", "albatross_token_forward"),
+                (albatross._AlbatrossAdapter, "zero_state", "albatross_zero_state"),
+                (albatross._AlbatrossAdapter, "embed", "albatross_embedding"),
+                (albatross._AlbatrossAdapter, "forward_layer", "albatross_layer_forward"),
+                (albatross._AlbatrossAdapter, "logits", "albatross_output_head"),
                 (Provider, "load_layer_tensors", "load_decode_layer"),
                 (Provider, "load_layer_tensors_materialized", "load_prefill_layer"),
                 (rwkv7_forward, "inject_layer_into_z", "attach_weights"),

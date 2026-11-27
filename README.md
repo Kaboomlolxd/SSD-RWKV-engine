@@ -26,6 +26,8 @@ These reports are not peer reviewed. Their measurements concern specific RWKV-7 
 - [Project status](docs/PROJECT_STATUS.md)
 - [Backend setup](docs/BACKENDS.md)
 - [Benchmarking](bench/README.md)
+- [Experimental accelerator setup](docs/ACCELERATORS.md)
+- [Albatross CUDA diagnostics in Colab](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb)
 - [Reproduction guide](papers/research_2026/REPRODUCE.md)
 
 ## License

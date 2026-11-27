@@ -25,8 +25,8 @@ adapter protocol; a monolithic full-model variant is rejected so it cannot
 silently bypass the provider tiers.
 
 ```powershell
-$env:ALBATROSS_ROOT = 'C:\path\to\Albatross'
-$env:ALBATROSS_VARIANT = 'faster3a_2605'  # optional; auto-detected otherwise
+$env:ALBATROSS_ROOT = 'C:\path\to\Albatross-with-SSD-adapter'
+$env:ALBATROSS_VARIANT = 'ssd_adapter'
 python -m app.cli --model C:\path\to\runtime_pack --backend albatross `
   --mode streaming --device cuda --decode-disk-cache 0
 ```
@@ -40,6 +40,25 @@ engine applies input and output normalization and projects against the head.
 F1–F4 retain their bounded provider behavior; F5 warms all layers through the
 same provider. CUDA execution and performance still need testing on NVIDIA
 hardware with a compatible external checkout.
+
+### Albatross Colab diagnostics
+
+[Open the Albatross profiler in Colab](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb).
+Select an NVIDIA runtime and run all cells. The notebook pins the public RWKV-7
+0.1B checkpoint and Albatross revision
+[`545dd18`](https://github.com/BlinkDL/Albatross/tree/545dd1870ea6cf424d7f7d4da16b7f87491405db).
+Upstream recommends `faster3a_2607` as its reference. Its stock
+`RWKV7` runner preprocesses checkpoint weights into VRAM and lacks the
+layer-wise SSD hook. The notebook records that integration failure and
+captures the resident CUDA runner independently. Supply a layer adapter to
+enable engine and HTTP profiling in the same notebook.
+
+The bundle includes a Markdown report, environment and revision details,
+greedy-token checks, CPU and CUDA timings, compiler logs, and bounded Perfetto
+traces. The CPU capture includes per-layer and storage call timings. The
+upstream CUDA capture includes kernel and copy attribution, allocator peaks,
+prefill and decode, and CUDA Graph cases. Set `HF_TOKEN` in Colab Secrets
+with write access to upload the report and ZIP to a private dataset.
 
 ## Default selection
 
@@ -64,6 +83,14 @@ are not part of the maintained RWKV release contract.
 The vendored source is at `backends/rwkvcpp_ref`; the adapter is
 `rwkv_ssd/backends/rwkvcpp.py` and the provider bridge is coordinated by
 `rwkv_ssd/runtime/engine.py`.
+
+The [packed loading and execution patch](../backends/patches/0001-Extend-packed-RWKV-loading-and-execution.patch)
+preserves the native changes based on the pinned submodule revision
+`33fb428`. To apply it to a checkout at that revision, run:
+
+```powershell
+git -C backends/rwkvcpp_ref am ../patches/0001-Extend-packed-RWKV-loading-and-execution.patch
+```
 
 ### Build and convert
 

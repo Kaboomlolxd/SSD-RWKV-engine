@@ -74,6 +74,7 @@ test_model/**/.state_cache/
 # Third-party clone
 # =========================
 test_model/ChatRWKV/
+/backends/albatross_ref/
 
 # Local third-party application dump; keep it out of the project tree/index.
 test_model/Lossless-Scaling-AnkerGames/

@@ -49,6 +49,7 @@ if TYPE_CHECKING:
 
 
 _VARIANT_PRIORITY = (
+    "faster3a_2607",
     "faster3a_2606",
     "faster3a_2605",
     "faster3a",
@@ -131,8 +132,14 @@ def resolve_albatross_variant(root: Path, requested: str | None = None) -> str:
     if requested:
         if _variant_source(root, requested) is not None:
             return requested
-        # A dotted module can be importable even when it is not a direct file.
-        if (root / requested.replace(".", os.sep)).is_dir():
+        if (root / requested / "rwkv7_fast_v3a.py").is_file():
+            raise BackendNotAvailableError(
+                f"Upstream Albatross {requested!r} uses a resident CUDA runner. "
+                "Set ALBATROSS_VARIANT to a module exposing the layer-wise SSD adapter."
+            )
+        # Namespace packages and nested modules can be importable without a direct source.
+        module_path = root / requested.replace(".", os.sep)
+        if module_path.is_dir() or module_path.with_suffix(".py").is_file():
             return requested
         raise BackendNotAvailableError(
             f"Albatross variant {requested!r} was not found under {root}. "
@@ -154,6 +161,9 @@ def resolve_albatross_variant(root: Path, requested: str | None = None) -> str:
         names = []
     if names:
         return sorted(names)[-1]
+    for candidate in _VARIANT_PRIORITY:
+        if (root / candidate / "rwkv7_fast_v3a.py").is_file():
+            return resolve_albatross_variant(root, candidate)
     raise BackendNotAvailableError(
         f"No Albatross variant was found under {root}. "
         "Set ALBATROSS_VARIANT to a layer-wise compatible variant."
