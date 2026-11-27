@@ -184,6 +184,7 @@ def backend_capabilities(backend: RecurrentBackend) -> BackendCapabilities:
             supports_skeleton=True,
             supports_resident=True,
             supports_state_snapshot=True,
+            supports_batch=backend._rwkv7 and backend._model is not None and backend._pipeline is not None,
             supports_prefix_cache=True,
             state_kind="rwkv7",
             supports_deepembed=True,

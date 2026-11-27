@@ -10,9 +10,10 @@ tool allows it.
 - `tests/`: automated tests and test helpers.
 - `bench/`: active benchmark programs and reviewable result metadata.
 - `docs/`, `ENGINE.md`, `README.md`: current user and developer guidance.
-- `papers/`: manuscript sources and prepared paper release candidates.
+- `papers/`: archived manuscript sources, technical notes and small result files.
 - `archive/`: superseded plans, experiments and historical documents.
-- `test_model/`: local model inputs and packs. Large payloads are ignored.
+- `test_model/`: local checkpoint inputs and the ChatRWKV submodule. The
+  development workspace keeps one `.pth` each for 0.01B, 0.1B, and 2.9B.
 - `simulations/`, `research/`, `storage_bench/`: research code, separate from
   production inference code.
 
@@ -24,8 +25,15 @@ The following are local outputs and can be deleted when they are not in use:
 - `build/`, `dist/`, `bin/`, `*.egg-info/`
 - `graphify-out/`
 - root-level demo or generated pack directories such as `demo_pack/` and
-  `trinity_grouped_*/`
+  `rwkv7-0.01b.pack/`
+- `.decode_cache/` inside a generated pack
 - `papers/research_2026/release/` and `papers/research_2026/review/`
+
+The large payloads under `_local_paper_studies/` were removed on 26 November
+2026. If you rerun a study, treat newly generated packs, reference arrays and
+snapshots as local outputs. Keep the small result files or scripts you still
+need. For routine development, see
+[how to prepare one pack and disable the disk cache](MODEL_IMPORT.md#local-development-with-one-pack).
 
 The root `.gitignore` covers these paths. If a Windows process has a test
 directory open, close that process before deleting the directory. A locked

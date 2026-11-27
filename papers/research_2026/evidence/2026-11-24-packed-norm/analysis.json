@@ -1,0 +1,108 @@
+{
+  "protocol_sha256": "acc3c86750620dde851b31f6ab9dc8012521be17fe6844d6c36a741fba35247f",
+  "targets_per_policy": 384,
+  "mean_nll": {
+    "legacy": 2.5957268293467934,
+    "preserve_norm": 2.5963179658808375,
+    "fp16_resident": 2.592528478452719,
+    "q4k_resident": 2.75165125145046,
+    "g32_streaming": 2.5962836388886164
+  },
+  "delta_to_fp16": {
+    "legacy": 0.0031983508940743497,
+    "preserve_norm": 0.0037894874281184654,
+    "fp16_resident": 0.0,
+    "q4k_resident": 0.15912277299774127,
+    "g32_streaming": 0.003755160435897298
+  },
+  "preserved_minus_uniform": 0.0005911365340441158,
+  "paired_window_differences": [
+    -0.0032180519488047565,
+    0.04507918192371796,
+    0.0024656922144004056,
+    -0.016641427440672985,
+    0.00080459720192394,
+    -0.02494317274629987
+  ],
+  "source_stratified_conditional_95": [
+    -0.011749697436080305,
+    0.012931970504168536
+  ],
+  "gates": {
+    "legacy": {
+      "passed": false,
+      "metrics": {
+        "minimum_top_k_overlap": 0.5,
+        "maximum_kl": 0.23175446689128876,
+        "maximum_state_relative_l2": 0.22282418839322626
+      }
+    },
+    "preserve_norm": {
+      "passed": true,
+      "metrics": {
+        "minimum_top_k_overlap": 0.8999999761581421,
+        "maximum_kl": 0.011387547478079796,
+        "maximum_state_relative_l2": 0.033344722813790674
+      }
+    }
+  },
+  "timings": {
+    "preserve_norm": {
+      "first_s": [
+        18.88463549996959,
+        29.84128219995182,
+        26.755136199994013
+      ],
+      "repeat_s": [
+        15.857111099991016,
+        25.605755299970042,
+        13.956613100017421
+      ],
+      "peak_ws_bytes": [
+        6338519040,
+        6339055616,
+        6339788800
+      ]
+    }
+  },
+  "artifacts": {
+    "legacy": {
+      "precertificate_artifacts": {
+        "manifest.json": {
+          "sha256": "aac8c0da0c6c3f28f53bea2c5b66f8658283d3ad578b435947193ac339808967",
+          "bytes": 328275
+        },
+        "meta.json": {
+          "sha256": "ce7f288a6e8e46976492a427706ad73aad853508b3c8379ab8684bca6c662746",
+          "bytes": 369
+        },
+        "weights.bin": {
+          "sha256": "fbcee655774e08161a062fe864600b3a9eb9f22e0927b45de802cf161a9f553c",
+          "bytes": 3687469064
+        }
+      },
+      "record_bytes": 3685090096,
+      "norm_record_bytes": 628768,
+      "padding_bytes": 2378968
+    },
+    "preserve_norm": {
+      "precertificate_artifacts": {
+        "manifest.json": {
+          "sha256": "b6570d01bfdbc7ebc6ce3654ffb5c225f75795ada26b25285ddb0bb9e713e004",
+          "bytes": 325930
+        },
+        "meta.json": {
+          "sha256": "ce7f288a6e8e46976492a427706ad73aad853508b3c8379ab8684bca6c662746",
+          "bytes": 369
+        },
+        "weights.bin": {
+          "sha256": "19ef0e6910f8ccda66f6902e8fc01ed477096b984a589c9798f65f0fcf518162",
+          "bytes": 3688271880
+        }
+      },
+      "record_bytes": 3685464848,
+      "norm_record_bytes": 1003520,
+      "padding_bytes": 2807032
+    }
+  }
+}

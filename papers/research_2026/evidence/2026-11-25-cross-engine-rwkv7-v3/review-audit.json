@@ -1,0 +1,683 @@
+{
+  "protocol_sha256": "ba5529b042d058a203b26f8ec84514c02a5ca004106d66c0d8bf0933d8f82f4a",
+  "summaries": {
+    "ssd_bf16": {
+      "request_s": {
+        "median": 6.2047868999652565,
+        "min": 4.700934900087304,
+        "max": 8.47178439993877
+      },
+      "prefill_s": {
+        "median": 2.5442339000292122,
+        "min": 2.180758300004527,
+        "max": 2.997022800031118
+      },
+      "elapsed_s": {
+        "median": 10.114986600063276,
+        "min": 8.513812299934216,
+        "max": 11.544957100064494
+      },
+      "token_exact_vs_ssd_by_round": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "llama_f16": {
+      "process_wall_s": {
+        "median": 0.7159316000179388,
+        "min": 0.6644292999990284,
+        "max": 0.81120200001169
+      },
+      "prompt_eval_s": {
+        "median": 0.029075,
+        "min": 0.020649999999999998,
+        "max": 0.06825
+      },
+      "generation_s": {
+        "median": 0.03129,
+        "min": 0.019559999999999998,
+        "max": 0.05967
+      },
+      "elapsed_s": {
+        "median": 0.7182020500185899,
+        "min": 0.6668916000053287,
+        "max": 0.8139413999160752
+      },
+      "token_exact_vs_ssd_by_round": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "llama_q4km": {
+      "process_wall_s": {
+        "median": 0.7337246499955654,
+        "min": 0.6343660999555141,
+        "max": 0.7965338999638334
+      },
+      "prompt_eval_s": {
+        "median": 0.032380000000000006,
+        "min": 0.018760000000000002,
+        "max": 0.0363
+      },
+      "generation_s": {
+        "median": 0.026654999999999998,
+        "min": 0.01955,
+        "max": 0.04553
+      },
+      "elapsed_s": {
+        "median": 0.7363153999904171,
+        "min": 0.6372093999525532,
+        "max": 0.7992942000273615
+      },
+      "token_exact_vs_ssd_by_round": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ]
+    }
+  },
+  "all_prompt_ids_equal": true,
+  "all_arms_produced_four_tokens": true,
+  "scope": "Six balanced arm schedules, three prompts, four generated greedy tokens. One Windows host. SSD-RWKV streams the BF16 pack; llama.cpp maps public F16 and Q4_K_M GGUF files. Same prompt token IDs verified with llama-tokenize. Fresh process per arm; warm OS file cache; model warmup disabled. End-to-end process times are descriptive.",
+  "rounds": [
+    {
+      "round": 0,
+      "arm": "llama_q4km",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "prompt_token_count": 8,
+      "tokens": [
+        11,
+        46,
+        20996,
+        47205
+      ],
+      "process_wall_s": 0.6343660999555141,
+      "prompt_eval_s": 0.02082,
+      "prompt_eval_tokens": 8,
+      "generation_s": 0.02445,
+      "generation_tokens": 4,
+      "elapsed_s": 0.6372093999525532
+    },
+    {
+      "round": 0,
+      "arm": "ssd_bf16",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "tokens": [
+        11,
+        46,
+        63233,
+        59
+      ],
+      "load_s": 1.427760299993679,
+      "request_s": 4.700934900087304,
+      "prefill_s": 2.350197600084357,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+      "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680",
+      "elapsed_s": 8.513812299934216
+    },
+    {
+      "round": 0,
+      "arm": "llama_f16",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "prompt_token_count": 8,
+      "tokens": [
+        11,
+        46,
+        63233,
+        59
+      ],
+      "process_wall_s": 0.7130275000818074,
+      "prompt_eval_s": 0.02919,
+      "prompt_eval_tokens": 8,
+      "generation_s": 0.03166,
+      "generation_tokens": 4,
+      "elapsed_s": 0.715323300100863
+    },
+    {
+      "round": 1,
+      "arm": "llama_f16",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        32354,
+        332,
+        52964,
+        62138
+      ],
+      "process_wall_s": 0.7188356999540702,
+      "prompt_eval_s": 0.03062,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.030920000000000003,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7210807999363169
+    },
+    {
+      "round": 1,
+      "arm": "llama_q4km",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        32354,
+        332,
+        56890,
+        51470
+      ],
+      "process_wall_s": 0.7343722999794409,
+      "prompt_eval_s": 0.03595,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.04553,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7366855000145733
+    },
+    {
+      "round": 1,
+      "arm": "ssd_bf16",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "tokens": [
+        32354,
+        332,
+        52964,
+        62138
+      ],
+      "load_s": 1.1989185999846086,
+      "request_s": 8.47178439993877,
+      "prefill_s": 2.9006436000345275,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "5f0d9335666964a6966140ddb668a52444c22a685b36990f1660eb2d58468bca",
+      "state_sha256": "9a6200ab4bdda87f7ab1bb192c79d1b6bc8eaac917cbfd9db88ca2bb203bf260",
+      "elapsed_s": 11.488161800079979
+    },
+    {
+      "round": 2,
+      "arm": "llama_f16",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "process_wall_s": 0.7711938000284135,
+      "prompt_eval_s": 0.06825,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.05967,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7757060000440106
+    },
+    {
+      "round": 2,
+      "arm": "ssd_bf16",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "load_s": 1.399218300008215,
+      "request_s": 6.293078499962576,
+      "prefill_s": 2.445232000085525,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "9bb57915940109c25d7761341423681c195873b0467190458a46891d81ee0a28",
+      "state_sha256": "1409b4cad49c8c6d728e5d6b5c21801492ab3f42fc290492520991959b4134e8",
+      "elapsed_s": 11.544957100064494
+    },
+    {
+      "round": 2,
+      "arm": "llama_q4km",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "process_wall_s": 0.7965338999638334,
+      "prompt_eval_s": 0.0363,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.02899,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7992942000273615
+    },
+    {
+      "round": 3,
+      "arm": "ssd_bf16",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "tokens": [
+        11,
+        46,
+        63233,
+        59
+      ],
+      "load_s": 1.7201382999774069,
+      "request_s": 6.116495299967937,
+      "prefill_s": 2.180758300004527,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+      "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680",
+      "elapsed_s": 10.046839300077409
+    },
+    {
+      "round": 3,
+      "arm": "llama_f16",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "prompt_token_count": 8,
+      "tokens": [
+        11,
+        46,
+        63233,
+        59
+      ],
+      "process_wall_s": 0.6995752999791875,
+      "prompt_eval_s": 0.02896,
+      "prompt_eval_tokens": 8,
+      "generation_s": 0.04289,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7019649000139907
+    },
+    {
+      "round": 3,
+      "arm": "llama_q4km",
+      "prompt_index": 0,
+      "prompt_tokens": [
+        23950,
+        22638,
+        63471,
+        51035,
+        63919,
+        21265,
+        56922,
+        47
+      ],
+      "prompt_token_count": 8,
+      "tokens": [
+        11,
+        46,
+        20996,
+        47205
+      ],
+      "process_wall_s": 0.6682075000135228,
+      "prompt_eval_s": 0.030670000000000003,
+      "prompt_eval_tokens": 8,
+      "generation_s": 0.02656,
+      "generation_tokens": 4,
+      "elapsed_s": 0.6707919000182301
+    },
+    {
+      "round": 4,
+      "arm": "ssd_bf16",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "tokens": [
+        32354,
+        332,
+        52964,
+        62138
+      ],
+      "load_s": 1.163942200015299,
+      "request_s": 6.955509699997492,
+      "prefill_s": 2.997022800031118,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "5f0d9335666964a6966140ddb668a52444c22a685b36990f1660eb2d58468bca",
+      "state_sha256": "9a6200ab4bdda87f7ab1bb192c79d1b6bc8eaac917cbfd9db88ca2bb203bf260",
+      "elapsed_s": 10.183133900049143
+    },
+    {
+      "round": 4,
+      "arm": "llama_q4km",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        32354,
+        332,
+        56890,
+        51470
+      ],
+      "process_wall_s": 0.73307700001169,
+      "prompt_eval_s": 0.018760000000000002,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.01955,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7359452999662608
+    },
+    {
+      "round": 4,
+      "arm": "llama_f16",
+      "prompt_index": 1,
+      "prompt_tokens": [
+        6699,
+        62172,
+        57041,
+        4419,
+        53238,
+        52649,
+        4424,
+        30581,
+        47,
+        4255,
+        38008,
+        4601,
+        45,
+        22590,
+        32207
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        32354,
+        332,
+        52964,
+        62138
+      ],
+      "process_wall_s": 0.6644292999990284,
+      "prompt_eval_s": 0.020649999999999998,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.019559999999999998,
+      "generation_tokens": 4,
+      "elapsed_s": 0.6668916000053287
+    },
+    {
+      "round": 5,
+      "arm": "llama_q4km",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "process_wall_s": 0.7608632000628859,
+      "prompt_eval_s": 0.03409,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.02675,
+      "generation_tokens": 4,
+      "elapsed_s": 0.7650280999951065
+    },
+    {
+      "round": 5,
+      "arm": "llama_f16",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "prompt_token_count": 15,
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "process_wall_s": 0.81120200001169,
+      "prompt_eval_s": 0.02308,
+      "prompt_eval_tokens": 15,
+      "generation_s": 0.02133,
+      "generation_tokens": 4,
+      "elapsed_s": 0.8139413999160752
+    },
+    {
+      "round": 5,
+      "arm": "ssd_bf16",
+      "prompt_index": 2,
+      "prompt_tokens": [
+        23563,
+        8605,
+        102,
+        332,
+        60212,
+        22752,
+        4811,
+        31358,
+        332,
+        62531,
+        47092,
+        45819,
+        4811,
+        60390,
+        47
+      ],
+      "tokens": [
+        11,
+        46,
+        28759,
+        8605
+      ],
+      "load_s": 1.3544347999850288,
+      "request_s": 5.587907399982214,
+      "prefill_s": 2.6432357999728993,
+      "provider_bytes": 1375309312,
+      "logits_sha256": "9bb57915940109c25d7761341423681c195873b0467190458a46891d81ee0a28",
+      "state_sha256": "1409b4cad49c8c6d728e5d6b5c21801492ab3f42fc290492520991959b4134e8",
+      "elapsed_s": 8.856929500005208
+    }
+  ]
+}

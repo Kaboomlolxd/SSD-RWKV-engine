@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import os
 import struct
+import threading
 import zlib
 from typing import Literal
 
@@ -93,6 +94,10 @@ def is_grouped_lut2_blob(data: bytes | memoryview) -> bool:
 
 def is_hadamard_lut2_blob(data: bytes | memoryview) -> bool:
     return len(data) >= 4 and bytes(data[:4]) == _LUT2_MAGIC_HADAMARD
+
+
+def is_flute_lut2_blob(data: bytes | memoryview) -> bool:
+    return len(data) >= 4 and bytes(data[:4]) == _LUT2_MAGIC_FLUTE
 
 
 def _indices_groupwise(
@@ -232,8 +237,12 @@ def _build_codebook(
 
 def _indices_lut2(flat: torch.Tensor, codebook: np.ndarray) -> np.ndarray:
     cb = torch.from_numpy(codebook)
-    diff = (flat.unsqueeze(-1) - cb).abs()
-    return diff.argmin(dim=-1).to(torch.uint8).numpy()
+    ids = np.empty(flat.numel(), dtype=np.uint8)
+    for start in range(0, flat.numel(), 1 << 20):
+        stop = min(start + (1 << 20), flat.numel())
+        diff = (flat[start:stop].unsqueeze(-1) - cb).abs_()
+        ids[start:stop] = diff.argmin(dim=-1).to(torch.uint8).numpy()
+    return ids
 
 
 def _pack_2bit(indices: np.ndarray) -> bytes:
@@ -261,16 +270,16 @@ def _unpack_2bit_flute(
         raise ValueError("flute_row layout requires 2-D tensor")
     out_f, in_f = int(shape[0]), int(shape[1])
     packed = np.frombuffer(data, dtype=np.uint8)
-    indices = np.empty(numel, dtype=np.uint8)
-    pos = 0
-    for row in range(out_f):
-        base = row * row_stride
-        for col in range(in_f):
-            byte_off = base + col // 4
-            shift = (col % 4) * 2
-            indices[pos] = (packed[byte_off] >> shift) & 3
-            pos += 1
-    return indices
+    packed_cols = (in_f + 3) // 4
+    if (numel != out_f * in_f or row_stride < packed_cols
+            or packed.size < out_f * row_stride):
+        raise ValueError("invalid flute_row payload size")
+    rows = packed[:out_f * row_stride].reshape(out_f, row_stride)[:, :packed_cols]
+    indices = np.empty((out_f, in_f), dtype=np.uint8)
+    for lane in range(4):
+        target = indices[:, lane::4]
+        np.bitwise_and(rows[:, :target.shape[1]] >> (lane * 2), 3, out=target)
+    return indices.ravel()
 
 
 def _unpack_2bit(data: bytes | memoryview, numel: int) -> np.ndarray:
@@ -318,8 +327,10 @@ def _lut2_inner_view(
     idx_off = LUT2_HEADER_BYTES
     idx_view = memoryview(data)[idx_off:] if isinstance(data, bytes) else data[idx_off:]
     row_stride: int | None = None
-    if magic == _LUT2_MAGIC_FLUTE and len(entry.shape) == 2:
-        out_f, in_f = int(entry.shape[0]), int(entry.shape[1])
+    if magic == _LUT2_MAGIC_FLUTE:
+        if len(entry.shape) != 2:
+            raise ValueError(f"flute_row layout requires 2-D tensor for {entry.name}")
+        in_f = int(entry.shape[1])
         packed_cols = (in_f + 3) // 4
         row_stride = ((packed_cols + 15) // 16) * 16
     return codebook, idx_view, row_stride
@@ -604,23 +615,20 @@ def encode_trinity_lut2(
         )
     cb = _build_codebook(flat, algo=algo)
     indices = _indices_lut2(torch.from_numpy(flat), cb)
-    packed = _pack_2bit(indices)
     if layout.strip().lower() in ("flute", "flute_row"):
         if len(tensor.shape) != 2:
             raise ValueError("flute_row layout requires 2-D weight matrix")
         out_f, in_f = int(tensor.shape[0]), int(tensor.shape[1])
         packed_cols = (in_f + 3) // 4
         row_stride = ((packed_cols + 15) // 16) * 16
-        rows: list[bytes] = []
-        pos = 0
-        for _row in range(out_f):
-            chunk = packed[pos : pos + packed_cols]
-            if len(chunk) < row_stride:
-                chunk = chunk + b"\x00" * (row_stride - len(chunk))
-            rows.append(chunk)
-            pos += packed_cols
-        return _LUT2_MAGIC_FLUTE + cb.tobytes() + b"".join(rows)
-    return _LUT2_MAGIC + cb.tobytes() + packed
+        if in_f % 4:
+            padded = np.zeros((out_f, packed_cols * 4), dtype=np.uint8)
+            padded[:, :in_f] = indices.reshape(out_f, in_f)
+            indices = padded.ravel()
+        rows = np.zeros((out_f, row_stride), dtype=np.uint8)
+        rows[:, :packed_cols] = np.frombuffer(_pack_2bit(indices), dtype=np.uint8).reshape(out_f, packed_cols)
+        return _LUT2_MAGIC_FLUTE + cb.tobytes() + rows.tobytes()
+    return _LUT2_MAGIC + cb.tobytes() + _pack_2bit(indices)
 
 
 def encode_trinity(tensor: torch.Tensor, *, level: int = zlib.Z_BEST_SPEED) -> bytes:
@@ -658,20 +666,20 @@ def encode_trinity_layer_bundle(
     return disk, spans
 
 
-def decompress_trinity_layer_blob(data: bytes | memoryview) -> bytes:
+def _open_trinity_layer_blob(data: bytes | memoryview) -> bytes | memoryview:
     if len(data) < 8:
         raise ValueError("trinity_layer blob too short")
     magic = bytes(data[:4])
     (uncompressed_len,) = struct.unpack("<I", data[4:8])
     if magic == TCL_RAW_MAGIC:
-        uncompressed = bytes(data[8 : 8 + uncompressed_len])
+        uncompressed = memoryview(data)[8 : 8 + uncompressed_len]
         if len(uncompressed) != uncompressed_len:
             raise ValueError(
                 f"trinity_layer raw length mismatch: {len(uncompressed)} vs {uncompressed_len}"
             )
         return uncompressed
     if magic == TCL_MAGIC:
-        uncompressed = zlib.decompress(data[8:])
+        uncompressed = zlib.decompress(memoryview(data)[8:])
         if len(uncompressed) != uncompressed_len:
             raise ValueError(
                 f"trinity_layer length mismatch: {len(uncompressed)} vs {uncompressed_len}"
@@ -680,22 +688,37 @@ def decompress_trinity_layer_blob(data: bytes | memoryview) -> bytes:
     raise ValueError("not a trinity_layer blob (expected TCL\\x01 or TCL\\x02)")
 
 
+def decompress_trinity_layer_blob(data: bytes | memoryview) -> bytes:
+    """Public compatibility helper returning owned bytes."""
+    return bytes(_open_trinity_layer_blob(data))
+
+
 class LayerZlibCache:
-    """One zlib decompress per compressed layer block (offset, length)."""
+    """Retain at most one inflated layer; borrow raw bundles without copying."""
 
     def __init__(self) -> None:
-        self._uncompressed: dict[tuple[int, int], bytes] = {}
+        self._lock = threading.Lock()
+        self._key: tuple[str, int, int, int] | None = None
+        self._value: bytes | None = None
 
     def get_uncompressed(
         self, entry: TensorEntry, packed_layer: bytes | memoryview
-    ) -> bytes:
-        key = (entry.offset, entry.length)
-        if key not in self._uncompressed:
-            self._uncompressed[key] = decompress_trinity_layer_blob(packed_layer)
-        return self._uncompressed[key]
+    ) -> bytes | memoryview:
+        if bytes(packed_layer[:4]) != TCL_MAGIC:
+            return _open_trinity_layer_blob(packed_layer)
+        key = (entry.shard_file, entry.layer_id, entry.offset, entry.length)
+        with self._lock:
+            if self._key == key and self._value is not None:
+                return self._value
+            value = _open_trinity_layer_blob(packed_layer)
+            assert isinstance(value, bytes)
+            self._key, self._value = key, value
+            return value
 
     def evict(self, offset: int, length: int) -> None:
-        self._uncompressed.pop((offset, length), None)
+        with self._lock:
+            if self._key is not None and self._key[-2:] == (offset, length):
+                self._key, self._value = None, None
 
 
 def entries_as_inner_lut2_slices(entries: list[TensorEntry]) -> list[TensorEntry]:
@@ -722,7 +745,7 @@ def decode_trinity_layer_to_tensor(
     layer = cache.get_uncompressed(entry, packed_layer)
     io = entry.inner_offset
     ilen = entry.inner_length or entry.length
-    blob = layer[io : io + ilen]
+    blob = memoryview(layer)[io : io + ilen]
     return decode_trinity_lut2_to_tensor(
         blob, entry, device, decode_device=decode_device
     )
@@ -833,9 +856,7 @@ def decode_trinity_lut2_to_tensor(
                 input_layout=magic
                 in {_LUT2_MAGIC_INPUT_FP16, _LUT2_MAGIC_INPUT_RESIDUAL},
             )
-            return t if t.device == device else t.to(
-                device=device, non_blocking=device.type == "cpu"
-            )
+            return t if t.device == device else t.to(device=device)
         t = _decode_grouped_lut2_cpu(
             codebooks,
             packed,
@@ -864,11 +885,8 @@ def decode_trinity_lut2_to_tensor(
             if packed.size < need:
                 raise ValueError(f"trinity_lut2 indices short for {entry.name}")
             t = gather_lut2_packed_on_device(codebook, packed[:need], entry, dec)
-        return (
-            t
-            if dec == device
-            else t.to(device=device, non_blocking=device.type == "cpu")
-        )
+        # A CPU caller can consume the returned weights immediately.
+        return t if t.device == device else t.to(device=device)
     if row_stride is not None:
         indices = _unpack_2bit_flute(
             idx_view, entry.numel, tuple(entry.shape), row_stride
@@ -986,9 +1004,10 @@ def decode_lut2_layer_from_span(
     dec = decode_device or device
     if is_accelerator_device(dec):
         blobs: list[tuple[bytes | memoryview, TensorEntry]] = []
+        raw_view = memoryview(raw)
         for entry in entries:
             rel = entry.offset - base
-            blobs.append((raw[rel : rel + entry.length], entry))
+            blobs.append((raw_view[rel : rel + entry.length], entry))
         return decode_lut2_layer_on_accel(
             blobs=blobs,
             decode_device=dec,

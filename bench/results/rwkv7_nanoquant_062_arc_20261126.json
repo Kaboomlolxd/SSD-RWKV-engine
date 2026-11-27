@@ -1,0 +1,146 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "fit_and_prepare_s": 13.072587299975567,
+    "block": 5,
+    "calibration_prompts": [
+      "The city was quiet before dawn, with only delivery trucks passing the bakery.",
+      "For each item in the array, look up its key, compare the value, and record the result.",
+      "The natural history museum opened a new exhibit on butterflies and tropical plants.",
+      "When writing an equation, define the variables before deriving a solution.",
+      "Please draft a polite note about the postponed meeting on Friday.",
+      "In autumn the leaves changed color, and the hill paths became slippery after rain."
+    ],
+    "target_bpw": 0.62,
+    "admm_steps": 40,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "rank": 364,
+        "dense_bytes": 4718592,
+        "packed_bytes": 182400,
+        "bits_per_weight": 0.6184895833333334,
+        "resident_factor_bytes": 2795520,
+        "relative_frobenius_error": 0.7244426513284051
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "rank": 364,
+        "dense_bytes": 4718592,
+        "packed_bytes": 182400,
+        "bits_per_weight": 0.6184895833333334,
+        "resident_factor_bytes": 2795520,
+        "relative_frobenius_error": 0.7397594730212599
+      }
+    ]
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_nanoquant": 0.2304771989583969,
+    "top10_overlap": 0.6,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_nanoquant": 0.2304771989583969,
+      "top10_overlap": 0.6,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_nanoquant": 0.47261926531791687,
+      "top10_overlap": 0.7,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_nanoquant": 0.3273681700229645,
+      "top10_overlap": 0.8,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_nanoquant": 0.14176878333091736,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "After spending a week repairing the telescope, Maya finally turned it toward",
+      "kl_dense_to_nanoquant": 0.18039286136627197,
+      "top10_overlap": 0.8,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "The following JSON object contains the city and population:",
+      "kl_dense_to_nanoquant": 0.5218522548675537,
+      "top10_overlap": 0.8,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 2.7887229617260063,
+    "nanoquant": 3.6208849318208354
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.770672700018622,
+        "prefill_s": 0.6606183000840247,
+        "decode_s": 1.1042526999954134,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.3984151999466121,
+        "prefill_s": 0.3472091000294313,
+        "decode_s": 1.0487029999494553,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "nanoquant": [
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 1.0741476999828592,
+        "prefill_s": 0.2870261000934988,
+        "decode_s": 0.7832005000673234,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 1.142095899907872,
+        "prefill_s": 0.26002300006803125,
+        "decode_s": 0.8794215999078006,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  },
+  "method": "LB-ADMM initialization with activation diagonal and unit output metric; no global reconstruction"
+}

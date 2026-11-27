@@ -127,6 +127,7 @@ class Manifest:
     # one (kept for backward-compatible single-file paths that still
     # touch ``weights_path``).
     shard_files: list[Path] = field(default_factory=list)
+    verified_artifact_digests: dict[str, str] = field(default_factory=dict, repr=False, compare=False)
     _by_layer_cache: dict[int, list[TensorEntry]] | None = field(
         default=None, repr=False, compare=False
     )
@@ -486,10 +487,13 @@ class Manifest:
                 else None
             ),
         )
+        verified_digests = {}
         if meta.get("quality_certificate_file"):
             from rwkv_ssd.runtime.quality_certificate import verify_quality_certificate
 
-            verify_quality_certificate(root, meta)
+            certificate = verify_quality_certificate(root, meta)
+            if certificate is not None:
+                verified_digests = dict(certificate["artifact_sha256_by_file"])
         elif require_quality_certificate and _requires_real_quality_certificate(raw, meta):
             if os.environ.get("RWKV_ALLOW_UNCERTIFIED_TRINITY", "").strip().lower() not in {
                 "1",
@@ -510,6 +514,7 @@ class Manifest:
             meta=meta,
             pack_dir=root,
             shard_files=shard_files,
+            verified_artifact_digests=verified_digests,
         )
 
     def streamed_tensors(self) -> list[TensorEntry]:

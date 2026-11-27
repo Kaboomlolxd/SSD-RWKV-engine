@@ -1,0 +1,163 @@
+{
+  "rows": [
+    {
+      "prompt": "Name two differences between temperature and pressure.",
+      "records": [
+        {
+          "condition": "metadata_plan",
+          "plan_or_checkpoint_bytes": 13264,
+          "load_seconds": 4.004634799959604,
+          "token_ids": [
+            11,
+            46,
+            63233,
+            59
+          ],
+          "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1366786048,
+          "streamed_provider_bytes": 1375309312
+        },
+        {
+          "condition": "full_checkpoint",
+          "plan_or_checkpoint_bytes": 382437228,
+          "load_seconds": 3.2358205000055023,
+          "token_ids": [
+            11,
+            46,
+            63233,
+            59
+          ],
+          "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1683738624,
+          "streamed_provider_bytes": 1375309312
+        }
+      ],
+      "both_paths_active": true,
+      "four_tokens_both": true,
+      "exact_parity": {
+        "token_ids": true,
+        "logits_sha256": true,
+        "state_shape": true,
+        "state_sha256": true
+      }
+    },
+    {
+      "prompt": "The laboratory recorded an unusual reading at dawn. To check it, the team",
+      "records": [
+        {
+          "condition": "full_checkpoint",
+          "plan_or_checkpoint_bytes": 382437228,
+          "load_seconds": 4.681184999994002,
+          "token_ids": [
+            32354,
+            332,
+            52964,
+            62138
+          ],
+          "logits_sha256": "5f0d9335666964a6966140ddb668a52444c22a685b36990f1660eb2d58468bca",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "9a6200ab4bdda87f7ab1bb192c79d1b6bc8eaac917cbfd9db88ca2bb203bf260",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1677545472,
+          "streamed_provider_bytes": 1375309312
+        },
+        {
+          "condition": "metadata_plan",
+          "plan_or_checkpoint_bytes": 13264,
+          "load_seconds": 5.3361287000007,
+          "token_ids": [
+            32354,
+            332,
+            52964,
+            62138
+          ],
+          "logits_sha256": "5f0d9335666964a6966140ddb668a52444c22a685b36990f1660eb2d58468bca",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "9a6200ab4bdda87f7ab1bb192c79d1b6bc8eaac917cbfd9db88ca2bb203bf260",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1689743360,
+          "streamed_provider_bytes": 1375309312
+        }
+      ],
+      "both_paths_active": true,
+      "four_tokens_both": true,
+      "exact_parity": {
+        "token_ids": true,
+        "logits_sha256": true,
+        "state_shape": true,
+        "state_sha256": true
+      }
+    },
+    {
+      "prompt": "Describe a practical way to make a scientific result easier to reproduce.",
+      "records": [
+        {
+          "condition": "metadata_plan",
+          "plan_or_checkpoint_bytes": 13264,
+          "load_seconds": 5.291572600021027,
+          "token_ids": [
+            11,
+            46,
+            28759,
+            8605
+          ],
+          "logits_sha256": "9bb57915940109c25d7761341423681c195873b0467190458a46891d81ee0a28",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "1409b4cad49c8c6d728e5d6b5c21801492ab3f42fc290492520991959b4134e8",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1684824064,
+          "streamed_provider_bytes": 1375309312
+        },
+        {
+          "condition": "full_checkpoint",
+          "plan_or_checkpoint_bytes": 382437228,
+          "load_seconds": 2.8231912999763153,
+          "token_ids": [
+            11,
+            46,
+            28759,
+            8605
+          ],
+          "logits_sha256": "9bb57915940109c25d7761341423681c195873b0467190458a46891d81ee0a28",
+          "state_shape": [
+            608256
+          ],
+          "state_sha256": "1409b4cad49c8c6d728e5d6b5c21801492ab3f42fc290492520991959b4134e8",
+          "native_layer_streaming": true,
+          "reported_rss_peak_bytes": 1991110656,
+          "streamed_provider_bytes": 1375309312
+        }
+      ],
+      "both_paths_active": true,
+      "four_tokens_both": true,
+      "exact_parity": {
+        "token_ids": true,
+        "logits_sha256": true,
+        "state_shape": true,
+        "state_sha256": true
+      }
+    }
+  ],
+  "all_passed": true,
+  "plan_bytes": 13264,
+  "native_checkpoint_bytes": 382437228,
+  "weight_payload_bytes": 382760448,
+  "platform": "win32",
+  "scope": "Second model/codec on same Windows host and native backend."
+}

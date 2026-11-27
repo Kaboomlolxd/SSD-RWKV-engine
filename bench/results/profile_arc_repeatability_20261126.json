@@ -1,0 +1,87 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "torch": "2.13.0+xpu",
+  "rows": [
+    {
+      "borrow": false,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": false,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": true,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        22590
+      ]
+    },
+    {
+      "borrow": false,
+      "tiled": true,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": true,
+      "tiled": true,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": true,
+      "tiled": true,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": false,
+      "tiled": true,
+      "eligible_matrices": 0,
+      "ids": [
+        22590
+      ]
+    },
+    {
+      "borrow": true,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": false,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    },
+    {
+      "borrow": false,
+      "tiled": false,
+      "eligible_matrices": 0,
+      "ids": [
+        44672
+      ]
+    }
+  ]
+}

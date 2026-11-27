@@ -327,6 +327,17 @@ def _native_safe_codec(
     return requested
 
 
+def _rwkv7_norm_parameter(name: str) -> bool:
+    """Affine normalization parameters in the standard RWKV-7 checkpoint."""
+    parts = name.split(".")
+    if parts[-1] not in {"weight", "bias"}:
+        return False
+    if parts[:-1] == ["ln_out"]:
+        return True
+    return (len(parts) in (4, 5) and parts[0] == "blocks" and parts[1].isdigit()
+            and (parts[2:-1] in (["ln0"], ["ln1"], ["ln2"], ["att", "ln_x"])))
+
+
 def _pack_trinity_layer_grouped(
     state: dict[str, torch.Tensor],
     names: list[str],
@@ -462,7 +473,7 @@ def _write_manifest(
     if meta_extra:
         meta_codec.update(meta_extra)
     weights_sha256 = (
-        hashlib.sha256(weights_path.read_bytes()).hexdigest() if hash_weights else None
+        _sha256_file(weights_path) if hash_weights else None
     )
     manifest = {
         "version": 1,
@@ -621,9 +632,9 @@ def pack(
     if compression == "zstd":
         _require_zstd()
     quality_preset = trinity_quality_preset.strip().lower()
-    if quality_preset not in ("native_safe", "legacy", "balanced"):
+    if quality_preset not in ("native_safe", "legacy", "balanced", "preserve_norm"):
         raise ValueError(
-            "trinity_quality_preset must be native_safe, legacy, or balanced"
+            "trinity_quality_preset must be native_safe, legacy, balanced, or preserve_norm"
         )
     if trinity_group_size <= 0:
         raise ValueError("trinity_group_size must be positive")
@@ -683,6 +694,11 @@ def pack(
             model_family = detected
             if not quiet:
                 print(f"Auto-detected model_family: {model_family}")
+
+    if quality_preset == "preserve_norm" and (
+        model_family != "rwkv7" or codec != "scale_u8_grouped" or codec_map
+    ):
+        raise ValueError("preserve_norm requires standard RWKV-7, grouped U8 and no codec map")
 
     # Optionally copy the HF metadata bundle (config.json, tokenizer
     # files, generation_config.json) into the pack dir so downstream
@@ -765,6 +781,8 @@ def pack(
                     )
                 elif quality_preset == "balanced":
                     tensor_codec = _quality_first_codec(name, t, tensor_codec)
+                elif quality_preset == "preserve_norm" and _rwkv7_norm_parameter(name):
+                    tensor_codec = "none"
             if tensor_codec == "scale_u8":
                 raw = encode_scale_u8(t)
                 dequant = "scale_u8"
@@ -845,7 +863,7 @@ def pack(
         meta_codec["shadow_file"] = SHADOW_FILENAME
 
     weights_sha256 = (
-        hashlib.sha256(weights_path.read_bytes()).hexdigest() if hash_weights else None
+        _sha256_file(weights_path) if hash_weights else None
     )
 
     manifest = {
@@ -949,13 +967,15 @@ def main() -> None:
     )
     p.add_argument(
         "--trinity-quality-preset",
-        choices=["native_safe", "legacy", "balanced"],
+        choices=["native_safe", "legacy", "balanced", "preserve_norm"],
         default="native_safe",
         help="native_safe (default) uses quality-gated grouped U8 g64 for all "
         "RWKV matrices, keeps non-matrix controls dense, and avoids legacy "
         "LUT2 for large embedding/head matrices; balanced keeps "
         "small controls dense and uses LUT2 for large matrices; legacy applies "
-        "the requested codec to every tensor.",
+        "the requested codec to every tensor; preserve_norm is experimental "
+        "and keeps only standard RWKV-7 normalization scales and biases dense "
+        "when packing grouped U8. Each new lossy pack needs its own quality evidence.",
     )
     p.add_argument(
         "--activation-stats",

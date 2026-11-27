@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-12",
+  "scope": "Current local manuscripts and November evidence. Does not validate historical release ZIPs or establish journal submission readiness.",
+  "manuscripts": [
+    {
+      "manuscript": "01_recurrent_control_precision",
+      "pages": 11,
+      "files": {
+        "papers\\research_2026\\01_recurrent_control_precision.pdf": "db1823729486e2b3fcf9f5d2144ef98e082017b46f2e62e73110437f3828468e",
+        "papers\\research_2026\\01_recurrent_control_precision.tex": "76a3e01780266b55ac0813b7759e9082bc5320048690e6fcf84fdaff8a216b31",
+        "papers\\research_2026\\sources\\01_recurrent_control_precision.md": "7ef67db72e8f7fb31c009b6d75a5ac3de58b8a46ed9e328a4b732196206b69f1"
+      },
+      "compile_passes": 2,
+      "overfull_boxes": 0,
+      "undefined_references": false,
+      "rendering": "Every page rendered with Poppler at 100 dpi and inspected in contact sheets. Component and provider-byte tables inspected at full page size.",
+      "visual_review": "No clipping, overlapping text, missing figures or broken table boundaries observed."
+    },
+    {
+      "manuscript": "main_technical_report",
+      "pages": 18,
+      "files": {
+        "papers\\research_2026\\main_technical_report.pdf": "1b22d3d3fd4d8816e8e54ab9eb64960fa39e721b1fb6ced64d518836bad54583",
+        "papers\\research_2026\\main_technical_report.tex": "cbb1fc6dda72009c341ff5ee54f9c970d8981db5a6d178f745c63a48af828091",
+        "papers\\research_2026\\sources\\main_technical_report.md": "17fa1a36803a5d5e3e29115ae111241333cf18028a76893b8164371b32fd026b"
+      },
+      "compile_passes": 2,
+      "overfull_boxes": 0,
+      "undefined_references": false,
+      "rendering": "Every page rendered with Poppler at 100 dpi and inspected in contact sheets. Component and provider-byte tables inspected at full page size.",
+      "visual_review": "No clipping, overlapping text, missing figures or broken table boundaries observed."
+    }
+  ],
+  "experiment": {
+    "policies": 9,
+    "targets_per_policy": 3072,
+    "total_scored_targets": 27648,
+    "evidence_sha256": "b84839f17937e7193c92b126fa446311b0458e189491642f23b362c7807a7956"
+  },
+  "other_checks": [
+    "October target, token, byte and timing reanalysis",
+    "Separate invocation of November analysis agreed on all policy summaries and contrasts",
+    "November windows disjoint from October 0.1B windows",
+    "BF16 no-change check exact at every target",
+    "Frozen runner digest unchanged",
+    "Generated report Markdown mirror equals source",
+    "Python syntax compilation and git diff whitespace check"
+  ],
+  "remaining_limits": [
+    "One CPU host and a shared evaluator",
+    "Component study on one checkpoint and three existing source files",
+    "No reproduced RWKVQuant baseline",
+    "No downstream or whole-corpus evaluation",
+    "No physical SSD measurements or integrated compact runtime result"
+  ]
+}

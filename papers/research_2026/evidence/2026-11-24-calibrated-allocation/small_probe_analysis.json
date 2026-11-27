@@ -1,0 +1,35 @@
+{
+  "checkpoint": "small",
+  "phase": "probe",
+  "protocol_sha256": "7f37b5585b12ec9f568671f3364f6d757710670ec6ccc9d8ecc12394044b0195",
+  "inputs": {
+    "small_selection.json": "9ab667e52ed17ca0e89577dc7c982b7ec613b5dbe903058c926743ea7fa1f9bf",
+    "small_pack.json": "ea9e7e81a1104293b8d4121e49b5c601e8027983dfce6dba69f4a3853d9c47e7",
+    "probe_small_source.json": "7d3fc1cf5fad5bc919737feca57a8b811a56cc17dcaf0e948112c23304acad35",
+    "probe_small_uniform.json": "c928bea9104e22e1a8ecbb2cc1984e1d8a1f95a9364b8a4484be1f47aaa0af13",
+    "probe_small_norm.json": "79030b35eb6a70c564deed360a3d891e4d8e0fb01d7a72bd0005972fc3f4e465",
+    "probe_small_calibrated.json": "10a583330266a0422ea190705ba6e470a28dd42889673e57611d0a9deb85c2d8"
+  },
+  "norm_vectors_selected": 51,
+  "budget_vectors": 76,
+  "eligible": 220,
+  "payload_bytes": 240226312,
+  "policies": {
+    "source": {
+      "same_preference": 4,
+      "max_abs_margin_error": 0.011457325328521506
+    },
+    "uniform": {
+      "same_preference": 4,
+      "max_abs_margin_error": 0.03468679847252076
+    },
+    "norm": {
+      "same_preference": 4,
+      "max_abs_margin_error": 0.011306680864421992
+    },
+    "calibrated": {
+      "same_preference": 4,
+      "max_abs_margin_error": 0.017082859643267057
+    }
+  }
+}

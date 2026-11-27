@@ -31,7 +31,6 @@ from rwkv_ssd.runtime.sampling import sampling_context
 from rwkv_ssd.runtime.pack_verify import load_manifest_checked
 from rwkv_ssd.runtime.residency import apply_residency_policy, load_residency_profile
 from rwkv_ssd.runtime.scheduler import LayerScheduler
-from rwkv_ssd.runtime.staging import PingPongStaging
 from rwkv_ssd.runtime.state_cache import PrefixStateCache
 from rwkv_ssd.runtime.provider_factory import create_weight_provider
 from rwkv_ssd.runtime.weight_provider import (
@@ -183,7 +182,6 @@ class InferenceEngine:
         self.manifest: Manifest | None = None
         self.store: WeightStore | None = None
         self.scheduler: LayerScheduler | None = None
-        self.staging: PingPongStaging | None = None
         self._device = resolve_device(config.device)
         # An Intel XPU can still accelerate packed LUT gathers when its
         # matrix backend is unavailable. Preserve that explicitly requested
@@ -706,27 +704,6 @@ class InferenceEngine:
             if callable(refresh):
                 refresh(self.manifest)
         else:
-            ckpt = self.config.checkpoint_path
-            if ckpt is None:
-                source = self.manifest.meta.get("source_checkpoint")
-                if source:
-                    candidate = Path(str(source))
-                    if not candidate.is_absolute():
-                        beside_pack = self.config.pack_dir / candidate
-                        if beside_pack.exists():
-                            candidate = beside_pack
-                    ckpt = candidate
-            if not ckpt:
-                raise ValueError(
-                    f"{self.config.backend} backend requires --checkpoint or "
-                    "meta.json source_checkpoint"
-                )
-            if not Path(str(ckpt)).exists():
-                raise ValueError(
-                    f"{self.config.backend} backend checkpoint was not found at "
-                    f"{ckpt}; provide --checkpoint explicitly (pack metadata "
-                    "stores only portable provenance)"
-                )
             resident_layers = _resident_layer_ids(self.manifest.tensors)
             use_skeleton = (
                 isinstance(self.backend, ChatRWKVBackend)
@@ -737,6 +714,32 @@ class InferenceEngine:
                 )
                 and self.manifest.meta.get("rwkv_version") == 7
             )
+            # Ordinary RWKV-7 skeletons load all their inputs from the pack.
+            # Leave checkpoint validation in place for checkpoint-backed
+            # execution and DeepEmbed variants with additional dependencies.
+            ckpt = None
+            if not use_skeleton or self.manifest.meta.get("deepembed"):
+                ckpt = self.config.checkpoint_path
+                if ckpt is None:
+                    source = self.manifest.meta.get("source_checkpoint")
+                    if source:
+                        candidate = Path(str(source))
+                        if not candidate.is_absolute():
+                            beside_pack = self.config.pack_dir / candidate
+                            if beside_pack.exists():
+                                candidate = beside_pack
+                        ckpt = candidate
+                if not ckpt:
+                    raise ValueError(
+                        f"{self.config.backend} backend requires --checkpoint or "
+                        "meta.json source_checkpoint"
+                    )
+                if not Path(str(ckpt)).exists():
+                    raise ValueError(
+                        f"{self.config.backend} backend checkpoint was not found at "
+                        f"{ckpt}; provide --checkpoint explicitly (pack metadata "
+                        "stores only portable provenance)"
+                    )
             if use_skeleton:
                 logger.info(
                     "loading RWKV-7 skeleton from pack (no full .pth in RAM) ..."
@@ -747,7 +750,7 @@ class InferenceEngine:
                 )
             if isinstance(self.backend, ChatRWKVBackend):
                 self.backend.load(
-                    str(ckpt),
+                    str(ckpt) if ckpt is not None else None,
                     self.config.strategy,
                     str(self._device),
                     pack_meta=self.manifest.meta,
@@ -755,14 +758,23 @@ class InferenceEngine:
                     skeleton_load=use_skeleton,
                     resident_layer_ids=resident_layers,
                 )
+            elif isinstance(self.backend, RWKVCppBackend):
+                # The pack's quality certificate was already verified by
+                # load_manifest_checked. Reuse its weight digest to bind the
+                # plan without rereading a multi-GB weight pack at startup.
+                self.backend.load(
+                    str(ckpt),
+                    self.config.strategy,
+                    str(self._device),
+                    plan_pack_dir=self.config.pack_dir,
+                    plan_weight_sha256=self.manifest.verified_artifact_digests.get("weights.bin"),
+                )
             else:
                 self.backend.load(str(ckpt), self.config.strategy, str(self._device))
             num_layers = self.backend.num_layers or num_layers
             if use_skeleton and isinstance(self.backend, ChatRWKVBackend):
                 z_mb = estimate_z_bytes(self.backend._model.z) / 1e6
-                logger.info(
-                    "skeleton z size ~%.1f MB (block weights stream from pack)", z_mb
-                )
+                logger.info("pack initialized %.1f MB of model weights", z_mb)
             if (
                 isinstance(self.backend, ChatRWKVBackend)
                 and self.backend._model is not None
@@ -817,7 +829,6 @@ class InferenceEngine:
             )
             logger.info("bf16 decode shadow: %s", shadow_paths[0].name)
         self.scheduler = LayerScheduler(self.manifest.by_layer())
-        self._init_staging_if_needed()
         self._startup_warm_plan = self._select_startup_warm_plan()
         self._warm_z_if_needed()
         if self._startup_warm_plan == "provider":
@@ -845,20 +856,6 @@ class InferenceEngine:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
         for key, value in meta.items():
             self.manifest.meta.setdefault(key, value)
-
-    def _init_staging_if_needed(self) -> None:
-        assert self.scheduler is not None
-        if self.config.mode == "resident" or self._device.type != "cuda":
-            return
-        if not self.scheduler.layer_ids:
-            return
-        max_payload = max(
-            self.scheduler.payload_bytes(lid) for lid in self.scheduler.layer_ids
-        )
-        if max_payload > 0:
-            self.staging = PingPongStaging(
-                max_payload, self._device, dtype=torch.float32
-            )
 
     def _warm_z_if_needed(self) -> None:
         if self.config.mode == "resident":
@@ -968,7 +965,6 @@ class InferenceEngine:
             self.manifest.tensors,
             self._device,
             self.metrics,
-            self.staging,
             model_z=model_z,
             shadow_store=self.shadow_store,
             pack_dir=self.config.pack_dir,
@@ -1211,9 +1207,6 @@ class InferenceEngine:
         if getattr(self, "shadow_store", None):
             self.shadow_store.close()
             self.shadow_store = None
-        if self.staging is not None:
-            self.staging.close()
-            self.staging = None
 
     def _get_or_create_pack_provider(self) -> ManifestWeightProvider:
         if self._pack_provider is not None:
@@ -1225,7 +1218,6 @@ class InferenceEngine:
             self.manifest.tensors,
             self._device,
             self.metrics,
-            self.staging,
             shadow_store=self.shadow_store,
             pack_dir=self.config.pack_dir,
             manifest_meta=self.manifest.meta,
@@ -1304,10 +1296,15 @@ class InferenceEngine:
         cancel_event: threading.Event | None = None,
         deadline: float | None = None,
     ) -> str:
+        boundary_started = time.perf_counter()
         self._apply_adaptive_residency_boundary()
+        residency_boundary_ms = (time.perf_counter() - boundary_started) * 1000.0
         t0 = time.perf_counter()
         self.metrics.reset_for_generate()
+        self.metrics.residency_boundary_ms = residency_boundary_ms
+        setup_started = time.perf_counter()
         self.metrics.prompt_tokens = self._prompt_token_count(prompt)
+        self.metrics.prompt_tokenize_ms = (time.perf_counter() - setup_started) * 1000.0
         self.metrics.power_percent = int(self.config.power_percent)
         self.metrics.observe_memory(
             budget_bytes=int(float(self.config.ram_budget_gb or 0) * 1e9)
@@ -1321,14 +1318,16 @@ class InferenceEngine:
                 self.config.backend,
             )
 
+        self.metrics.engine_setup_ms = (time.perf_counter() - setup_started) * 1000.0
+        backend_started = time.perf_counter()
         if isinstance(self.backend, PackBackend):
             text = self._generate_pack(
                 prompt,
                 cancel_event=cancel_event,
                 deadline=deadline,
             )
-        elif (
-            isinstance(self.backend, ChatRWKVBackend) and self.config.mode != "resident"
+        elif isinstance(self.backend, ChatRWKVBackend) and (
+            self.config.mode != "resident" or self._device.type == "xpu"
         ):
             text = self._generate_chatrwkv_streaming(
                 prompt,
@@ -1364,12 +1363,15 @@ class InferenceEngine:
                 deadline=deadline,
             )
 
+        self.metrics.backend_execution_ms = (time.perf_counter() - backend_started) * 1000.0
         self.metrics.total_wall_s = time.perf_counter() - t0
+        finalize_started = time.perf_counter()
         self.metrics.observe_memory(
             budget_bytes=int(float(self.config.ram_budget_gb or 0) * 1e9)
         )
         self._observe_adaptive_residency()
         self._observe_session_promotion()
+        self.metrics.engine_finalize_ms = (time.perf_counter() - finalize_started) * 1000.0
         if self.config.trace_path:
             from rwkv_ssd.runtime.runtime_intelligence import append_decision_trace
 
@@ -1628,12 +1630,17 @@ class InferenceEngine:
         started = time.perf_counter()
         try:
             self._apply_session_promotion_boundary()
-            return self._generate_tokens_impl(
+            token_ids = self._generate_tokens_impl(
                 prompt,
                 token_callback=token_callback,
                 cancel_event=cancel_event,
                 deadline=deadline,
             )
+            # The worker-pool bridge uses this token-id API directly, while
+            # `generate()` records the count in its text-returning backend
+            # paths. Keep request metrics and OpenAI usage correct for both.
+            self.metrics.tokens_generated = len(token_ids)
+            return token_ids
         finally:
             self.metrics.total_wall_s = time.perf_counter() - started
             self.metrics.observe_memory(
@@ -1664,9 +1671,8 @@ class InferenceEngine:
                 cancel_event=cancel_event,
                 deadline=deadline,
             )
-        if (
-            isinstance(self.backend, ChatRWKVBackend)
-            and self.config.mode != "resident"
+        if isinstance(self.backend, ChatRWKVBackend) and (
+            self.config.mode != "resident" or self._device.type == "xpu"
         ):
             return self._generate_chatrwkv_streaming_tokens(
                 prompt,
@@ -1851,6 +1857,15 @@ class InferenceEngine:
         max_tokens: int | None = None,
     ) -> list[str]:
         """Generate several pack-backed sessions in one weight-stationary sweep."""
+        return [self.backend.decode_text(ids) for ids in self.generate_batch_tokens(prompts, max_tokens=max_tokens)]
+
+    def generate_batch_tokens(
+        self,
+        prompts: list[str],
+        *,
+        max_tokens: int | None = None,
+    ) -> list[list[int]]:
+        """Return raw IDs in prompt order; the caller owns engine serialization."""
         if not isinstance(prompts, list) or any(not isinstance(item, str) for item in prompts):
             raise TypeError("prompts must be a list of strings")
         if not prompts:
@@ -1910,7 +1925,7 @@ class InferenceEngine:
             budget_bytes=int(float(self.config.ram_budget_gb or 0) * 1e9)
         )
         self._observe_adaptive_residency()
-        return [self.backend.decode_text(tokens) for tokens in token_batches]
+        return token_batches
 
     def generate_stream(
         self,
@@ -2150,7 +2165,7 @@ class InferenceEngine:
             assert self.backend._model is not None
             assert self.backend._pipeline is not None
             streaming = (
-                self.config.mode != "resident"
+                (self.config.mode != "resident" or self._device.type == "xpu")
                 and self.manifest is not None
                 and self.store is not None
                 and self.scheduler is not None
@@ -2306,7 +2321,7 @@ class InferenceEngine:
 
             assert self.backend._model is not None
             streaming = (
-                self.config.mode != "resident"
+                (self.config.mode != "resident" or self._device.type == "xpu")
                 and self.manifest is not None
                 and self.store is not None
                 and self.scheduler is not None
@@ -2402,7 +2417,7 @@ class InferenceEngine:
             model_z = model.z
         provider = self._get_or_create_streaming_provider(model_z=model_z)
         layer_ids = manifest_block_layers(self.manifest)
-        return self.backend.generate_greedy_pack_streaming(
+        token_ids = self.backend.generate_greedy_pack_streaming(
             prompt,
             self.config.max_tokens,
             provider,
@@ -2419,6 +2434,8 @@ class InferenceEngine:
             cancel_event=cancel_event,
             deadline=deadline,
         )
+        self._record_streaming_provider_metrics(provider, model_z=model_z)
+        return token_ids
 
     def _generate_rwkvcpp_streaming_tokens(
         self,
@@ -2431,7 +2448,7 @@ class InferenceEngine:
         assert self.manifest and self.store and self.scheduler
         provider = self._get_or_create_streaming_provider()
         layer_ids = manifest_block_layers(self.manifest)
-        return self.backend.generate_greedy_pack_streaming(
+        token_ids = self.backend.generate_greedy_pack_streaming(
             prompt,
             self.config.max_tokens,
             provider,
@@ -2448,6 +2465,70 @@ class InferenceEngine:
             cancel_event=cancel_event,
             deadline=deadline,
         )
+        self._record_streaming_provider_metrics(provider)
+        return token_ids
+
+    def _record_streaming_provider_metrics(
+        self,
+        provider: ManifestWeightProvider,
+        *,
+        model_z: dict | None = None,
+    ) -> None:
+        """Publish cache and weight metrics for token-ID and text requests alike."""
+        if model_z is not None:
+            from rwkv_ssd.runtime.rwkv7_skeleton import estimate_z_bytes
+
+            self.metrics.z_bytes = estimate_z_bytes(model_z)
+            self.metrics.weight_cache_bytes = self.metrics.z_bytes
+        else:
+            self.metrics.z_bytes = 0
+
+        stats = provider.cache_stats()
+        self.metrics.cache_format = str(stats["cache_format"])
+        self.metrics.provider_cache_bytes = int(stats["provider_cache_bytes"])
+        self.metrics.provider_layer_cache_bytes = int(
+            stats.get("provider_layer_cache_bytes", 0)
+        )
+        self.metrics.provider_resident_bytes = int(
+            stats.get("provider_resident_bytes", 0)
+        )
+        self.metrics.provider_mmap_bytes = int(stats.get("provider_mmap_bytes", 0))
+        self.metrics.packed_cache_bytes = int(stats["packed_cache_bytes"])
+        self.metrics.prepared_cache_bytes = int(stats["prepared_cache_bytes"])
+        self.metrics.lut2_index_cache_bytes = int(stats["lut2_index_cache_bytes"])
+        self.metrics.packed_cache_evictions = int(stats["packed_cache_evictions"])
+        self.metrics.provider_cache_evictions = int(
+            stats.get("provider_cache_evictions", 0)
+        )
+        total_cmix = int(stats.get("cmix_total_elements", 0))
+        self.metrics.cmix_samples = int(stats.get("cmix_samples", 0))
+        self.metrics.cmix_zero_fraction = (
+            int(stats.get("cmix_zero_elements", 0)) / total_cmix
+            if total_cmix
+            else 0.0
+        )
+        self.metrics.cmix_active_fraction = (
+            int(stats.get("cmix_active_elements", 0)) / total_cmix
+            if total_cmix
+            else 0.0
+        )
+        self.metrics.cmix_tile_size = int(stats.get("cmix_tile_size", 0))
+        self.metrics.cmix_tile_samples = int(stats.get("cmix_tile_samples", 0))
+        self.metrics.cmix_tile_active_fraction = float(
+            stats.get("cmix_tile_active_fraction", 0.0)
+        )
+        self.metrics.cmix_tile_occupancy = dict(stats.get("cmix_tile_occupancy", {}))
+        self.metrics.cmix_selective_tiles_read = int(
+            stats.get("cmix_selective_tiles_read", 0)
+        )
+        self.metrics.cmix_selective_tiles_skipped = int(
+            stats.get("cmix_selective_tiles_skipped", 0)
+        )
+        self.metrics.cmix_selective_bytes_read = int(
+            stats.get("cmix_selective_bytes_read", 0)
+        )
+        if not self.metrics.weight_cache_bytes:
+            self.metrics.weight_cache_bytes = self.metrics.provider_cache_bytes
 
     def _generate_pack(self, prompt: str, *, cancel_event=None, deadline=None) -> str:
         assert self.manifest and self.store
@@ -2501,64 +2582,7 @@ class InferenceEngine:
                 deadline=deadline,
             )
             self.metrics.tokens_generated = len(token_ids)
-            model = self.backend._model
-            if model is not None and hasattr(model, "z"):
-                from rwkv_ssd.runtime.rwkv7_skeleton import estimate_z_bytes
-
-                self.metrics.z_bytes = estimate_z_bytes(model.z)
-                self.metrics.weight_cache_bytes = self.metrics.z_bytes
-            else:
-                self.metrics.z_bytes = 0
-            stats = provider.cache_stats()
-            self.metrics.cache_format = str(stats["cache_format"])
-            self.metrics.provider_cache_bytes = int(stats["provider_cache_bytes"])
-            self.metrics.provider_layer_cache_bytes = int(
-                stats.get("provider_layer_cache_bytes", 0)
-            )
-            self.metrics.provider_resident_bytes = int(
-                stats.get("provider_resident_bytes", 0)
-            )
-            self.metrics.provider_mmap_bytes = int(
-                stats.get("provider_mmap_bytes", 0)
-            )
-            self.metrics.packed_cache_bytes = int(stats["packed_cache_bytes"])
-            self.metrics.prepared_cache_bytes = int(stats["prepared_cache_bytes"])
-            self.metrics.lut2_index_cache_bytes = int(stats["lut2_index_cache_bytes"])
-            self.metrics.packed_cache_evictions = int(stats["packed_cache_evictions"])
-            self.metrics.provider_cache_evictions = int(
-                stats.get("provider_cache_evictions", 0)
-            )
-            total_cmix = int(stats.get("cmix_total_elements", 0))
-            self.metrics.cmix_samples = int(stats.get("cmix_samples", 0))
-            self.metrics.cmix_zero_fraction = (
-                int(stats.get("cmix_zero_elements", 0)) / total_cmix
-                if total_cmix
-                else 0.0
-            )
-            self.metrics.cmix_active_fraction = (
-                int(stats.get("cmix_active_elements", 0)) / total_cmix
-                if total_cmix
-                else 0.0
-            )
-            self.metrics.cmix_tile_size = int(stats.get("cmix_tile_size", 0))
-            self.metrics.cmix_tile_samples = int(stats.get("cmix_tile_samples", 0))
-            self.metrics.cmix_tile_active_fraction = float(
-                stats.get("cmix_tile_active_fraction", 0.0)
-            )
-            self.metrics.cmix_tile_occupancy = dict(
-                stats.get("cmix_tile_occupancy", {})
-            )
-            self.metrics.cmix_selective_tiles_read = int(
-                stats.get("cmix_selective_tiles_read", 0)
-            )
-            self.metrics.cmix_selective_tiles_skipped = int(
-                stats.get("cmix_selective_tiles_skipped", 0)
-            )
-            self.metrics.cmix_selective_bytes_read = int(
-                stats.get("cmix_selective_bytes_read", 0)
-            )
-            if not self.metrics.weight_cache_bytes:
-                self.metrics.weight_cache_bytes = self.metrics.provider_cache_bytes
+            self._record_streaming_provider_metrics(provider, model_z=model_z)
         except Exception:
             if self._streaming_provider is provider:
                 provider.close()
@@ -2598,55 +2622,7 @@ class InferenceEngine:
                 deadline=deadline,
             )
             self.metrics.tokens_generated = len(token_ids)
-            stats = provider.cache_stats()
-            self.metrics.cache_format = str(stats["cache_format"])
-            self.metrics.provider_cache_bytes = int(stats["provider_cache_bytes"])
-            self.metrics.provider_layer_cache_bytes = int(
-                stats.get("provider_layer_cache_bytes", 0)
-            )
-            self.metrics.provider_resident_bytes = int(
-                stats.get("provider_resident_bytes", 0)
-            )
-            self.metrics.provider_mmap_bytes = int(
-                stats.get("provider_mmap_bytes", 0)
-            )
-            self.metrics.packed_cache_bytes = int(stats["packed_cache_bytes"])
-            self.metrics.prepared_cache_bytes = int(stats["prepared_cache_bytes"])
-            self.metrics.lut2_index_cache_bytes = int(stats["lut2_index_cache_bytes"])
-            self.metrics.packed_cache_evictions = int(stats["packed_cache_evictions"])
-            self.metrics.provider_cache_evictions = int(
-                stats.get("provider_cache_evictions", 0)
-            )
-            total_cmix = int(stats.get("cmix_total_elements", 0))
-            self.metrics.cmix_samples = int(stats.get("cmix_samples", 0))
-            self.metrics.cmix_zero_fraction = (
-                int(stats.get("cmix_zero_elements", 0)) / total_cmix
-                if total_cmix
-                else 0.0
-            )
-            self.metrics.cmix_active_fraction = (
-                int(stats.get("cmix_active_elements", 0)) / total_cmix
-                if total_cmix
-                else 0.0
-            )
-            self.metrics.cmix_tile_size = int(stats.get("cmix_tile_size", 0))
-            self.metrics.cmix_tile_samples = int(stats.get("cmix_tile_samples", 0))
-            self.metrics.cmix_tile_active_fraction = float(
-                stats.get("cmix_tile_active_fraction", 0.0)
-            )
-            self.metrics.cmix_tile_occupancy = dict(
-                stats.get("cmix_tile_occupancy", {})
-            )
-            self.metrics.cmix_selective_tiles_read = int(
-                stats.get("cmix_selective_tiles_read", 0)
-            )
-            self.metrics.cmix_selective_tiles_skipped = int(
-                stats.get("cmix_selective_tiles_skipped", 0)
-            )
-            self.metrics.cmix_selective_bytes_read = int(
-                stats.get("cmix_selective_bytes_read", 0)
-            )
-            self.metrics.weight_cache_bytes = self.metrics.provider_cache_bytes
+            self._record_streaming_provider_metrics(provider)
         except Exception:
             if self._streaming_provider is provider:
                 provider.close()

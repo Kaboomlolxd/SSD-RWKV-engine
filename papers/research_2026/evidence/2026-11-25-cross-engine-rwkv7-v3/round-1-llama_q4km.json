@@ -1,0 +1,35 @@
+{
+  "round": 1,
+  "arm": "llama_q4km",
+  "prompt_index": 1,
+  "prompt_tokens": [
+    6699,
+    62172,
+    57041,
+    4419,
+    53238,
+    52649,
+    4424,
+    30581,
+    47,
+    4255,
+    38008,
+    4601,
+    45,
+    22590,
+    32207
+  ],
+  "prompt_token_count": 15,
+  "tokens": [
+    32354,
+    332,
+    56890,
+    51470
+  ],
+  "process_wall_s": 0.7343722999794409,
+  "prompt_eval_s": 0.03595,
+  "prompt_eval_tokens": 15,
+  "generation_s": 0.04553,
+  "generation_tokens": 4,
+  "elapsed_s": 0.7366855000145733
+}

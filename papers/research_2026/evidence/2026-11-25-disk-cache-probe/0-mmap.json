@@ -1,0 +1,15 @@
+{
+  "seconds": 0.14854000002378598,
+  "raw_before": {
+    "Disk Read Bytes/sec": 2002283312640,
+    "Disk Reads/sec": 39057646
+  },
+  "raw_after": {
+    "Disk Read Bytes/sec": 2002283312640,
+    "Disk Reads/sec": 39057646
+  },
+  "sha256": "b48ed3e3360c8371910fa6c7452a1e2d41924c9a4da4614bb000269e76cf41c9",
+  "disk_read_bytes": 0,
+  "disk_read_ops": 0,
+  "matches_reference": true
+}

@@ -43,10 +43,10 @@ def forward_batch_one_dense(model: Any, token_ids: list[int], states: list[list[
                     else metrics.start_layer(lid)
                 )
                 prepared = provider.prepare_layer_for_z(lid, tensors, row, force_materialize=True)
-                inject_layer_into_z(z, prepared)
-                for key in prepared:
-                    if z[key].dtype != dtype:
-                        z[key] = z[key].to(dtype=dtype)
+                inject_layer_into_z(
+                    z, prepared, dtype=dtype, timing=row,
+                    borrow_new=bool(getattr(provider, "borrow_stream_weights", False)),
+                )
                 metrics.weight_layer_loads += 1
             elif entries:
                 row = metrics.start_layer(lid)
@@ -99,6 +99,8 @@ def forward_sequence_one_dense(
     by_layer: dict,
     layer_ids: list[int],
     metrics: MetricsCollector | None,
+    *,
+    last_logits_only: bool = False,
 ):
     """Process a known prompt chunk with one streamed weight sweep.
 
@@ -126,22 +128,28 @@ def forward_sequence_one_dense(
     ids = torch.tensor(token_ids, dtype=torch.long, device=z["emb.weight"].device)
     x = z["emb.weight"].index_select(0, ids).to(dtype=dtype)
     v_first = torch.empty_like(x)
+    factored_ffn = getattr(model, "_rwkv_ssd_littlebit_ffn", None)
     with torch.no_grad():
         for lid in layer_ids:
             entries = by_layer.get(lid, [])
             resident = layer_weights_in_z(z, lid)
-            row = metrics.start_layer(lid) if metrics is not None else None
+            row = None
             if entries and not resident:
+                layer_count = len(metrics.layers) if metrics is not None else 0
                 tensors = provider.load_layer_tensors_materialized(entries)
+                if metrics is not None:
+                    if len(metrics.layers) > layer_count and metrics.layers[-1].layer_id == lid:
+                        row = metrics.layers[-1]
+                    else:
+                        row = metrics.start_layer(lid)
                 prepared = provider.prepare_layer_for_z(
                     lid, tensors, row, force_materialize=True
                 )
-                inject_layer_into_z(z, prepared)
-                for key in prepared:
-                    if z[key].dtype != dtype:
-                        z[key] = z[key].to(dtype=dtype)
-            elif entries and row is not None:
-                row.layer_cache_hits += len(entries)
+                inject_layer_into_z(z, prepared, dtype=dtype, borrow_new=True, timing=row)
+            elif metrics is not None:
+                row = metrics.start_layer(lid)
+                if entries:
+                    row.layer_cache_hits += len(entries)
             b = f"blocks.{lid}."
             att = b + "att."
             ffn = b + "ffn."
@@ -166,7 +174,14 @@ def forward_sequence_one_dense(
                 state[lid * 3 + 1] = next_att
                 x = (x + xx).to(dtype=dtype)
                 xx = _layer_norm(x, z, b + "ln2.weight", b + "ln2.bias", model.n_embd, dtype)
-                if _is_rwkv7a_deepembed_v1(model):
+                if factored_ffn is not None and lid in factored_ffn:
+                    from rwkv_ssd.runtime.littlebit import cmix_factored
+
+                    xx, state[lid * 3 + 2] = cmix_factored(
+                        xx, state[lid * 3 + 2].to(dtype=dtype),
+                        z[ffn + "x_k"], factored_ffn[lid],
+                    )
+                elif _is_rwkv7a_deepembed_v1(model):
                     xx, state[lid * 3 + 2] = RWKV_x070_CMix_seq(
                         xx,
                         state[lid * 3 + 2].to(dtype=dtype),
@@ -215,6 +230,8 @@ def forward_sequence_one_dense(
                             release_prepared(lid)
                 else:
                     provider.evict_streamed_layer(lid, force=True)
+        if last_logits_only:
+            x = x[-1:]
         x = _layer_norm(x, z, "ln_out.weight", "ln_out.bias", model.n_embd, dtype)
         logits = x @ z["head.weight"]
     return logits, state

@@ -1,0 +1,315 @@
+{
+  "protocol_sha256": "881b6ccd833e69d3cd068bd27919e0298da20a0bd8903249d6dbb565154cbd3f",
+  "quality": {
+    "fp16_resident": {
+      "mean_nll": 2.592528478452719,
+      "delta_nll": 0.0,
+      "conditional_perplexity_ratio": 1.0,
+      "window_deltas": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ordinary_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "source_stratified_bootstrap_95": [
+        0.0,
+        0.0
+      ],
+      "source_delta_nll": {
+        "wikitext2_valid": 0.0,
+        "ptb_valid": 0.0,
+        "shakespeare": 0.0
+      },
+      "targets": 384,
+      "top1_agreement": 1,
+      "mean_top10_overlap": 1.0
+    },
+    "g32_streaming": {
+      "mean_nll": 2.5962836388886164,
+      "delta_nll": 0.003755160435897298,
+      "conditional_perplexity_ratio": 1.003762219884535,
+      "window_deltas": [
+        0.00015019000195382048,
+        0.007684022735059637,
+        -0.00573148727534889,
+        -0.00664312939712941,
+        0.02146152712613647,
+        0.00560983942471216
+      ],
+      "ordinary_bootstrap_95": [
+        -0.0031648673197151034,
+        0.011839219023508632
+      ],
+      "source_stratified_bootstrap_95": [
+        -0.00014242630319105665,
+        0.007652747174985652
+      ],
+      "source_delta_nll": {
+        "wikitext2_valid": 0.003917106368506729,
+        "ptb_valid": -0.00618730833623915,
+        "shakespeare": 0.013535683275424315
+      },
+      "targets": 384,
+      "top1_agreement": 0.9791666666666666,
+      "mean_top10_overlap": 0.9697916666666667
+    },
+    "q4k_resident": {
+      "mean_nll": 2.7516512514504603,
+      "delta_nll": 0.15912277299774127,
+      "conditional_perplexity_ratio": 1.1724818869606066,
+      "window_deltas": [
+        0.0524837717874278,
+        0.1827165641018067,
+        0.19411966812303882,
+        0.15142150924639308,
+        0.24872493737513057,
+        0.12527018735265072
+      ],
+      "ordinary_bootstrap_95": [
+        0.10972515612882387,
+        0.2061463546136093
+      ],
+      "source_stratified_bootstrap_95": [
+        0.11684151594159815,
+        0.2014040300538844
+      ],
+      "source_delta_nll": {
+        "wikitext2_valid": 0.11760016794461725,
+        "ptb_valid": 0.17277058868471595,
+        "shakespeare": 0.18699756236389065
+      },
+      "targets": 384,
+      "top1_agreement": 0.828125,
+      "mean_top10_overlap": 0.7583333333333333
+    }
+  },
+  "timing": {
+    "fp16_resident": {
+      "load_seconds": {
+        "median": 14.658474199997727,
+        "min": 14.33127969999623,
+        "max": 15.655272899995907,
+        "values": [
+          14.33127969999623,
+          15.655272899995907,
+          14.658474199997727
+        ]
+      },
+      "peak_process_rss_bytes": {
+        "median": 6625062912,
+        "min": 6624952320,
+        "max": 6625800192,
+        "values": [
+          6625800192,
+          6625062912,
+          6624952320
+        ]
+      },
+      "baseline_rss_bytes": {
+        "median": 214839296,
+        "min": 214683648,
+        "max": 215367680,
+        "values": [
+          215367680,
+          214683648,
+          214839296
+        ]
+      },
+      "first_wall_seconds": {
+        "median": 6.512841100004152,
+        "min": 6.261481199995615,
+        "max": 6.712038700003177,
+        "values": [
+          6.512841100004152,
+          6.712038700003177,
+          6.261481199995615
+        ]
+      },
+      "warm_wall_seconds": {
+        "median": 6.446685400005663,
+        "min": 6.277707500004908,
+        "max": 6.498772999999346,
+        "values": [
+          6.446685400005663,
+          6.498772999999346,
+          6.277707500004908
+        ]
+      },
+      "warm_tokens_per_second": {
+        "median": 2.481895580011698,
+        "min": 2.4620032119911883,
+        "max": 2.5487010982890634,
+        "values": [
+          2.481895580011698,
+          2.4620032119911883,
+          2.5487010982890634
+        ]
+      },
+      "within_process_repeat_tokens_exact": true
+    },
+    "g32_streaming": {
+      "load_seconds": {
+        "median": 7.559301800007233,
+        "min": 7.412447800001246,
+        "max": 8.514132299998892,
+        "values": [
+          7.559301800007233,
+          8.514132299998892,
+          7.412447800001246
+        ]
+      },
+      "peak_process_rss_bytes": {
+        "median": 6382391296,
+        "min": 6382370816,
+        "max": 6382579712,
+        "values": [
+          6382391296,
+          6382579712,
+          6382370816
+        ]
+      },
+      "baseline_rss_bytes": {
+        "median": 215220224,
+        "min": 215040000,
+        "max": 215306240,
+        "values": [
+          215306240,
+          215040000,
+          215220224
+        ]
+      },
+      "first_wall_seconds": {
+        "median": 17.136396100002457,
+        "min": 16.971777700004168,
+        "max": 17.300609700003406,
+        "values": [
+          17.300609700003406,
+          17.136396100002457,
+          16.971777700004168
+        ]
+      },
+      "warm_wall_seconds": {
+        "median": 12.863245000000461,
+        "min": 12.743228599996655,
+        "max": 14.949320599989733,
+        "values": [
+          12.863245000000461,
+          14.949320599989733,
+          12.743228599996655
+        ]
+      },
+      "warm_tokens_per_second": {
+        "median": 1.2438540974691399,
+        "min": 1.0702827525159229,
+        "max": 1.2555687810547633,
+        "values": [
+          1.2438540974691399,
+          1.0702827525159229,
+          1.2555687810547633
+        ]
+      },
+      "within_process_repeat_tokens_exact": true
+    },
+    "q4k_resident": {
+      "load_seconds": {
+        "median": 11.096533699994325,
+        "min": 8.821235499999602,
+        "max": 11.719232999996166,
+        "values": [
+          11.719232999996166,
+          11.096533699994325,
+          8.821235499999602
+        ]
+      },
+      "peak_process_rss_bytes": {
+        "median": 3007692800,
+        "min": 3007500288,
+        "max": 3007758336,
+        "values": [
+          3007500288,
+          3007692800,
+          3007758336
+        ]
+      },
+      "baseline_rss_bytes": {
+        "median": 215121920,
+        "min": 214822912,
+        "max": 215273472,
+        "values": [
+          214822912,
+          215121920,
+          215273472
+        ]
+      },
+      "first_wall_seconds": {
+        "median": 4.864299700013362,
+        "min": 4.571595699992031,
+        "max": 4.940003099996829,
+        "values": [
+          4.864299700013362,
+          4.940003099996829,
+          4.571595699992031
+        ]
+      },
+      "warm_wall_seconds": {
+        "median": 4.770783900006791,
+        "min": 4.595986800006358,
+        "max": 4.948775099997874,
+        "values": [
+          4.948775099997874,
+          4.770783900006791,
+          4.595986800006358
+        ]
+      },
+      "warm_tokens_per_second": {
+        "median": 3.3537465404746643,
+        "min": 3.233123283377107,
+        "max": 3.4812980750897426,
+        "values": [
+          3.233123283377107,
+          3.3537465404746643,
+          3.4812980750897426
+        ]
+      },
+      "within_process_repeat_tokens_exact": true
+    }
+  },
+  "validation": "Runner, window, target and protocol identities checked; every window mean recomputed; all nine timing records complete.",
+  "analysis_environment": {
+    "time_utc": "2026-11-12T18:31:00Z",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_head": "e7153ab61455efcade1e97cd4e2958b19271bfc5",
+    "dirty": true,
+    "runner_sha256": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82",
+    "controlled_environment": {
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "RWKV_CPU_THREADS": "4",
+      "RWKV_WARM_DISK_CACHE": "0",
+      "RWKV_DECODE_DISK_CACHE": "0",
+      "RWKVCPP_LAYER_CACHE_BYTES": "0",
+      "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "0",
+      "RWKV_STREAM_LAYER_CACHE": "0",
+      "RWKV_PROMOTE_FULL_Z": "0",
+      "RWKVCPP_GPU_LAYERS": "0"
+    }
+  },
+  "active_weight_payload_bytes": {
+    "fp16_resident": 5898633804,
+    "g32_streaming": 3689844744,
+    "q4k_resident": 2281046604
+  },
+  "active_payload_reduction_fraction": {
+    "fp16_resident": 0.0,
+    "g32_streaming": 0.37445773604426313,
+    "q4k_resident": 0.6132923860346833
+  }
+}

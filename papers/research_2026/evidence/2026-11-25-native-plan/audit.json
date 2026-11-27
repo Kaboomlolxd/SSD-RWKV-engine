@@ -1,0 +1,11 @@
+{
+  "plan_parity_record_passed": true,
+  "absent_checkpoint_record_passed": true,
+  "wrong_pack_rejected": {
+    "rejected": true,
+    "reason": "native plan is bound to a different pack manifest or weight file"
+  },
+  "native_layer_streaming": true,
+  "plan_size_matches_record": true,
+  "source_checkpoint_restored": true
+}

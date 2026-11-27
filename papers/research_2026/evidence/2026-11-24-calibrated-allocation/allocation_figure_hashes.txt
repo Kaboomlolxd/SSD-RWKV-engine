@@ -1,0 +1,7 @@
+{
+  "input_sha256": {
+    "small_selection.json": "9ab667e52ed17ca0e89577dc7c982b7ec613b5dbe903058c926743ea7fa1f9bf",
+    "large_selection.json": "76b62f0ca01b5fb43d6b7971a3950bae39c82390c225c750be6142ee3cbd5c7e"
+  },
+  "figure_sha256": "8cbce1bcce7caf34914490b3d3122e36387bf46f4a0bde9961a6b55f427bf84f"
+}

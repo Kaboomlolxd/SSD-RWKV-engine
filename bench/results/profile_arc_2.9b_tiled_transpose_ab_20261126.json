@@ -1,0 +1,201 @@
+{
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "prompt": "The weather today is",
+  "tokens": 2,
+  "torch": "2.13.0+xpu",
+  "device_name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "samples": [
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 13.498767399927601,
+      "prefill_s": 6.26459649996832,
+      "decode_s": 7.16418690001592,
+      "time_to_first_token_s": 6.35454990004655,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 7491584,
+        "Disk Reads/sec": 202
+      },
+      "layer_host_ms": {
+        "read_ms": 4934.583800146356,
+        "staging_ms": 1279.0137003175914,
+        "weight_decode_ms": 1245.0464003486559,
+        "weight_layout_ms": 31.868500169366598,
+        "weight_inject_ms": 2.098799799568951,
+        "h2d_ms": 0.0,
+        "compute_ms": 297.42070008069277,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": false,
+      "warmup": true,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.0
+    },
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 8.358171900035813,
+      "prefill_s": 2.776689499965869,
+      "decode_s": 5.56453109998256,
+      "time_to_first_token_s": 2.787212700000964,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 7675904,
+        "Disk Reads/sec": 201
+      },
+      "layer_host_ms": {
+        "read_ms": 3672.713899752125,
+        "staging_ms": 1207.8458012547344,
+        "weight_decode_ms": 1137.3353003291413,
+        "weight_layout_ms": 67.9578009294346,
+        "weight_inject_ms": 2.5526999961584806,
+        "h2d_ms": 0.0,
+        "compute_ms": 276.35990001726896,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": true,
+      "warmup": true,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.375
+    },
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 10.132667199941352,
+      "prefill_s": 2.8432009000098333,
+      "decode_s": 7.187775400001556,
+      "time_to_first_token_s": 2.915368300047703,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 51867136,
+        "Disk Reads/sec": 1318
+      },
+      "layer_host_ms": {
+        "read_ms": 3966.9572000857443,
+        "staging_ms": 2056.819099932909,
+        "weight_decode_ms": 2008.1424000672996,
+        "weight_layout_ms": 46.4076999342069,
+        "weight_inject_ms": 2.2689999314025044,
+        "h2d_ms": 0.0,
+        "compute_ms": 371.50419992394745,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": false,
+      "warmup": false,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.375
+    },
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 8.364385000080802,
+      "prefill_s": 2.7277955999597907,
+      "decode_s": 5.623192699975334,
+      "time_to_first_token_s": 2.7406863999785855,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 7275520,
+        "Disk Reads/sec": 183
+      },
+      "layer_host_ms": {
+        "read_ms": 3540.415999945253,
+        "staging_ms": 1261.9872989598662,
+        "weight_decode_ms": 1202.3203999269754,
+        "weight_layout_ms": 57.05949943512678,
+        "weight_inject_ms": 2.607399597764015,
+        "h2d_ms": 0.0,
+        "compute_ms": 354.9807003000751,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": true,
+      "warmup": false,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.25
+    },
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 8.374552500084974,
+      "prefill_s": 2.95778490009252,
+      "decode_s": 5.406412600073963,
+      "time_to_first_token_s": 2.964551700046286,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 5661184,
+        "Disk Reads/sec": 273
+      },
+      "layer_host_ms": {
+        "read_ms": 3580.3550996351987,
+        "staging_ms": 1129.796198103577,
+        "weight_decode_ms": 1084.76979972329,
+        "weight_layout_ms": 42.59569896385074,
+        "weight_inject_ms": 2.430699416436255,
+        "h2d_ms": 0.0,
+        "compute_ms": 288.6261005187407,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": true,
+      "warmup": false,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.25
+    },
+    {
+      "ids": [
+        39854,
+        21265
+      ],
+      "wall_s": 10.018662700080313,
+      "prefill_s": 2.8903386999154463,
+      "decode_s": 7.042405699961819,
+      "time_to_first_token_s": 2.991041600005701,
+      "logical_provider_bytes": 15680421888,
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 228585984,
+        "Disk Reads/sec": 4940
+      },
+      "layer_host_ms": {
+        "read_ms": 4071.7317999806255,
+        "staging_ms": 1986.2354999640957,
+        "weight_decode_ms": 1940.54270000197,
+        "weight_layout_ms": 41.657399851828814,
+        "weight_inject_ms": 4.035400110296905,
+        "h2d_ms": 0.0,
+        "compute_ms": 347.0271001569927,
+        "prefetch_wait_ms": 0.0
+      },
+      "tiled": false,
+      "warmup": false,
+      "ids_match": true,
+      "max_abs_final_logit_delta": 0.25
+    }
+  ],
+  "bitwise_weight_shapes": [
+    [
+      2560,
+      10240
+    ],
+    [
+      10240,
+      2560
+    ],
+    [
+      2560,
+      2560
+    ],
+    [
+      1025,
+      1024
+    ]
+  ]
+}

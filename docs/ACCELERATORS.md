@@ -6,15 +6,15 @@ The engine separates three concerns that are easy to conflate:
 2. decoding a packed layer onto that device; and
 3. running the RWKV recurrent kernels on that device.
 
-The Intel path below is the first integrated-GPU implementation. Other
-accelerators are deliberately listed as plans until their runtime, operator
-coverage, and memory behavior have been verified on real hardware.
+The Intel path below is the first integrated GPU implementation. The NVIDIA
+adapter is wired to the same pack provider and still needs hardware validation.
 
 ## Current status
 
 | Platform | Status | Recommended path |
 |---|---|---|
 | Intel Arc discrete or Intel integrated GPU | Experimental, implemented | `--backend chatrwkv --device xpu --strategy "xpu bf16"` |
+| NVIDIA | Layer adapter implemented; CUDA execution unverified here | `--backend albatross --device cuda --mode streaming` with a compatible external adapter |
 | AMD integrated GPU / APU | Planned | ROCm/HIP Torch path after an APU-capable wheel and driver matrix exist |
 | Apple M-series | Planned | Torch MPS path; no Metal-specific engine code is wired yet |
 | Snapdragon / ARM PCs | Planned | Architecture-neutral Torch CPU first, then QNN/ExecuTorch or an equivalent accelerator backend |
@@ -22,7 +22,9 @@ coverage, and memory behavior have been verified on real hardware.
 
 ## Intel Arc / XPU
 
-The XPU path uses a pack-only RWKV-7 skeleton. Global tensors are loaded onto
+The XPU path builds the model directly from the RWKV-7 pack and uses the
+ChatRWKV library and tokenizer. Ordinary RWKV-7 does not need the original
+`.pth` at runtime. Global tensors are loaded onto
 XPU, streamed LUT2 layers are decoded with Torch indexing on XPU, and the
 ordinary Torch RWKV-7 matmuls execute on XPU when the runtime passes the
 matrix-capability probe. The CPU fused LUT GEMV is disabled for this device
@@ -44,37 +46,107 @@ model computation. If allocation/gather works but matrix engines do not, an
 available for Trinity decode. Force that split explicitly with
 `--trinity-decode-device xpu` when needed.
 
-On Intel Arc 140V, the repaired Windows environment is `.venv-xpu` with
-Python 3.12 and `torch==2.13.0+xpu`. It enumerates the GPU and runs LUT2
-gathers, but currently fails even a 2x2 BF16 matrix operation with `could not
-make an engine with allocator`. The older local `torch==2.12.1+xpu` /
-oneAPI 2025.3.x artifact set remains available for a future compatibility
-comparison.
+The local Arc 140V currently passes the BF16, FP16 and FP32 matrix probes with
+Python 3.12.13, `torch==2.13.0+xpu`, and Windows driver 32.0.101.8991. The
+July 2026 result that reported an allocator failure is historical and no
+longer describes this environment. A 26 November resident-mode smoke loaded
+the full 2.9B BF16 pack onto the XPU and produced the same 16 greedy token IDs
+as the CPU ChatRWKV path. Across two warm requests, median decode throughput
+was 10.45 tok/s on XPU and 3.06 tok/s on CPU; model load took 27.12 seconds
+and XPU process RSS was about 8.23 GiB. The evidence is deliberately scoped
+to one prompt, two measured requests and one host. Keep the CPU default for
+small models unless a comparison on the target host shows a benefit. Full measurements
+and artifact hashes are in
+[`../bench/results/xpu_arc140v_rwkv7_20261126.json`](../bench/results/xpu_arc140v_rwkv7_20261126.json).
 
-When using the repaired environment from PowerShell, expose the bundled Intel
-and Torch DLL directories before launching Python:
+For the 2.9B result, resident mode read the pack at startup and kept the
+weights in shared system memory during decode. The 16 GB shown for Arc is
+part of system memory. In a separate strict streaming diagnostic, the same
+pack kept 671 MB of model weights in `z` and read roughly 5.23 GB through the
+provider per layer sweep. Removing redundant host copies cut the first
+six-token request from 91.18 s to 25.07 s with matching IDs. Two subsequent
+requests yielded a median of 0.29 decode tok/s. This is one before/after
+observation and two warm samples after the change. Logical mmap reads can
+come from the OS page cache; see the
+[streaming record](../bench/results/xpu_arc140v_rwkv7_streaming_20261126.json)
+for protocol and limits.
+
+Example, using the local 2.9B BF16 pack and XPU environment:
 
 ```powershell
-$env:PATH = `
-  "$pwd\.venv-xpu\Library\bin;$pwd\.venv-xpu\Scripts;$pwd\.venv-xpu\Lib\site-packages\torch\lib;" + `
-  $env:PATH
+$python = '.\.venv-xpu\Scripts\python.exe'
+& $python -c "import torch; print(torch.__version__, torch.xpu.is_available())"
+& $python -m app.cli --model '.\arc_xpu_2.9b_bf16.pack' `
+  --backend chatrwkv --device xpu --strategy 'xpu bf16' `
+  --mode resident --prompt 'Hello' --max-tokens 16
 ```
 
-Example:
+To keep most of the layers on the SSD, use the same pack with a fixed partial
+profile. No additional weight files are needed:
 
 ```powershell
-python -c "import torch; print(torch.__version__, hasattr(torch, 'xpu'), torch.xpu.is_available())"
-python -m app.cli `
-  --model C:\prepared\reference-pack `
-  --checkpoint C:\models\rwkv-model.pth `
-  --backend chatrwkv --device xpu --strategy "xpu bf16" `
-  --mode streaming --prompt "Hello" --max-tokens 16
+$python = '.\.venv-xpu\Scripts\python.exe'
+$env:RWKV_CACHE_FORMAT = 'none'
+& $python -m app.cli --model '.\arc_xpu_2.9b_bf16.pack' `
+  --backend chatrwkv --device xpu --strategy 'xpu bf16' --mode partial `
+  --residency-profile '.\deploy\rwkv7_2.9b_arc_partial12.json' `
+  --decode-disk-cache 0 --prompt 'The weather today is' --max-tokens 16
 ```
+
+The profile keeps 12 of 32 blocks and the globals on the Arc. Partial mode
+reduced logical provider reads by about 37.5% in the local comparisons and
+kept greedy IDs identical, using about **2.63 GB** of shared memory for
+resident weights versus **0.67 GB** in streaming. Speed was workload
+dependent: the two-token sample was faster in partial mode, while the
+four-token comparison measured **10.67 s** partial versus **6.12 s** streaming.
+The short profiles vary enough that partial mode should be treated as a
+read-volume/RAM trade-off, not a general speed preset. Its model load also
+takes longer. Weight figures exclude allocator overhead and the OS file
+cache. Use `resident` if the full pack fits comfortably and speed is the
+priority.
+
+For ordinary dense streaming, Arc now tries one transfer for uncompressed
+layer spans up to 192 MiB. This replaces many blocking tensor uploads with one
+upload, while the tensor views keep the same dtype and shape. The cap covers
+the measured 156 MiB layer in the 2.9B model. CUDA keeps a 32 MiB default cap
+until its path has a matched timing comparison. Set
+`RWKV_ACCELERATOR_RAW_SLAB=0` to disable the slab. Set it to `1` to remove
+the size limit for an explicit experiment; this can temporarily keep a large
+layer resident on the GPU. The change does not reduce SSD bytes or overlap
+copies with compute. Layers above the device-specific default cap use the
+per-tensor path.
+
+The four-run [0.1B Arc comparison](../bench/results/profile_arc_raw_slab_ab_off_20261126.json)
+and [slab comparison](../bench/results/profile_arc_raw_slab_ab_on_20261126.json)
+returned identical greedy IDs. The median two-token wall time was 0.368 s
+without the slab and 0.268 s with it; median decode time was 0.227 s and
+0.153 s. A deep trace counted 1,197 versus 39 `zeEventHostSynchronize`
+events and 1,283 versus 125 device copies.
+
+The new [2.9B integrated profile A/B](../bench/README.md#local-29b-profiling-findings)
+also returned identical output across four requests per setting. One full
+layer upload reduced the profiled host-to-device copy count from 2,116 to 64;
+median HTTP time changed from 4.04 s to 1.94 s for one output token. Peak XPU
+allocation increased by about 156 MiB. This A/B was sequential rather than
+interleaved, so keep the short-run result provisional. The slab still copies
+the same logical weights and does not overlap transfer with compute or use
+direct storage access.
+
+Dense CPU streaming layers of at least 64 MiB now reuse one writable host
+span as well. This avoids allocating a new layer-sized bytearray on each
+prefill/decode sweep; CPU execution is synchronous and the streamed layer is
+released before the next span is read. The [2.9B CPU profile](../bench/results/profile_system_cpu_2.9b_reuse_span_v1_20261126.json)
+had the same output before and after reuse; its four-request median changed
+from 3.64 s to 2.04 s and median layer-read timing from 1.28 s to 0.32 s.
+The persistent span is bounded to 256 MiB. Set
+`RWKV_CPU_REUSE_HOST_SPAN=0` to disable it. Small layers below 64 MiB keep
+the previous allocation path.
 
 `trinity_decode_device: xpu` can be set in a config file when explicit decode
-placement is useful. For the CPU-compute/XPU-decode split used by the verified
-benchmark, set `RWKV_TRINITY_XPU_AUTO=1`; `RWKV_TRINITY_DECODE_DEVICE=xpu` is
-available to callers that construct configuration from environment values.
+placement is useful. `RWKV_TRINITY_XPU_AUTO=1` and
+`RWKV_TRINITY_DECODE_DEVICE=xpu` select the historical CPU-compute/XPU-decode
+split; ordinary RWKV-7 model computation now also runs on XPU when its matrix
+probe passes.
 
 The qkv/DEA DeepEmbed contract is intentionally rejected on XPU for now. Its
 sidecar-backed lookup and variant-specific kernels need an accelerator-aware
@@ -135,9 +207,9 @@ ready.
 - **UMA pressure:** integrated GPUs draw from system memory. Decoded layers,
   `model.z`, recurrent state, Torch allocator pools, and SSD page cache compete
   for the same budget; discrete-GPU VRAM heuristics are unsafe.
-- **Overlap:** the current CUDA ping-pong staging ring is CUDA-specific. XPU,
-  HIP, MPS, and vendor NPUs need their own event/queue and pinned/shared-memory
-  semantics before asynchronous SSD-to-device overlap is claimed.
+- **Overlap:** the provider currently uses blocking transfers. Asynchronous
+  SSD-to-device overlap needs an end-to-end design with copy and compute
+  events, including safe ownership of buffers on each device.
 - **Custom RWKV kernels:** the vendored ChatRWKV kernels are pure Torch on the
   XPU skeleton, but optimized CUDA/Triton/Flash-style kernels are not portable
   automatically. Fused kernels need per-backend implementations and parity
@@ -152,6 +224,7 @@ ready.
   the CPU. Throughput comparisons need sustained runs, temperature, and power
   telemetry rather than one short token burst.
 
-The next implementation gate is an Intel Arc parity/throughput run. After that,
-the same capability probes and grouped-LUT tests should be reused for ROCm and
-MPS instead of adding platform-specific fallbacks to the core provider.
+The next Arc gate is sustained profiling with physical disk counters at
+several residency budgets. A smaller pack needs its own quality check and a
+device kernel that can consume it efficiently. Reuse the capability probes and
+grouped LUT checks when qualifying another device.

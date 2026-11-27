@@ -1,0 +1,96 @@
+{
+  "model": "large",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "stage": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep",
+  "identities": {
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\native_prefix_timing.py": "e0188e9731fab7ecef0b87b1a026c846385ecb46ec32b8d7373a81fa69fe3575",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\native_prefix_replay.py": "16f987039a1afe3faf2fe30faecb45437a6949ff3b41f4b088a5aaa25a9622f0",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\native_row_embedding.py": "98c4b97fe2544eba9f888956bd3343a90816fba1d059bef71eb0f04e0817dac7",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\practical_deployment.py": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_world_tokenizer.py": "2448f9e25b93a770e9e90d832cca353d4dd32f65ee458efd124614c2ba51bc02",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_vocab_v20230424.txt": "8324476023347dec2964625ccb2075c864d250a9c6d9a74f36daba628de8c008",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-commit-build\\bin\\librwkv.dll": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\manifest.json": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\meta.json": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\quality_certificate.json": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\backends\\rwkvcpp.py": "412ae4264af7c90bdc0ba9cfef16473ee4b2fa976476f8f8b2bc3855a3a056e9",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\engine.py": "495b4d6ce3b461a25878cff1dcc1ed9c16209f699e62d4bc16770cc0ad2564ee",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\token_prefix.py": "fb916155a5105b13ab7bb4da2abc8d8a210eb4ee44e738b7d1c43fdafdb0612a",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\packed_embedding.py": "7c450297887a338f1d38d84fbe4f8e5b71b3080d3b1740732928936394f8d768",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\state_cache.py": "f35d1be47dddb16189f332634b96831b4594014c95fc8b241c2875ce0fc30aae",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\weight_provider.py": "6955aa03e62e6ebae0a8a2365d4cf03e0f7e14f8341c19d5403a1bcbe70c105a",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\pack_codec.py": "74f979e7e741796308ab646dc884655b6ae844c351fc4579a6273533935ded88",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-single-sweep\\rwkv_ssd\\runtime\\native_plan.py": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84"
+  },
+  "weights_sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+  "pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality",
+  "plan": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan",
+  "native_library": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-commit-build\\bin\\librwkv.dll",
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "RWKV_CPU_THREADS": "4",
+    "RWKVCPP_NATIVE_U8": "auto",
+    "RWKVCPP_NATIVE_U8_PACKED_ONLY": "auto",
+    "RWKVCPP_LAYER_CACHE_BYTES": "0",
+    "RWKV_PROMOTE_FULL_Z": "0",
+    "RWKVCPP_GPU_LAYERS": "0",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKV_STREAM_LAYER_CACHE": "0",
+    "RWKVCPP_NATIVE_ROW_EMBEDDING": "1",
+    "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "1"
+  },
+  "rounds": [
+    {
+      "round": 0,
+      "target": "repeated_context",
+      "prime": "second_question",
+      "order": [
+        "plain",
+        "cold",
+        "warm"
+      ]
+    },
+    {
+      "round": 1,
+      "target": "second_question",
+      "prime": "repeated_context",
+      "order": [
+        "cold",
+        "warm",
+        "plain"
+      ]
+    },
+    {
+      "round": 2,
+      "target": "repeated_context",
+      "prime": "second_question",
+      "order": [
+        "warm",
+        "plain",
+        "cold"
+      ]
+    }
+  ],
+  "prompts": {
+    "repeated_context": [
+      "The following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nQuestion: ",
+      "Explain the purpose of the control."
+    ],
+    "second_question": [
+      "The following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nQuestion: ",
+      "Describe why the result could differ on another host."
+    ]
+  },
+  "warmup": [
+    "Summarize the evidence in clear language.",
+    ""
+  ],
+  "generated_tokens": 2,
+  "order_seed": 804812,
+  "scope": "Fresh process per round. Same two-token request in each arm. Warm state primed with the other question outside the timed requests; cold cache starts empty. 64-bit Windows, one CPU host, warmed process and filesystem, no HTTP. The timed request includes tokenization, lookup, prefill and decode; warm priming and startup are separate. Logical provider bytes are not device reads. Process peak counters are cumulative, not per-arm memory attribution."
+}

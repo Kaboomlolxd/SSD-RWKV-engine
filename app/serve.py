@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import CancelledError, TimeoutError as FutureTimeout
+from functools import wraps
 import hmac
 import json
 import logging
@@ -19,6 +21,7 @@ from typing import Any
 
 from app.engine_args import add_engine_args, build_engine_config
 from app.lightning_proxy import forward_openai_request
+from app.shared_queue import QueueFull, SharedQueue
 from app.worker_pool import (
     InferenceWorkerPool,
     WorkerCrashedError,
@@ -39,6 +42,7 @@ logger = logging.getLogger(__name__)
 class ServeContext:
     engine: InferenceEngine | None = None
     worker_pool: InferenceWorkerPool | None = None
+    shared_queue: SharedQueue | None = None
     lightning_url: str | None = None
     cors: bool = False
     cors_origin: str | None = None
@@ -66,6 +70,7 @@ class ServerStats:
         self._queue_wait_ms: list[float] = []
         self._generation_latency_ms: list[float] = []
         self._ttft_ms: list[float] = []
+        self._stage_times_ms: dict[str, list[float]] = {}
 
     @staticmethod
     def _percentile(values: list[float], percentile: float) -> float:
@@ -97,16 +102,61 @@ class ServerStats:
                     ),
                     "ttft_ms_p50": self._percentile(self._ttft_ms, 50),
                     "ttft_ms_p95": self._percentile(self._ttft_ms, 95),
+                    "service_stage_ms": {
+                        name: {
+                            "count": len(values),
+                            "p50": self._percentile(values, 50),
+                            "p95": self._percentile(values, 95),
+                            "mean": sum(values) / len(values),
+                        }
+                        for name, values in self._stage_times_ms.items()
+                        if values
+                    },
                 }
             )
             return result  # type: ignore[return-value]
+
+    def record_stage(self, name: str, elapsed_ms: float) -> None:
+        """Store a bounded timing sample for a fixed service stage."""
+        with self._lock:
+            self._append_stage_locked(name, elapsed_ms)
+
+    def _append_stage_locked(self, name: str, elapsed_ms: float) -> None:
+        values = self._stage_times_ms.setdefault(name, [])
+        values.append(max(0.0, float(elapsed_ms)))
+        if len(values) > 512:
+            del values[: len(values) - 512]
+
+    def record_engine_metrics(self, metrics: dict[str, Any] | None) -> None:
+        """Roll engine stage values into the live service metrics endpoint."""
+        if not isinstance(metrics, dict):
+            return
+        stages: dict[str, float] = {}
+        for key, value in (metrics.get("engine_stages_ms") or {}).items():
+            try:
+                stages[f"engine.{key}"] = float(value)
+            except (TypeError, ValueError):
+                continue
+        for key, field in (
+            ("engine.total", "total_wall_s"),
+            ("engine.prefill", "prefill_wall_s"),
+            ("engine.decode", "decode_wall_s"),
+            ("engine.ttft", "ttft_s"),
+        ):
+            try:
+                stages[key] = float(metrics.get(field, 0.0) or 0.0) * 1000.0
+            except (TypeError, ValueError):
+                continue
+        with self._lock:
+            for name, elapsed_ms in stages.items():
+                self._append_stage_locked(name, elapsed_ms)
 
     def record_generation(
         self,
         *,
         queue_wait_ms: float,
         latency_ms: float,
-        ttft_ms: float = 0.0,
+        ttft_ms: float | None = None,
         tokens: int = 0,
         cancelled: bool = False,
         failed: bool = False,
@@ -117,6 +167,8 @@ class ServerStats:
                 (self._generation_latency_ms, latency_ms),
                 (self._ttft_ms, ttft_ms),
             ):
+                if value is None:
+                    continue
                 values.append(max(0.0, float(value)))
                 if len(values) > 2048:
                     del values[: len(values) - 2048]
@@ -203,6 +255,28 @@ def _server_stats() -> ServerStats:
     return CTX.stats
 
 
+def _timed_service_call(name: str, fn, *args, **kwargs):
+    started = time.perf_counter()
+    try:
+        return fn(*args, **kwargs)
+    finally:
+        _server_stats().record_stage(name, (time.perf_counter() - started) * 1000.0)
+
+
+def _timed_service_stage(name: str):
+    """Measure inclusive wall time around a service function."""
+    def decorate(fn):
+        @wraps(fn)
+        def wrapped(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                return fn(*args, **kwargs)
+            finally:
+                _server_stats().record_stage(name, (time.perf_counter() - started) * 1000.0)
+        return wrapped
+    return decorate
+
+
 def _scheduler() -> RequestScheduler:
     if CTX.scheduler is None:
         CTX.scheduler = RequestScheduler()
@@ -234,6 +308,7 @@ def _authorized(handler: BaseHTTPRequestHandler) -> bool:
     return hmac.compare_digest(supplied, expected)
 
 
+@_timed_service_stage("http.response_encode_write")
 def _json_response(
     handler: BaseHTTPRequestHandler,
     code: int,
@@ -349,6 +424,26 @@ def _metrics_response(handler: BaseHTTPRequestHandler) -> None:
         "# TYPE rwkv_ssd_worker_failures counter",
         f"rwkv_ssd_worker_failures {stats['worker_failures']}",
     ]
+    stage_metrics = stats.get("service_stage_ms", {})
+    if stage_metrics:
+        lines.extend(
+            [
+                "# TYPE rwkv_ssd_service_stage_samples gauge",
+                "# TYPE rwkv_ssd_service_stage_ms_p50 gauge",
+                "# TYPE rwkv_ssd_service_stage_ms_p95 gauge",
+                "# TYPE rwkv_ssd_service_stage_ms_mean gauge",
+            ]
+        )
+        for stage, values in sorted(stage_metrics.items()):
+            label = str(stage).replace('\\', "").replace('"', "")
+            lines.extend(
+                [
+                    f'rwkv_ssd_service_stage_samples{{stage="{label}"}} {int(values["count"])}',
+                    f'rwkv_ssd_service_stage_ms_p50{{stage="{label}"}} {float(values["p50"]):.3f}',
+                    f'rwkv_ssd_service_stage_ms_p95{{stage="{label}"}} {float(values["p95"]):.3f}',
+                    f'rwkv_ssd_service_stage_ms_mean{{stage="{label}"}} {float(values["mean"]):.3f}',
+                ]
+            )
     for row in pool.get("workers", []):
         worker_id = row.get("worker_id", 0)
         lines.extend(
@@ -409,6 +504,7 @@ def _health_payload() -> dict[str, Any]:
         "mode": mode,
         "device": device,
         "pack": pack,
+        "shared_batch": CTX.shared_queue.snapshot() if CTX.shared_queue is not None else None,
         "authenticated": bool(CTX.api_key),
         "max_body_bytes": CTX.max_body_bytes,
         "scheduler": _scheduler().snapshot(),
@@ -489,6 +585,8 @@ def _session_id(value: Any) -> str:
 
 
 def _default_max_tokens() -> int:
+    if CTX.shared_queue is not None:
+        return CTX.shared_queue.default_tokens
     if CTX.worker_pool is not None:
         return int(CTX.worker_pool.config.max_tokens)
     if CTX.engine is not None:
@@ -540,13 +638,14 @@ class InferenceHandler(BaseHTTPRequestHandler):
             return
         _json_response(self, 404, {"error": "not found"})
 
+    @_timed_service_stage("http.request")
     def do_POST(self) -> None:
         path = self.path.rstrip("/")
         if path not in {"/generate", "/v1/chat/completions", "/v1/completions"}:
             _json_response(self, 404, {"error": "unsupported path"})
             return
         _server_stats().inc("requests_total")
-        if not _authorized(self):
+        if not _timed_service_call("http.auth", _authorized, self):
             _server_stats().inc("requests_failed")
             _json_response(self, 401, {"error": "authentication required"})
             return
@@ -576,12 +675,13 @@ class InferenceHandler(BaseHTTPRequestHandler):
             )
             return
         try:
-            raw_body = self.rfile.read(length)
+            raw_body = _timed_service_call("http.body_read", self.rfile.read, length)
             if len(raw_body) != length:
                 _server_stats().inc("requests_failed")
                 _json_response(self, 400, {"error": "incomplete request body"})
                 return
-            payload = json.loads(raw_body.decode("utf-8"))
+            body_text = _timed_service_call("http.body_decode", raw_body.decode, "utf-8")
+            payload = _timed_service_call("http.json_parse", json.loads, body_text)
         except UnicodeDecodeError as exc:
             _server_stats().inc("requests_failed")
             _json_response(self, 400, {"error": f"request body must be UTF-8: {exc}"})
@@ -596,7 +696,8 @@ class InferenceHandler(BaseHTTPRequestHandler):
             return
 
         if CTX.lightning_url:
-            code, body, _headers = forward_openai_request(
+            code, body, _headers = _timed_service_call(
+                "service.proxy_forward", forward_openai_request,
                 CTX.lightning_url, path, payload
             )
             if isinstance(body, dict):
@@ -607,10 +708,17 @@ class InferenceHandler(BaseHTTPRequestHandler):
 
         try:
             if path == "/v1/chat/completions":
-                prompt, system_prefix = _render_chat_prompt(payload)
+                prompt, system_prefix = _timed_service_call(
+                    "http.prompt_render", _render_chat_prompt, payload
+                )
             else:
-                prompt = str(payload.get("prompt", ""))
-                system_prefix = str(payload.get("system_prefix", "") or "")
+                prompt, system_prefix = _timed_service_call(
+                    "http.prompt_extract",
+                    lambda: (
+                        str(payload.get("prompt", "")),
+                        str(payload.get("system_prefix", "") or ""),
+                    ),
+                )
         except ValueError as exc:
             _json_response(self, 400, {"error": str(exc)})
             return
@@ -638,7 +746,9 @@ class InferenceHandler(BaseHTTPRequestHandler):
             from rwkv_ssd.runtime.runtime_intelligence import admit_request
 
             assert CTX.engine is not None
-            admission = admit_request(CTX.engine, max_tokens)
+            admission = _timed_service_call(
+                "service.admission", admit_request, CTX.engine, max_tokens
+            )
             if not admission.admitted:
                 _server_stats().inc("requests_rejected")
                 _json_response(
@@ -674,6 +784,12 @@ class InferenceHandler(BaseHTTPRequestHandler):
             # client explicitly requested sampling via temperature.
             greedy = False
 
+        if CTX.shared_queue is not None:
+            _handle_shared_request(self, path, prompt, max_tokens=max_tokens, stream=stream,
+                                   session_id=session_id, system_prefix=system_prefix,
+                                   greedy=greedy)
+            return
+
         if CTX.worker_pool is not None:
             _handle_worker_pool_request(
                 self,
@@ -697,7 +813,9 @@ class InferenceHandler(BaseHTTPRequestHandler):
             if CTX.request_timeout_s > 0
             else None
         )
-        if not scheduler.acquire(CTX.request_timeout_s):
+        if not _timed_service_call(
+            "service.scheduler_wait", scheduler.acquire, CTX.request_timeout_s
+        ):
             _server_stats().inc("requests_rejected")
             _json_response(
                 self,
@@ -773,6 +891,41 @@ class InferenceHandler(BaseHTTPRequestHandler):
             scheduler.release()
 
 
+@_timed_service_stage("service.shared_queue_dispatch")
+def _handle_shared_request(handler, path, prompt, *, max_tokens, stream, session_id, system_prefix, greedy):
+    shared = CTX.shared_queue
+    assert shared is not None
+    if (path != "/v1/completions" or stream or session_id or system_prefix
+            or (greedy is not None and not _request_bool(greedy))):
+        _server_stats().inc("requests_failed")
+        _json_response(handler, 400, {"error": "shared mode accepts only independent greedy non-streaming completions"})
+        return
+    try:
+        request = shared.submit(prompt, max_tokens, CTX.request_timeout_s)
+        remaining = None if request.deadline is None else max(0.0, request.deadline - time.monotonic())
+        text, metrics = request.result.result(timeout=remaining)
+    except QueueFull as exc:
+        _server_stats().inc("requests_rejected")
+        _json_response(handler, 429, {"error": str(exc)})
+    except FutureTimeout:
+        request.result.cancel()
+        _server_stats().inc("requests_cancelled")
+        _json_response(handler, 408, {"error": "request deadline exceeded"})
+    except (CancelledError, GenerationCancelled):
+        _server_stats().inc("requests_cancelled")
+        _json_response(handler, 408, {"error": "request cancelled"})
+    except Exception:
+        _server_stats().inc("requests_failed")
+        logger.exception("shared generation failed")
+        _json_response(handler, 500, {"error": "shared generation failed"})
+    else:
+        _server_stats().record_generation(queue_wait_ms=metrics["queue_wait_s"] * 1000,
+                                          latency_ms=(time.monotonic() - request.arrived) * 1000,
+                                          tokens=metrics["tokens_generated"])
+        _write_json_result(handler, path, text, max_tokens, shared.engine.config, None, metrics)
+
+
+@_timed_service_stage("service.engine_dispatch")
 def _run_generate(
     engine: InferenceEngine,
     prompt: str,
@@ -817,6 +970,7 @@ def _run_generate(
                 "ram_bytes": CTX.state_store.ram_bytes,
                 "disk_bytes": CTX.state_store.disk_bytes(),
             }
+        _server_stats().record_engine_metrics(metrics_dict)
     return text, metrics_dict, summary
 
 
@@ -840,6 +994,7 @@ def _await_worker_terminal(
     return None
 
 
+@_timed_service_stage("service.worker_dispatch")
 def _handle_worker_pool_request(
     handler: BaseHTTPRequestHandler,
     path: str,
@@ -865,7 +1020,9 @@ def _handle_worker_pool_request(
     request_deadline = (
         started + CTX.request_timeout_s if CTX.request_timeout_s > 0 else None
     )
-    if not scheduler.acquire(CTX.request_timeout_s):
+    if not _timed_service_call(
+        "service.scheduler_wait", scheduler.acquire, CTX.request_timeout_s
+    ):
         _server_stats().inc("requests_rejected")
         _json_response(
             handler,
@@ -949,6 +1106,7 @@ def _handle_worker_pool_request(
                 pool.record_session_state(session_id, envelope)
             metrics_dict = terminal.get("metrics")
             metrics_dict = metrics_dict if isinstance(metrics_dict, dict) else None
+            _server_stats().record_engine_metrics(metrics_dict)
             if session_id and metrics_dict is not None:
                 metrics_dict["session_parking"] = {
                     "session_id": session_id,
@@ -1051,6 +1209,7 @@ def _handle_worker_pool_request(
         scheduler.release()
 
 
+@_timed_service_stage("service.worker_stream")
 def _handle_worker_stream(
     handler: BaseHTTPRequestHandler,
     path: str,
@@ -1122,6 +1281,7 @@ def _handle_worker_stream(
                 pool.record_session_state(session_id, envelope)
             metrics = terminal.get("metrics")
             metrics_dict = metrics if isinstance(metrics, dict) else {}
+            _server_stats().record_engine_metrics(metrics_dict)
             if session_id:
                 metrics_dict["session_parking"] = {
                     "session_id": session_id,
@@ -1199,6 +1359,7 @@ def _handle_worker_stream(
             pool.finish(handle, terminal)
 
 
+@_timed_service_stage("service.streaming_dispatch")
 def _handle_stream(
     handler: BaseHTTPRequestHandler,
     path: str,
@@ -1250,6 +1411,8 @@ def _handle_stream(
     except (BrokenPipeError, ConnectionResetError):
         logger.info("stream client disconnected; generation cancellation requested")
         return
+    engine_metrics = CTX.engine.metrics.to_dict()
+    _server_stats().record_engine_metrics(engine_metrics)
     if path == "/v1/chat/completions":
         _sse_write(
             handler,
@@ -1259,9 +1422,7 @@ def _handle_stream(
                 "created": created,
                 "model": model,
                 "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
-                "usage": _usage_from_metrics(
-                    CTX.engine.metrics.to_dict() if CTX.engine is not None else None
-                ),
+                "usage": _usage_from_metrics(engine_metrics),
             },
         )
     else:
@@ -1273,15 +1434,14 @@ def _handle_stream(
                 "created": created,
                 "model": model,
                 "choices": [{"index": 0, "text": "", "finish_reason": "stop"}],
-                "usage": _usage_from_metrics(
-                    CTX.engine.metrics.to_dict() if CTX.engine is not None else None
-                ),
+                "usage": _usage_from_metrics(engine_metrics),
             },
         )
     handler.wfile.write(b"data: [DONE]\n\n")
     handler.wfile.flush()
 
 
+@_timed_service_stage("http.response_format")
 def _write_json_result(
     handler: BaseHTTPRequestHandler,
     path: str,
@@ -1492,6 +1652,10 @@ def main() -> None:
         default=int(os.environ.get("RWKV_SSD_WORKERS", "1")),
         help="number of spawned inference workers (default: 1)",
     )
+    p.add_argument("--shared-batch-size", type=int, default=0,
+                   help="one local ChatRWKV completion queue: 0 disables, 1 serves requests individually, 2–64 allows sharing")
+    p.add_argument("--shared-batch-wait-ms", type=float, default=50,
+                   help="maximum collection wait after the oldest queued shared request arrives")
     p.add_argument(
         "--lightning-url",
         help="Forward OpenAI requests to an existing rwkv_lightning server",
@@ -1502,6 +1666,11 @@ def main() -> None:
         raise SystemExit("--max-body-bytes must be positive")
     if args.max_queue < 0:
         raise SystemExit("--max-queue must be >= 0")
+    if (not 0 <= args.shared_batch_size <= 64
+            or not 0 <= args.shared_batch_wait_ms <= 1000):
+        raise SystemExit("shared batch size must be 0–64; wait must be 0–1000 ms")
+    if args.shared_batch_size and (args.workers != 1 or args.lightning_url or args.max_queue < 1):
+        raise SystemExit("shared batching requires one local engine and a positive queue capacity")
     try:
         if args.workers < 1:
             raise ValueError
@@ -1523,6 +1692,7 @@ def main() -> None:
     CTX.stats = ServerStats()
     CTX.lightning_url = args.lightning_url
     CTX.worker_pool = None
+    CTX.shared_queue = None
     CTX.state_store = None
     if CTX.lightning_url:
         CTX.engine = None
@@ -1542,18 +1712,32 @@ def main() -> None:
         validate_worker_count(cfg, args.workers)
         CTX.state_store = _build_state_store_from_env()
         try:
-            CTX.worker_pool = InferenceWorkerPool(
-                cfg,
-                workers=int(args.workers),
-                max_restarts=int(os.environ.get("RWKV_SSD_WORKER_MAX_RESTARTS", "3")),
-                start_timeout_s=float(os.environ.get("RWKV_SSD_WORKER_START_TIMEOUT", "120")),
-                state_store=CTX.state_store,
-            ).start()
-            CTX.engine = None
+            if args.shared_batch_size:
+                if (cfg.backend != "chatrwkv" or cfg.mode != "streaming" or not cfg.greedy
+                        or cfg.state_cache or cfg.system_prefix or cfg.device not in {None, "cpu"}):
+                    raise ValueError("shared batching requires ChatRWKV CPU streaming, greedy decoding and no prefix caching")
+                CTX.engine = InferenceEngine(cfg)
+                CTX.engine.load()
+                if not CTX.engine.supports_capability("batching"):
+                    raise ValueError("the loaded model does not support shared layer generation")
+                CTX.shared_queue = SharedQueue(CTX.engine, args.shared_batch_size,
+                                               args.shared_batch_wait_ms / 1000, args.max_queue)
+            else:
+                CTX.worker_pool = InferenceWorkerPool(
+                    cfg,
+                    workers=int(args.workers),
+                    max_restarts=int(os.environ.get("RWKV_SSD_WORKER_MAX_RESTARTS", "3")),
+                    start_timeout_s=float(os.environ.get("RWKV_SSD_WORKER_START_TIMEOUT", "120")),
+                    state_store=CTX.state_store,
+                ).start()
+                CTX.engine = None
         except Exception as exc:
             if CTX.worker_pool is not None:
                 CTX.worker_pool.close()
                 CTX.worker_pool = None
+            if CTX.engine is not None:
+                CTX.engine.close()
+                CTX.engine = None
             message = str(exc)
             hint = (
                 "Check the pack with `rwkv-ssd doctor --pack <pack>` and verify "
@@ -1593,6 +1777,8 @@ def main() -> None:
     finally:
         if CTX.scheduler is not None:
             CTX.scheduler.close()
+        if CTX.shared_queue is not None:
+            CTX.shared_queue.close()
         if CTX.engine is not None:
             CTX.engine.close()
         if CTX.worker_pool is not None:

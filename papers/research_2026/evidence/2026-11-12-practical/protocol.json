@@ -1,0 +1,764 @@
+{
+  "status": "Frozen before candidate scoring, after inspecting historical smoke checks and numerical studies",
+  "question": "What file-size, text-loss, request-time and whole-process-memory tradeoffs does the deployed 2.9B g32 pack offer against native FP16 and Q4_K?",
+  "configs": {
+    "fp16_resident": {
+      "mode": "resident",
+      "native_file": "test_model/rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin"
+    },
+    "g32_streaming": {
+      "mode": "streaming",
+      "native_file": "test_model/rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin"
+    },
+    "q4k_resident": {
+      "mode": "resident",
+      "native_file": "test_model/rwkv7-g1g-2.9b-20260526-ctx8192-Q4_K.bin"
+    }
+  },
+  "pack": "test_model/runtime_pack_2.9b_grouped_quality",
+  "identity": {
+    "test_model/rwkv7-g1g-2.9b-20260526-ctx8192.pth": {
+      "sha256": "3d118ed77fe94e63e6fc0a6afd5a4fac49fe70da4e3d9d91b628951bb55dd798",
+      "bytes": 5896273469
+    },
+    "test_model/rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin": {
+      "sha256": "08060276f08d508db370adfb220ad8a0b9b7b4c13136d3ddce0c93eff8869c1f",
+      "bytes": 5898633804
+    },
+    "test_model/rwkv7-g1g-2.9b-20260526-ctx8192-Q4_K.bin": {
+      "sha256": "58bde8c66ff6ecda292da5ceff8d12390e7000befbcc780277bf54c3727a8241",
+      "bytes": 2281046604
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/manifest.json": {
+      "sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+      "bytes": 321390
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/meta.json": {
+      "sha256": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732",
+      "bytes": 277
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/weights.bin": {
+      "sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+      "bytes": 3689844744
+    },
+    "backends/rwkvcpp_ref/build/bin/librwkv.dll": {
+      "sha256": "c0ea0bdcd747a412a555f443dd4232d833171adb1d3d2fda8d99b33cf3dd5213",
+      "bytes": 1408743
+    },
+    "backends/rwkvcpp_ref/python/chat_with_bot.py": {
+      "sha256": "c1b40b349324749052ea15ed195354bd5f320306625a8d8fabcd858d25ccef20",
+      "bytes": 10030
+    },
+    "backends/rwkvcpp_ref/python/convert_pytorch_to_ggml.py": {
+      "sha256": "dd02847e1e77063d14d77a5463ca5fd288918ed4de11fcf133bdd6466aa5e4d8",
+      "bytes": 6266
+    },
+    "backends/rwkvcpp_ref/python/convert_pytorch_to_ggml.test.py": {
+      "sha256": "68f1ff18175bd453814ed53c34fcedd2e82467d76de42166786cc2cd40bf7cac",
+      "bytes": 1527
+    },
+    "backends/rwkvcpp_ref/python/generate_completions.py": {
+      "sha256": "3605336b3b22a19b093a6afa8fc055760db5af3364cbf888158a8e1d5f6f4802",
+      "bytes": 2737
+    },
+    "backends/rwkvcpp_ref/python/inference_example.py": {
+      "sha256": "72b8c5b37f9f373d6e8f7295272a873980f1902e893165cd8ad9195524abf4b8",
+      "bytes": 1596
+    },
+    "backends/rwkvcpp_ref/python/measure_pexplexity.py": {
+      "sha256": "411717a86a12054deb39ffbf0628fb8f9b10980a1208d5c5e99c2543be7b17b8",
+      "bytes": 4065
+    },
+    "backends/rwkvcpp_ref/python/merge_lora_into_ggml.py": {
+      "sha256": "dacedba7a76e4bccf461901979f85ea97ca34299906b5e40fe2fc37b541f68b2",
+      "bytes": 7821
+    },
+    "backends/rwkvcpp_ref/python/quantize.py": {
+      "sha256": "09d09fda06181928db59e5c1dbf0bc1496dee17af8e06fbaee2733c7ded2bfef",
+      "bytes": 1130
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_model.py": {
+      "sha256": "f5f2f7a60b1088e0e0fd293657ba9cdfe328b998047d78e8ebf12a363eecac2b",
+      "bytes": 34334
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_shared_library.py": {
+      "sha256": "19711622c86a373ddfd920505c8c5aa5b90d49d2cd1eeb1c76d153b2f6e291ee",
+      "bytes": 50424
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_world_tokenizer.py": {
+      "sha256": "2448f9e25b93a770e9e90d832cca353d4dd32f65ee458efd124614c2ba51bc02",
+      "bytes": 3845
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_world_tokenizer.test.py": {
+      "sha256": "16bae6985c6aa9794f8d7f4436fc9830d921492a95b69ac03aa3c0b6d33f7633",
+      "bytes": 894
+    },
+    "backends/rwkvcpp_ref/python/sampling.py": {
+      "sha256": "581c3a695f8e934d5a6a0d7c3bafea9eb654a59091dcae73d08053f78f4be197",
+      "bytes": 1757
+    },
+    "backends/rwkvcpp_ref/python/tokenizer_util.py": {
+      "sha256": "231e1e00d9bb185f55caf4830bd4e7b5795873c33325cec0c94ecbf3f79c9d42",
+      "bytes": 1397
+    },
+    "rwkv_ssd/__init__.py": {
+      "sha256": "cfce5df1465140a6868dc5cba1a3d54b5d3bf43539371b0df6e7e2bf35f9f6ac",
+      "bytes": 137
+    },
+    "rwkv_ssd/agents/__init__.py": {
+      "sha256": "7eaf966e569fb8f8a1c2afc3918865f711ca26e02f4efe7303bcf4d12aafb2af",
+      "bytes": 552
+    },
+    "rwkv_ssd/agents/goal_planner.py": {
+      "sha256": "6b8df9c201254ccf0acf99fc7c9b505a8791e4e7de9f36664bc7041cbfbe5abc",
+      "bytes": 3804
+    },
+    "rwkv_ssd/agents/spec.py": {
+      "sha256": "db30d80d83e6e94e5dc03cf3e7d8eeb8b4e3e12b884d97bd627763530c261f7a",
+      "bytes": 2316
+    },
+    "rwkv_ssd/agents/task_queue.py": {
+      "sha256": "6f64a3fe86326f57b4ac5e2b4e6b05e31b10f69bff76127d8e579c0237905c66",
+      "bytes": 3673
+    },
+    "rwkv_ssd/backends/__init__.py": {
+      "sha256": "0c7146fe46502e5c03d17f5645102fda5ab4029aa4ff38bf7c9eaa66206dce63",
+      "bytes": 851
+    },
+    "rwkv_ssd/backends/albatross.py": {
+      "sha256": "3ec1e93acfa44d0ecc1edc41269d9d32c0bb4e48a61a760f725f957643972afd",
+      "bytes": 39885
+    },
+    "rwkv_ssd/backends/base.py": {
+      "sha256": "3304428f713ee0cf3c9e51930deee30b87fd5f1ff874068c051e6d19bd365857",
+      "bytes": 2566
+    },
+    "rwkv_ssd/backends/capabilities.py": {
+      "sha256": "671a09a4abc84603ff42714d9e3fe0f867d2f5a5b8d060d21ba0ba8c7a313249",
+      "bytes": 13065
+    },
+    "rwkv_ssd/backends/chatrwkv.py": {
+      "sha256": "7f03fb72a1efccc75bea358da16414736e7a2aa1bc133d414c30e0d0e441cd04",
+      "bytes": 27556
+    },
+    "rwkv_ssd/backends/factory.py": {
+      "sha256": "24733cd202c7f25db4d5410677c8ef79ff7b7f5f20ac196aa21887144ebab38a",
+      "bytes": 2723
+    },
+    "rwkv_ssd/backends/pack_backend.py": {
+      "sha256": "f92e767e82e477b4afd6bf287a08eeed3e80c3bcaa625bfe2a38ee67b88158df",
+      "bytes": 4934
+    },
+    "rwkv_ssd/backends/rwkv7_batch.py": {
+      "sha256": "bceed85abda6ed92f66edaba1863ebf3af2553bdafdb353a4ac56f729027d19b",
+      "bytes": 11457
+    },
+    "rwkv_ssd/backends/rwkv7_forward.py": {
+      "sha256": "034b0dfe38a5c12353c32b8426ddd2d8610ea48921a803bc5477a3041d37c3a6",
+      "bytes": 62034
+    },
+    "rwkv_ssd/backends/rwkvcpp.py": {
+      "sha256": "f588280b95842af4b9af4c948fc97bb90ca7367e45173547ed6ffadd26ef0e68",
+      "bytes": 95191
+    },
+    "rwkv_ssd/backends/rwkvcpp_stream.py": {
+      "sha256": "3d9da74fa0c7035ae6b872cd9691918a8d09efc6864b3a1e5091cfe816ffdc71",
+      "bytes": 587
+    },
+    "rwkv_ssd/backends/synthetic.py": {
+      "sha256": "5b103fa100ffe771e92b7e6dc6c9d94a6f04d9b1dcd5a266cb982a677550e130",
+      "bytes": 16762
+    },
+    "rwkv_ssd/native/__init__.py": {
+      "sha256": "d6e62ca37c099b4fa462917db353c5ae42de979d95dbfc5b638ad22172944e79",
+      "bytes": 51
+    },
+    "rwkv_ssd/native/lut2_gather_loader.py": {
+      "sha256": "2ea8f80fe59493b312aad540a2b579df8f69e4c5479e47392245ab04d317acba",
+      "bytes": 17792
+    },
+    "rwkv_ssd/runtime/__init__.py": {
+      "sha256": "dc95f5e56badfd120d31490ba92e0de9d7a30b384ab09aba934d2fe4a72edf05",
+      "bytes": 804
+    },
+    "rwkv_ssd/runtime/__main__.py": {
+      "sha256": "002b30a29a358bc8ae14778a2576d96b8f0e87b776156f04a0d83909a5de4c32",
+      "bytes": 224
+    },
+    "rwkv_ssd/runtime/activation_calibration.py": {
+      "sha256": "4a2b7ac9438918a9be0a958d8f5493154ed44a20071dfc1d9d54766fa70587df",
+      "bytes": 2395
+    },
+    "rwkv_ssd/runtime/adaptive_residency.py": {
+      "sha256": "1da4731ebe57f4e07315aa7e9c9f1cdfae6c66444477d995aa495af15facde1b",
+      "bytes": 6405
+    },
+    "rwkv_ssd/runtime/bf16_shadow.py": {
+      "sha256": "c13d744759cfad63c5b633b427e3785e62bf18dfdb8f643a7ad966e2892aa8a6",
+      "bytes": 3010
+    },
+    "rwkv_ssd/runtime/cache_budget.py": {
+      "sha256": "a2baab9e8622b9877f423e250a8d9f2e672c2c193c86ee07a3b5746561187c29",
+      "bytes": 1094
+    },
+    "rwkv_ssd/runtime/checkpoint_meta.py": {
+      "sha256": "b67fd8e4af9d2df11c141fe9835346f004927b63970584a64cf770469e6b8f23",
+      "bytes": 6241
+    },
+    "rwkv_ssd/runtime/chunk_schedule.py": {
+      "sha256": "9ad486e1f1429c06ac8894ae13cd9d5d10269bc71da5796e0327c8cefd497c9d",
+      "bytes": 901
+    },
+    "rwkv_ssd/runtime/cmix_sparse.py": {
+      "sha256": "355a528878f40940b2a0de6efce74e63a9e23afc250a18db9b9e15d2951d4dce",
+      "bytes": 16502
+    },
+    "rwkv_ssd/runtime/config.py": {
+      "sha256": "06eb2dcc9016ded018f5f5293a1d2a2c8f8a2003b887fbf4cd4d01a471945b31",
+      "bytes": 17003
+    },
+    "rwkv_ssd/runtime/contextual_autotune.py": {
+      "sha256": "993216ae9f272689989ab2e487638cb45f853759aa9eee250d7e93cfcea0e0a3",
+      "bytes": 9919
+    },
+    "rwkv_ssd/runtime/deadline_codec.py": {
+      "sha256": "c2562125f14e150e1ab07641f3317a05d674482175ba79ac468bc5a9d6f0d7ee",
+      "bytes": 2660
+    },
+    "rwkv_ssd/runtime/decode_disk_cache.py": {
+      "sha256": "bb27ed5beeb64b387989fc85e785ce1c645293269113896567ea3568c8110a4c",
+      "bytes": 14608
+    },
+    "rwkv_ssd/runtime/decode_shadow.py": {
+      "sha256": "a0cb69913958c8a7116894b7e5d55a286d6b1f8b2edb74fa87fd6f6fbaecdde4",
+      "bytes": 9488
+    },
+    "rwkv_ssd/runtime/deepembed.py": {
+      "sha256": "aeaf4687dfdf3cbcd6bc2c6fc38b2a4ec248625a210fe798dbc99dd1c12931c0",
+      "bytes": 47471
+    },
+    "rwkv_ssd/runtime/dequant.py": {
+      "sha256": "4f9459ac9956ea8f22b4396bc955e36015c6ac0c8f38fe24aaa6c1ead47422ac",
+      "bytes": 3489
+    },
+    "rwkv_ssd/runtime/device.py": {
+      "sha256": "53620c87c3faaab090f86525d6de7e51d97da986a2936028205cd3f2af815119",
+      "bytes": 4355
+    },
+    "rwkv_ssd/runtime/dspark.py": {
+      "sha256": "4d5be6761abf63214b370b831e8b8f1c7db57a09faab7d487b0120c2418136ce",
+      "bytes": 21525
+    },
+    "rwkv_ssd/runtime/engine.py": {
+      "sha256": "798077d5c46dfe989cd0998312db687ba0de7ad813da0552160439896734115b",
+      "bytes": 116354
+    },
+    "rwkv_ssd/runtime/errors.py": {
+      "sha256": "b83e4ded64eae9e0dd2b7d98fdf4a3a2d94b5560cd0afec0da2daa4b66e9d7f3",
+      "bytes": 1045
+    },
+    "rwkv_ssd/runtime/generation_control.py": {
+      "sha256": "897574bd8466bf1f677904c669cdd9a5afabf0fc874636c213586012189369a7",
+      "bytes": 1648
+    },
+    "rwkv_ssd/runtime/ggml_slot_arena.py": {
+      "sha256": "ad37648afeb012f0eb0693453f63392240b55bb33193680b177e93ddd3afcaf2",
+      "bytes": 3234
+    },
+    "rwkv_ssd/runtime/ggml_weight_bridge.py": {
+      "sha256": "01e07f0515418d5e1f87cb88b4cf0814d551ccd2bc94a4eb83f69fffaf0f7008",
+      "bytes": 24000
+    },
+    "rwkv_ssd/runtime/io_chunked.py": {
+      "sha256": "ee132efa1b12bde557247ceee34852b05df07088f9a489be393faa48b7f52a73",
+      "bytes": 1577
+    },
+    "rwkv_ssd/runtime/io_cold.py": {
+      "sha256": "7b920e533b9b810c9aa2f66064fd4d718e603f597a0497f5cad4457e6d5988cb",
+      "bytes": 2094
+    },
+    "rwkv_ssd/runtime/io_hedged.py": {
+      "sha256": "ef2a3ef38681ca87a200e6679dafd0a57f631f639277f8c94e84768ea98bc33e",
+      "bytes": 2823
+    },
+    "rwkv_ssd/runtime/io_mmap.py": {
+      "sha256": "4388aa9a6e5e4afe21592c275d379f2fbcc6c6ddea9568ec16578534097ecfe0",
+      "bytes": 4567
+    },
+    "rwkv_ssd/runtime/io_mmap_advise.py": {
+      "sha256": "06ea18d401522c6ef1c47b847ab5b4dc80250b6b952dfd818659ad2a14ae84d7",
+      "bytes": 1818
+    },
+    "rwkv_ssd/runtime/io_paced.py": {
+      "sha256": "e61bebc9ae72887b8fc9b37c92b07ec70333fbc11049351e6d784905ca4ed06f",
+      "bytes": 1774
+    },
+    "rwkv_ssd/runtime/io_posix_fadvise.py": {
+      "sha256": "e5632ac310c7ecb77bb3dabd9c65ca135f948c7c468278d492712fe0f5ac7a77",
+      "bytes": 1074
+    },
+    "rwkv_ssd/runtime/io_pread.py": {
+      "sha256": "d30562f668d5cf73592af840f4cd736dccac615842b5f6448f9d07cf7ef2ba0d",
+      "bytes": 3779
+    },
+    "rwkv_ssd/runtime/io_read.py": {
+      "sha256": "49b29455b586480eceee9836b0a61b591085faf00c769e41a869838ef811d5fb",
+      "bytes": 2938
+    },
+    "rwkv_ssd/runtime/io_threaded.py": {
+      "sha256": "10cdec004ae4a8898faafc8e7c6573b30f4f15f3b9b6ecf67b4a651fc26f09af",
+      "bytes": 3648
+    },
+    "rwkv_ssd/runtime/io_throttled.py": {
+      "sha256": "8231f97929fe3be8baee275481755f0ec2e6488a51d3b8ebc87ecfb1c5276689",
+      "bytes": 9352
+    },
+    "rwkv_ssd/runtime/io_zstd.py": {
+      "sha256": "621290e3573e430863be4f273e84aace77c0beed81503296ce5ca65799dec7f8",
+      "bytes": 5819
+    },
+    "rwkv_ssd/runtime/layer_io.py": {
+      "sha256": "41717f91f40947ecaf7d27714a94584e94283c9ca91c2ed7ffce96a8ddd9fe7d",
+      "bytes": 1594
+    },
+    "rwkv_ssd/runtime/layer_keys.py": {
+      "sha256": "8a60c2a3e3ba255f1c1a6104c40083dc642bec210ad7b14145d48fca535526fa",
+      "bytes": 827
+    },
+    "rwkv_ssd/runtime/lut_bitwidth_research.py": {
+      "sha256": "f41b245fa041afb1d48e31ce3b54e1a16e99f47d6169cb15468835b5800af87a",
+      "bytes": 5357
+    },
+    "rwkv_ssd/runtime/lut_gather_kernel.py": {
+      "sha256": "9525836e0e551c9b088d0f56bf7ce2017432ae8a14a68139316f6fc2932409b9",
+      "bytes": 11348
+    },
+    "rwkv_ssd/runtime/lut_gemm_fused.py": {
+      "sha256": "086a3754d43ac1371e676413364cd56b035cf9837c1f42d8336262bb24cb6f34",
+      "bytes": 66608
+    },
+    "rwkv_ssd/runtime/manifest.py": {
+      "sha256": "6bc0766c40db7be87a97549a9e33fbc70eb1624c414f04d41ce30d85750f0c2b",
+      "bytes": 31965
+    },
+    "rwkv_ssd/runtime/memory_usage.py": {
+      "sha256": "1c45ac9a0fb2cef6133ded70bee8bb9cf3f83df72f8a8b7cf5a001e808f37c45",
+      "bytes": 2721
+    },
+    "rwkv_ssd/runtime/metrics.py": {
+      "sha256": "2e27eaf3768cabcad0c0614e921ad8d4fd3410cab261f8719ebf826ed0b811b6",
+      "bytes": 19508
+    },
+    "rwkv_ssd/runtime/mtp_spec.py": {
+      "sha256": "16832cd8b09eb139f29291778af79e0101f57e75997e2dfecf10ad83595ed1d0",
+      "bytes": 947
+    },
+    "rwkv_ssd/runtime/ngram_cache.py": {
+      "sha256": "67f8feef27e581f2d3daac07ac49b412554cd98badc7c1313b045b09a828d90a",
+      "bytes": 1494
+    },
+    "rwkv_ssd/runtime/pack_bench.py": {
+      "sha256": "959d70d3d7270ec6aaaa71b424ee7f6fdb1a95b1da0e488a14c650641ce23269",
+      "bytes": 6716
+    },
+    "rwkv_ssd/runtime/pack_codec.py": {
+      "sha256": "5d88225ed497fe38a11b7db3c05b8c2ea65f45a35d6ce488e963d606141a6235",
+      "bytes": 11621
+    },
+    "rwkv_ssd/runtime/pack_generation.py": {
+      "sha256": "7eb29c7f672f767bd178b2db781383fba77d7317e103444f00fc25cef5a01f4b",
+      "bytes": 9575
+    },
+    "rwkv_ssd/runtime/pack_layout.py": {
+      "sha256": "48ca0b570777cda30386091f1714d4c086206d89a8233305ed6ded352a2fac52",
+      "bytes": 1231
+    },
+    "rwkv_ssd/runtime/pack_overlay.py": {
+      "sha256": "517d24f05b95898767072c2f08964905b5ce1a5ebe3838765710c8a687fcbedd",
+      "bytes": 12270
+    },
+    "rwkv_ssd/runtime/pack_profiles.py": {
+      "sha256": "0e4e5b028dac681ce66d94f92d65d45549a9594c57214fd617ad3ab814911b75",
+      "bytes": 4904
+    },
+    "rwkv_ssd/runtime/pack_verify.py": {
+      "sha256": "41c0e72140070909373a38fec2e1c2753dea0c375afeed61f99f1d9fd840e2ee",
+      "bytes": 6791
+    },
+    "rwkv_ssd/runtime/packed_block_forward.py": {
+      "sha256": "23a76757d5eab8241a55dd4e6cf3cf5b2a309482f502ca9482abc7867ee36fb0",
+      "bytes": 5933
+    },
+    "rwkv_ssd/runtime/page_residency.py": {
+      "sha256": "a47937d576d4ccb5230e67ff73e788c8cce320e10cd818ee2dd7ffcd1c286d69",
+      "bytes": 5113
+    },
+    "rwkv_ssd/runtime/parity.py": {
+      "sha256": "57949fad32ba95edb5162cc708c8e55a4a20502dfa74f3fd1682ce7ce73214a8",
+      "bytes": 23206
+    },
+    "rwkv_ssd/runtime/power.py": {
+      "sha256": "24247c4990b5040a876c66692ffca75fabeb617d6e7cf298c267e689695ec2f6",
+      "bytes": 962
+    },
+    "rwkv_ssd/runtime/prefetch.py": {
+      "sha256": "29e6895a23a3f9ba0343f86b930746bb90ada633a330e2fdf1e65f51c8cb98cc",
+      "bytes": 4118
+    },
+    "rwkv_ssd/runtime/prepared_artifact_cache.py": {
+      "sha256": "c32184b34995ed753308fbd25b859b452e80d2d4d700a9c8f0f7f3a1c4fe02a6",
+      "bytes": 4305
+    },
+    "rwkv_ssd/runtime/promotion_planner.py": {
+      "sha256": "2ddb737abf327e7532481d456253f7cddae77e94622e6a85d9716941a81b5b57",
+      "bytes": 4031
+    },
+    "rwkv_ssd/runtime/provider_factory.py": {
+      "sha256": "d1184ac4fc3491471f22448dcd5f41cd7909f2b6407b5dc2ffa848c1475ccb52",
+      "bytes": 5438
+    },
+    "rwkv_ssd/runtime/quality_certificate.py": {
+      "sha256": "9f74e0cf3d43cac0dd753e7fe8cceba48e28119aa917f5e015cd116506fd25c4",
+      "bytes": 9001
+    },
+    "rwkv_ssd/runtime/ram_budget.py": {
+      "sha256": "20be0e67600e48d999c04392e9cca5fe7ad58c6dad3b9786df94b97f4aea1619",
+      "bytes": 10322
+    },
+    "rwkv_ssd/runtime/residency.py": {
+      "sha256": "a4eb9e85ff56903ba9496090eae85b69ca912045a7667bdd44a7eefee86b5604",
+      "bytes": 3591
+    },
+    "rwkv_ssd/runtime/residual_sidecar.py": {
+      "sha256": "6cb4f58808464f70a8ae50fa07f853057cee85d153516af6bbc7e8f2e28b51fb",
+      "bytes": 5732
+    },
+    "rwkv_ssd/runtime/runtime_intelligence.py": {
+      "sha256": "03cab3d32ab3f6f2e0247fcdfce80c2889696bbb41ec6a90128252651b057926",
+      "bytes": 4347
+    },
+    "rwkv_ssd/runtime/rwkv7_linear.py": {
+      "sha256": "385c976ab8ac4f96fa816f0d798bf9f8d837ffa4898ab48275a28dafea50fd61",
+      "bytes": 15497
+    },
+    "rwkv_ssd/runtime/rwkv7_skeleton.py": {
+      "sha256": "d02b65b5a0f2867c5dcd8ab8aaf0225b06b1830aec78bb31461abfb3b1332c15",
+      "bytes": 7952
+    },
+    "rwkv_ssd/runtime/rwkv7_weights.py": {
+      "sha256": "897b4f65f4067cf46bd61937558337ef8bb00904af0ba4b8a42c51a5e5e828b0",
+      "bytes": 11326
+    },
+    "rwkv_ssd/runtime/safetensors_loader.py": {
+      "sha256": "0155eaa67ab67cf2c7daa38294c370471ddecb3775e011fe120ffa27d9890b3f",
+      "bytes": 18160
+    },
+    "rwkv_ssd/runtime/sampling.py": {
+      "sha256": "5c250b2b0a842b6188b70c8f5e067873cb136ae110a2619b1782f2351f57e127",
+      "bytes": 7718
+    },
+    "rwkv_ssd/runtime/scheduler.py": {
+      "sha256": "02a46cda425f4437c15559bbd568efaa8ddb830ab24f52212390b07ec5667f9a",
+      "bytes": 1182
+    },
+    "rwkv_ssd/runtime/snapshot.py": {
+      "sha256": "134cebfabeb609c146aca227a8aff842e2376b042bf884555577281f3afb2d2a",
+      "bytes": 14727
+    },
+    "rwkv_ssd/runtime/staging.py": {
+      "sha256": "146e112cfdaab45e6f05cb578d2a1dd43dadb7be767f6410930c2bba5b8c906c",
+      "bytes": 4641
+    },
+    "rwkv_ssd/runtime/state_cache.py": {
+      "sha256": "f35d1be47dddb16189f332634b96831b4594014c95fc8b241c2875ce0fc30aae",
+      "bytes": 5347
+    },
+    "rwkv_ssd/runtime/state_delta_dag.py": {
+      "sha256": "1211da95432d9efb89d407f0adf6ee067bcde59718c2fcb57f2d4212dd384a39",
+      "bytes": 7276
+    },
+    "rwkv_ssd/runtime/state_disk_cache.py": {
+      "sha256": "468cc8e971e78a8e890421ddb949153dd3ce3e68f74e3fb36193120fdfa179b3",
+      "bytes": 7216
+    },
+    "rwkv_ssd/runtime/state_envelope.py": {
+      "sha256": "9375e8964856d7932cb8db5c7cff518c7b059b0f3a530c6aa5e620cf5e9f5485",
+      "bytes": 4549
+    },
+    "rwkv_ssd/runtime/state_parking.py": {
+      "sha256": "81cd5693a914be16234eec06a20464948b213341fb95d0cf430c9be2ba400eed",
+      "bytes": 9953
+    },
+    "rwkv_ssd/runtime/storage_placement.py": {
+      "sha256": "bd5532d45ece2cec5c0f0a72405b941cfbf1b14d10bfee18ae38b1c167826465",
+      "bytes": 4295
+    },
+    "rwkv_ssd/runtime/stream_cache_policy.py": {
+      "sha256": "35c66df685eb0bacea2ac6cc3262b23f17d2ffab64bce30176d51fb1f8bd8bc7",
+      "bytes": 2137
+    },
+    "rwkv_ssd/runtime/tensor_loader.py": {
+      "sha256": "c09ea59730f86a067eb7ca640629a1c542e6bce33bfaa3953cb2f9292862810e",
+      "bytes": 1754
+    },
+    "rwkv_ssd/runtime/throughput_defaults.py": {
+      "sha256": "3575e3156da55f0571782769573f9ed4f738b2ee14174147ee411a8a7e7f32f6",
+      "bytes": 28920
+    },
+    "rwkv_ssd/runtime/transcript_cache.py": {
+      "sha256": "a79b9a284f5794a1baec72a43e3880b22389f1727242a18080437de58738eda9",
+      "bytes": 2035
+    },
+    "rwkv_ssd/runtime/trinity_accel.py": {
+      "sha256": "90f09fd89fee79f5e6b1051a51f24143759666219f5198c969c8dfdbee9f094f",
+      "bytes": 17682
+    },
+    "rwkv_ssd/runtime/trinity_codebook.py": {
+      "sha256": "cd9c3b39b33521cee6dec062c911d57564acd45ec96725843e0db7709f2d18ef",
+      "bytes": 15441
+    },
+    "rwkv_ssd/runtime/trinity_codec.py": {
+      "sha256": "13b066a51bd82ba73d1c49d4bbc1a5557a9a5c6c9d3cfbcc1aabdfd1ab21949c",
+      "bytes": 41352
+    },
+    "rwkv_ssd/runtime/trinity_decode_fast.py": {
+      "sha256": "e3560a09f9c583efd3aca301fb14173d03f6dedd34881b51a975fa4f8bcca277",
+      "bytes": 3519
+    },
+    "rwkv_ssd/runtime/weight_provider.py": {
+      "sha256": "a394573dbf82a7124e5d582750c0e433ac517bc1cda8c0fca0f5d33a7f8c80e2",
+      "bytes": 140916
+    },
+    "rwkv_ssd/runtime/weight_store.py": {
+      "sha256": "064b716d6089978ee280413e183731de2bf6bb222631c0c98dbbabfdfc8a54c4",
+      "bytes": 7948
+    },
+    "rwkv_ssd/runtime/weight_store_base.py": {
+      "sha256": "1b5514370192e20ead8bb42c24011210dfc13f7d9b6e395471257bbc0338636b",
+      "bytes": 2823
+    },
+    "rwkv_ssd/runtime/weight_store_sharded.py": {
+      "sha256": "52a945bd42274c223b9a339b233bf268d2963306d9e3ea330ca018ad750291d4",
+      "bytes": 21819
+    },
+    "rwkv_ssd/runtime/z_layer_retention.py": {
+      "sha256": "1b5e80313a7c50ed8daadb66705821419fa4f0c2a2b4df60ae1cf6fc2daaf5b0",
+      "bytes": 6084
+    },
+    "rwkv_ssd/tools/__init__.py": {
+      "sha256": "c4959f9c3538089456b3146689ac9d31c7392ecd891b6e3a18accfcded1e9bb1",
+      "bytes": 59
+    },
+    "rwkv_ssd/tools/add_bf16_shadow.py": {
+      "sha256": "c34a627d51bee7cd5d64ae1228796274c4d39beaacd3a171db4600b89d6d0ea7",
+      "bytes": 2995
+    },
+    "rwkv_ssd/tools/build_decode_cache.py": {
+      "sha256": "e95a2a0a57807bba91d0405d9a30b336d1285eaeb3a9f5424a4fde1d00aa7fa0",
+      "bytes": 7593
+    },
+    "rwkv_ssd/tools/build_optimized_pack.py": {
+      "sha256": "4a8a1b848641a49b4fa2e436a336311077c17f8cf2419e568ca14c8001b7e3e4",
+      "bytes": 4092
+    },
+    "rwkv_ssd/tools/build_tiered_pack.py": {
+      "sha256": "6a0132daa9a21332072569efb91ae2bbd621e8eecc84a3143b0e93328eae97a6",
+      "bytes": 4638
+    },
+    "rwkv_ssd/tools/calibrate_activations.py": {
+      "sha256": "5b9eb42610c7d908095f8490955c5224666155dc0f63957ba3c2bd20a1f20495",
+      "bytes": 4471
+    },
+    "rwkv_ssd/tools/check_backends.py": {
+      "sha256": "d83c20fb09f55c7cc829d1afbd725c885f975d2de22b534841caa2adfb9b6632",
+      "bytes": 2291
+    },
+    "rwkv_ssd/tools/compression_trinity_experiment.py": {
+      "sha256": "8d20611e835db9b44b1f602018a5808b2d61ffd02a8110cf893de42e1c6e8f87",
+      "bytes": 12578
+    },
+    "rwkv_ssd/tools/doctor.py": {
+      "sha256": "a1cfdd7ed7853c7b346529d4ba350826bc54988b669e4562617527aa818b112d",
+      "bytes": 9849
+    },
+    "rwkv_ssd/tools/eval_m5_codec.py": {
+      "sha256": "b925917bbbfe10f69412c7944c360f1325b301b8d5541005036e3829cc0b052c",
+      "bytes": 5096
+    },
+    "rwkv_ssd/tools/make_synthetic_pack.py": {
+      "sha256": "f76452b828d1f6a82cf7c88a74dac3e7b6d6c77900bbddb61374b0a2150f4d25",
+      "bytes": 3262
+    },
+    "rwkv_ssd/tools/pack_overlay.py": {
+      "sha256": "580706e161a2b8005edbd6afd99e8d7aae26ad9e2c528c1c0e89c817f5174e0c",
+      "bytes": 1754
+    },
+    "rwkv_ssd/tools/pack_runtime.py": {
+      "sha256": "078f793b506df5222b33b9c5703ec90cb282d66c474506deea7fb57155accd8c",
+      "bytes": 41723
+    },
+    "rwkv_ssd/tools/plan_mixed_precision.py": {
+      "sha256": "b071488d82340845ccaf38293704316f9427e32ad8f9e3b083812bebffbb5bdf",
+      "bytes": 6484
+    },
+    "rwkv_ssd/tools/plan_storage_placement.py": {
+      "sha256": "5853f6fd58159a6256d74ac3c286ea158013945dd381ce356815dd4ee49f54f4",
+      "bytes": 3964
+    },
+    "rwkv_ssd/tools/preflight.py": {
+      "sha256": "6048d21ad4313010680c32804c3f691a992818ce5317d453b20a3f41a343ccf0",
+      "bytes": 10533
+    },
+    "rwkv_ssd/tools/quality_certificate.py": {
+      "sha256": "29035b0cd9c86786a61008a296299fb0b554f3509e096364c7d88c27b8fbe707",
+      "bytes": 958
+    },
+    "rwkv_ssd/tools/quant_quality.py": {
+      "sha256": "7e3016d084ac0c40dfd7b6cf32faaf9d8fcf36d7cac81b7166b37c00e2e81ef5",
+      "bytes": 18451
+    },
+    "rwkv_ssd/tools/repack_bench_pack.py": {
+      "sha256": "8c7798a89ecf1f9044b96f0c7a6d6c6187824daa92dd904b8234c1a2d6951e1c",
+      "bytes": 2776
+    },
+    "rwkv_ssd/tools/repack_storage_placement.py": {
+      "sha256": "37bb4e60d0b1323b67d88b5c7e3842b3e42c15f36d315a18977d1e07612317ad",
+      "bytes": 6347
+    },
+    "rwkv_ssd/tools/repack_trinity_shadow_sel_0.1b.py": {
+      "sha256": "c511c728cce4880f6ad13addf0532a0e3182a1ee7f09a631b8cdb24fe3e89e8c",
+      "bytes": 1393
+    },
+    "rwkv_ssd/tools/run_throughput_suite.py": {
+      "sha256": "174493d5aeba15d01d8a129f18eae79055ac0c338f42c34594c1f7d2b4d9853c",
+      "bytes": 2812
+    },
+    "rwkv_ssd/tools/shard_pack.py": {
+      "sha256": "a330e2803c5b6862aa60416eed64aef29d25b1a74296edcc6cf901e21b5d5adc",
+      "bytes": 16880
+    },
+    "rwkv_ssd/tools/shrink_rwkv7_checkpoint.py": {
+      "sha256": "46b8d62c6af20346ae6a157f0e851dcd2e7c88494157b5b879bd048b4018e8df",
+      "bytes": 3835
+    },
+    "rwkv_ssd/tools/ssd_health.py": {
+      "sha256": "bfe1d85dbb5f465dae71c9d4cbe6b574f037b5d05361697a046094a9c1bcf8bb",
+      "bytes": 12606
+    },
+    "rwkv_ssd/tools/storage_diagnostic.py": {
+      "sha256": "fd1a2136158ce1627054ef31b0156ad6aefd87e36f7bdf0eabd541a0da2c8aa0",
+      "bytes": 10138
+    },
+    "rwkv_ssd/tools/suggest_residency.py": {
+      "sha256": "248707e14ee5194d0625997c70b8a7ad32090e889034b7eb6e8185d603666867",
+      "bytes": 2110
+    },
+    "rwkv_ssd/tools/trinity_stride_audit.py": {
+      "sha256": "8d59a78ef33d93ed70c17517dec31264d345642baa399e8e4561eadcacb0f8da",
+      "bytes": 5787
+    },
+    "rwkv_ssd/tools/tune_throughput.py": {
+      "sha256": "efe65beadf07b8e6123d9148d148b8bb758020bcea9db92989228f8d453987f0",
+      "bytes": 2082
+    },
+    "rwkv_ssd/tools/verify_pack.py": {
+      "sha256": "343cfe47282c44a2dea93f1b0c5abec2430b5958d92edcce181ceca6478a2e75",
+      "bytes": 833
+    }
+  },
+  "sources": [
+    {
+      "name": "wikitext2_valid",
+      "url": "https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/valid.txt",
+      "bytes": 1121681,
+      "sha256": "f0737ed31fc1329026e95cb8b98e19c2a182c39c240ab909dc31abf2f8af58e8"
+    },
+    {
+      "name": "ptb_valid",
+      "url": "https://raw.githubusercontent.com/wojzaremba/lstm/master/data/ptb.valid.txt",
+      "bytes": 399782,
+      "sha256": "c9fe6985fe0d4ccb578183407d7668fc6066c20700cb4cf87d8ff1cc34df1bf2"
+    },
+    {
+      "name": "shakespeare",
+      "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+      "bytes": 1115394,
+      "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed"
+    }
+  ],
+  "windows_per_source": 2,
+  "context": 64,
+  "targets": 64,
+  "selection": "Seeded uniform start in each of two equal token strata; reject overlap with recorded October small/large windows and November normalization windows. Save all windows before scoring.",
+  "primary_quality_measure": "Equal-window mean next-token NLL difference to native FP16. Six windows, 384 targets per configuration. All input tokens teacher forced; state reset per window.",
+  "uncertainty": "5000 paired window bootstrap resamples, ordinary and within each fixed source. Descriptive conditional intervals; no equivalence threshold, no full-corpus or downstream claim.",
+  "quality_order": [
+    "fp16_resident",
+    "g32_streaming",
+    "q4k_resident"
+  ],
+  "seed": 2026111201,
+  "timing_order": [
+    [
+      "fp16_resident",
+      "g32_streaming",
+      "q4k_resident"
+    ],
+    [
+      "q4k_resident",
+      "fp16_resident",
+      "g32_streaming"
+    ],
+    [
+      "g32_streaming",
+      "q4k_resident",
+      "fp16_resident"
+    ]
+  ],
+  "timing": {
+    "prompt": "Write a short explanation of why recurrent models can be useful for local applications.",
+    "output_tokens": 16,
+    "requests_per_fresh_process": 2,
+    "replicates": 3,
+    "warmth": "Sequentially read active weight files before load. First request and second request reported. OS cache warmth attempted, not device-cold storage.",
+    "memory": "Windows current and peak working set from GetProcessMemoryInfo, plus 25-ms RSS samples over load and requests. Includes interpreter, backend, globals and resident file pages; excludes other processes and system-wide page cache.",
+    "scope": "Fixed workload on one CPU host. No equal-memory budget, arrival process, energy, business-cost or physical-storage claim."
+  },
+  "engine_config": {
+    "backend": "rwkvcpp",
+    "device": "cpu",
+    "strategy": "cpu fp32",
+    "cache_format": "none",
+    "decode_disk_cache": "0",
+    "prefetch_enabled": false,
+    "state_cache": false,
+    "residency_policy": "static"
+  },
+  "resident_harness": "All rows open the same manifest and pack mapping. Resident rows execute only their native checkpoint; the mapped compact payload is not used. Report active weight-file sizes separately from harness files.",
+  "environment": {
+    "time_utc": "2026-11-12T18:09:33Z",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_head": "e7153ab61455efcade1e97cd4e2958b19271bfc5",
+    "dirty": true,
+    "runner_sha256": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82",
+    "controlled_environment": {
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "RWKV_CPU_THREADS": "4",
+      "RWKV_WARM_DISK_CACHE": "0",
+      "RWKV_DECODE_DISK_CACHE": "0",
+      "RWKVCPP_LAYER_CACHE_BYTES": "0",
+      "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "0",
+      "RWKV_STREAM_LAYER_CACHE": "0",
+      "RWKV_PROMOTE_FULL_Z": "0",
+      "RWKVCPP_GPU_LAYERS": "0"
+    }
+  },
+  "numpy": "2.4.6"
+}

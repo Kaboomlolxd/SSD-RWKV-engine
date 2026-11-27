@@ -1,0 +1,93 @@
+{
+  "replicate": 1,
+  "mode": "buffered",
+  "returncode": 0,
+  "timed_out": false,
+  "events": [
+    {
+      "event": "loading",
+      "mode": "buffered"
+    },
+    {
+      "event": "loaded",
+      "alignment": 4096,
+      "weight_file_bytes": 3689844744
+    },
+    {
+      "event": "warming_pack"
+    },
+    {
+      "event": "warmup_complete",
+      "tokens": [
+        22590
+      ],
+      "pack_bytes": 3689844744
+    },
+    {
+      "event": "idle",
+      "seconds": 3.0007606000290252,
+      "before": {
+        "Disk Read Bytes/sec": 2087088898560,
+        "Disk Reads/sec": 39196587
+      },
+      "after": {
+        "Disk Read Bytes/sec": 2087089000960,
+        "Disk Reads/sec": 39196591
+      },
+      "delta": {
+        "Disk Read Bytes/sec": 102400,
+        "Disk Reads/sec": 4
+      }
+    },
+    {
+      "event": "generation_complete",
+      "tokens": [
+        22590,
+        56778,
+        64482,
+        21286,
+        22590
+      ],
+      "seconds": 32.42597989999922,
+      "token_times": [
+        9.452486100024544,
+        14.19341590005206,
+        18.724845300021116,
+        22.983096500043757,
+        27.600195800012443
+      ],
+      "disk_before": {
+        "Disk Read Bytes/sec": 2087089000960,
+        "Disk Reads/sec": 39196591
+      },
+      "disk_after": {
+        "Disk Read Bytes/sec": 2087091532288,
+        "Disk Reads/sec": 39196671
+      },
+      "disk_delta": {
+        "Disk Read Bytes/sec": 2531328,
+        "Disk Reads/sec": 80
+      },
+      "reader_before": {
+        "calls": 3252,
+        "requested_bytes": 6960291840,
+        "returned_bytes": 6960287752,
+        "delivered_bytes": 6960088072
+      },
+      "reader_after": {
+        "calls": 8052,
+        "requested_bytes": 26582654976,
+        "returned_bytes": 26582650888,
+        "delivered_bytes": 26581861384
+      },
+      "reader_delta": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312
+    }
+  ],
+  "log_sha256": "1f895765c5a39f48324db4ec14c11b4360e6e4e73cb7fa971b4c88252ca7de90"
+}

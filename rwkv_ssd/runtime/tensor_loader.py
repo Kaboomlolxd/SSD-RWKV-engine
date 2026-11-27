@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import torch
 
 from rwkv_ssd.runtime.manifest import TensorEntry
@@ -29,8 +31,46 @@ def dtype_from_entry(entry: TensorEntry) -> torch.dtype:
     return dt
 
 
+def raw_layer_to_device(
+    data: bytes | bytearray | memoryview,
+    base: int,
+    entries: list[TensorEntry],
+    device: torch.device,
+) -> dict[str, torch.Tensor] | None:
+    """Upload a validated dense span once and view its disjoint tensor ranges."""
+    if device.type not in ("xpu", "cuda") or len(entries) < 2:
+        return None
+    layout = []
+    for entry in entries:
+        dtype = dtype_from_entry(entry)
+        itemsize = _DTYPE_ELEM_SIZE[dtype]
+        start = entry.offset - base
+        stop = start + entry.length
+        if (
+            start < 0 or stop > len(data) or start % itemsize
+            or entry.length <= 0 or entry.length != math.prod(entry.shape) * itemsize
+        ):
+            return None
+        layout.append((start, stop, entry, dtype))
+    ranges = sorted((start, stop) for start, stop, _, _ in layout)
+    if any(start < prev_end for (_, prev_end), (start, _) in zip(ranges, ranges[1:])):
+        return None
+    # Never transfer a large skipped weight simply because two requested
+    # entries happen to straddle it. Ordinary alignment padding is small.
+    if len(data) - sum(entry.length for entry in entries) > 4096 * len(entries):
+        return None
+    view = memoryview(data)
+    source = bytearray(view) if view.readonly else view
+    slab = torch.frombuffer(source, dtype=torch.uint8).to(device=device)
+    return {
+        entry.name: slab[start:stop].view(dtype).reshape(entry.shape)
+        for start, stop, entry, dtype in layout
+    }
+
+
 def tensor_from_bytes(
-    data: bytes, entry: TensorEntry, device: torch.device
+    data: bytes | bytearray | memoryview, entry: TensorEntry, device: torch.device,
+    *, borrow_writable: bool = False,
 ) -> torch.Tensor:
     dt = dtype_from_entry(entry)
     elem_size = _DTYPE_ELEM_SIZE[dt]
@@ -39,16 +79,22 @@ def tensor_from_bytes(
         raise ValueError(
             f"byte length mismatch for {entry.name}: got {len(data)}, expected {expected}"
         )
-    # ``bytes`` / mmap views are often non-writable; PyTorch warns and
-    # forbids in-place ops on such tensors. Materialize a writable
-    # ``bytearray`` then clone so the tensor owns its storage.
+    # Avoid exposing a read-only buffer to Torch. CPU callers normally
+    # need independent storage; a transient layer with an owned slab can
+    # keep a view instead. Torch holds the Python buffer until the view dies.
     if isinstance(data, bytearray):
         buf: bytearray | memoryview = data
+        owns_buffer = False
     elif isinstance(data, memoryview) and not data.readonly:
         buf = data
+        owns_buffer = False
     else:
         buf = bytearray(data)
-    t = torch.frombuffer(buf, dtype=dt).reshape(entry.shape).clone()
+        owns_buffer = True
+    t = torch.frombuffer(buf, dtype=dt).reshape(entry.shape)
     if device.type == "cpu":
-        return t
+        # The bytearray made from immutable input is already private. Only
+        # clone when the caller could still write to the borrowed storage.
+        return t if owns_buffer or borrow_writable else t.clone()
+    # Blocking transfer: the source buffer stays alive until the copy finishes.
     return t.to(device=device)

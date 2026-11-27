@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "git_head": "1d5f64a0fba93ab6c37868d43c80a1bfa0c242d8",
+  "source_sha256": {
+    "papers/research_2026/experiments/shared_scaling.py": "a219e4ab74e7a89e093fad6fc4de54e8021df6696b3fba46bae255b9b048ca75",
+    "papers/research_2026/experiments/audit_shared_scaling.py": "92b5e580a4ec10513f21cf3cc40fffd03ebe8052b604647620f13d18a78d7187",
+    "tests/chatrwkv_greedy.py": "1e0aae2e7c8da29085a1bdecf7f630e5024133b2e042b771109d1fe5e80ebfac",
+    "rwkv_ssd/runtime/engine.py": "798077d5c46dfe989cd0998312db687ba0de7ad813da0552160439896734115b",
+    "rwkv_ssd/runtime/weight_provider.py": "a394573dbf82a7124e5d582750c0e433ac517bc1cda8c0fca0f5d33a7f8c80e2",
+    "rwkv_ssd/backends/chatrwkv.py": "7f03fb72a1efccc75bea358da16414736e7a2aa1bc133d414c30e0d0e441cd04",
+    "rwkv_ssd/backends/rwkv7_batch.py": "bceed85abda6ed92f66edaba1863ebf3af2553bdafdb353a4ac56f729027d19b"
+  },
+  "input_hashes_match": true,
+  "all_checks_pass": true,
+  "checks": [
+    {
+      "batch_size": 1,
+      "timing_pairs": 4,
+      "all_timing_pairs_exact_text_parity": true,
+      "counter_replay_text_matches_each_timing_replicate": true,
+      "exact_four_generated_tokens_per_session_both_modes": true,
+      "independent_logical_provider_bytes": 19461120,
+      "shared_logical_provider_bytes": 15568896,
+      "logical_provider_byte_reduction_fraction": 0.19999999999999996,
+      "speedup_replicates": [
+        1.0303115579651254,
+        1.574941306514708,
+        2.6278341363669675,
+        2.356012157454531
+      ],
+      "speedup_median_recomputed": 1.9654767319846194
+    },
+    {
+      "batch_size": 2,
+      "timing_pairs": 4,
+      "all_timing_pairs_exact_text_parity": true,
+      "counter_replay_text_matches_each_timing_replicate": true,
+      "exact_four_generated_tokens_per_session_both_modes": true,
+      "independent_logical_provider_bytes": 38922240,
+      "shared_logical_provider_bytes": 19461120,
+      "logical_provider_byte_reduction_fraction": 0.5,
+      "speedup_replicates": [
+        3.429065034742997,
+        1.65484427154434,
+        1.4661968302708237,
+        0.6334631556376851
+      ],
+      "speedup_median_recomputed": 1.560520550907582
+    },
+    {
+      "batch_size": 4,
+      "timing_pairs": 4,
+      "all_timing_pairs_exact_text_parity": true,
+      "counter_replay_text_matches_each_timing_replicate": true,
+      "exact_four_generated_tokens_per_session_both_modes": true,
+      "independent_logical_provider_bytes": 77844480,
+      "shared_logical_provider_bytes": 27245568,
+      "logical_provider_byte_reduction_fraction": 0.65,
+      "speedup_replicates": [
+        2.2322303837770456,
+        2.4355004312499458,
+        1.334802712263063,
+        2.569312236019628
+      ],
+      "speedup_median_recomputed": 2.3338654075134957
+    },
+    {
+      "batch_size": 8,
+      "timing_pairs": 4,
+      "all_timing_pairs_exact_text_parity": true,
+      "counter_replay_text_matches_each_timing_replicate": true,
+      "exact_four_generated_tokens_per_session_both_modes": true,
+      "independent_logical_provider_bytes": 155688960,
+      "shared_logical_provider_bytes": 42814464,
+      "logical_provider_byte_reduction_fraction": 0.725,
+      "speedup_replicates": [
+        1.9464043255378796,
+        2.8580584674168055,
+        1.8136128979210822,
+        2.151898968690473
+      ],
+      "speedup_median_recomputed": 2.049151647114176
+    }
+  ],
+  "interpretation": "The counter replay is an independent run, not an extra timing replicate. Logical provider bytes are not physical device reads. The bootstrap intervals in results.json use four paired timing replicates only."
+}

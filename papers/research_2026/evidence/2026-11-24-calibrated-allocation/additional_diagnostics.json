@@ -1,0 +1,34 @@
+{
+  "scope": "Post-freeze descriptive diagnostics, no reselection for scoring",
+  "equal_token_length_pairs": 240,
+  "checkpoints": {
+    "small": {
+      "omitting_calibration_source": {
+        "austen-persuasion": 74,
+        "carroll-alice": 72,
+        "chesterton-brown": 70,
+        "bryant-stories": 74
+      },
+      "equal_length_task": {
+        "source": 232,
+        "uniform": 229,
+        "norm": 232,
+        "calibrated": 232
+      }
+    },
+    "large": {
+      "omitting_calibration_source": {
+        "austen-persuasion": 187,
+        "carroll-alice": 174,
+        "chesterton-brown": 185,
+        "bryant-stories": 190
+      },
+      "equal_length_task": {
+        "source": 230,
+        "uniform": 229,
+        "norm": 230,
+        "calibrated": 230
+      }
+    }
+  }
+}

@@ -188,32 +188,42 @@ accepted-token histograms, verifier work, queue occupancy and false-prefetch
 costs; aggregate hit rate alone cannot establish scheduler stability.
 
 \section{Related Work}
-Embedded multi-token prediction is related to Medusa and EAGLE-style speculative decoding~\cite{medusa,eagle}. Mamba Drafters and SpecMamba study speculative decoding for Mamba models~\cite{mambadrafters,specmamba}. Asynchronous scheduling and lookahead prefetch also appear in MoE and serving runtimes. This note places these proposals under a shared SSD weight-streaming budget; it does not evaluate a combined scheduler.
+Embedded multi-token prediction is related to the original speculative decoding and speculative sampling methods~\cite{specdecode,specsampling}, as well as Medusa and EAGLE-style methods~\cite{medusa,eagle}. Mamba Drafters and SpecMamba study speculative decoding for Mamba models~\cite{mambadrafters,specmamba}. Asynchronous scheduling and lookahead prefetch also appear in MoE and serving runtimes. This note places these proposals under a shared SSD weight-streaming budget; it does not evaluate a combined scheduler.
 
 \section{Conclusion}
 The shared-resource schedule is a useful design constraint. The printed MTP gains and gate-prefetch latency follow from assigned accepted-token, hit-rate and sweep-time inputs. A trace with draft and verifier costs, plus a deterministic read-ahead baseline, is needed before attributing performance to either proposed mechanism.
 
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 
+\bibitem{specdecode}
+Yaniv Leviathan, Matan Kalman, and Yossi Matias.
+\newblock Fast Inference from Transformers via Speculative Decoding.
+\newblock arXiv:2211.17192, 2023. \url{https://arxiv.org/abs/2211.17192}
+
+\bibitem{specsampling}
+Charlie Chen et al.
+\newblock Accelerating Large Language Model Decoding with Speculative Sampling.
+\newblock arXiv:2302.01318, 2023. \url{https://arxiv.org/abs/2302.01318}
+
 \bibitem{medusa}
 Tianle Cai et al.
 \newblock Medusa: Simple LLM Inference Acceleration Framework with Multiple Decoding Heads.
-\newblock 2024.
+\newblock arXiv:2401.10774, 2024. \url{https://arxiv.org/abs/2401.10774}
 
 \bibitem{eagle}
 Yuhui Li et al.
 \newblock EAGLE: Speculative Sampling Requires Rethinking Feature Uncertainty.
-\newblock 2024.
+\newblock arXiv:2401.15077, 2024. \url{https://arxiv.org/abs/2401.15077}
 
 \bibitem{mambadrafters}
 Daewon Choi et al.
 \newblock Mamba Drafters for Speculative Decoding.
-\newblock 2025.
+\newblock arXiv:2506.01206, 2025. \url{https://arxiv.org/abs/2506.01206}
 
 \bibitem{specmamba}
 Linfeng Zhong et al.
 \newblock SpecMamba: Accelerating Mamba Inference on FPGA with Speculative Decoding.
-\newblock 2025.
+\newblock arXiv:2509.19873, 2025. \url{https://arxiv.org/abs/2509.19873}
 
 \bibitem{io_uring}
 Jens Axboe.

@@ -1,0 +1,13 @@
+{
+  "updated_utc": "2026-11-25T02:35:09.1143750Z",
+  "offline_summary_and_evidence_hashes_reproduced": true,
+  "independent_record_audit": "192 rows; means, target/reference identities, primary and fidelity deltas, budgets, and prefix checks",
+  "paper_sha256": {
+    "sources/main_technical_report.md": "d43f32e82b0b3d6027c0ec922e32dc1af710ec9053dd7168bdb77c4d953d9cb6",
+    "main_technical_report.md": "d8775acbd98558f1dddeed45d82daad253150162100d9a6f4474036727c74e48",
+    "main_technical_report.tex": "7058940470d8a32b85f5e7f281a3d72d3c6be6c2f1dcb9dc27b2213ff18dd33e",
+    "main_technical_report.pdf": "6049ea168686e999e963ec4de77cb74a85ea4329359cbb2064a7ae68a4030520"
+  },
+  "rendered_pages": 21,
+  "build_warnings": []
+}

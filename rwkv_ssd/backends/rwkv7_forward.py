@@ -55,6 +55,21 @@ def _model_dtype(z: dict[str, torch.Tensor]) -> torch.dtype:
     return z["emb.weight"].dtype
 
 
+def _supports_native_rwkv7_forward(model: Any) -> bool:
+    """Whether ChatRWKV's constructed model has both dense sequence methods.
+
+    Pack-built skeletons deliberately bypass ``RWKV_x070.__init__``. In
+    TorchScript mode they expose ``forward`` while the scripted
+    ``forward_one``/``forward_seq`` methods were never registered, so calling
+    that wrapper fails at runtime. The pack-driven implementation below can
+    execute resident skeleton weights without those methods.
+    """
+    return not getattr(model, "_rwkv_ssd_littlebit_ffn", None) and all(
+        callable(getattr(model, name, None))
+        for name in ("forward", "forward_one", "forward_seq")
+    )
+
+
 def _is_rwkv7a_deepembed_v1(model: Any) -> bool:
     return bool(getattr(model, "_rwkv7a_deepembed_v1", False))
 
@@ -331,7 +346,7 @@ def forward_one_streaming(
     if stream_prepared:
         prefetch = False
 
-    if all_in_z and hasattr(model, "forward") and not _is_rwkv7a_deepembed_v1(model):
+    if all_in_z and _supports_native_rwkv7_forward(model) and not _is_rwkv7a_deepembed_v1(model):
         with torch.no_grad():
             with Timer() as t_native:
                 logits, state = model.forward([token_id], state)
@@ -343,22 +358,19 @@ def forward_one_streaming(
     with torch.no_grad():
         x = z["emb.weight"][token_id].to(dtype=act_dtype)
         v_first = torch.empty_like(x)
+        factored_ffn = getattr(model, "_rwkv_ssd_littlebit_ffn", None)
 
         for idx, layer_id in enumerate(layers):
             entries = by_layer.get(layer_id, [])
             if (
                 prefetch
                 and isinstance(provider, ManifestWeightProvider)
+                and provider._executor is not None
                 and not all_in_z
-                # Prefetch is only useful when the decoded tensors will be
-                # reused on the next call (stream_layer_cache or warm-z).
-                # For the strict-fused / no-cache path, the prefetch thread
-                # blocks the main thread on ``begin_layer`` for the I/O time
-                # with no compute to overlap against — it just adds
-                # ``prefetch_wait_ms`` and a ``ThreadPoolExecutor.submit``
-                # round-trip per layer per token. The native forward / F-1
-                # path consumes the data via the LUT blob / z skeleton, so
-                # the prefetch is a net loss there too. Skip it.
+                # Prefetch only when decoded tensors can survive into another
+                # forward. Raw read-ahead without retention regressed the
+                # measured Arc streaming path: shared-memory reads competed
+                # with layer upload and layout preparation.
                 and provider._stream_layer_cache
             ):
                 if not (
@@ -478,7 +490,7 @@ def forward_one_streaming(
                         if provider._strict_fused_retain_layers():
                             missing = {k: v for k, v in prepared.items() if k not in z}
                             if missing:
-                                inject_layer_into_z(z, missing)
+                                inject_layer_into_z(z, missing, borrow_new=True)
                                 for key in missing:
                                     if z[key].dtype != act_dtype:
                                         z[key] = z[key].to(dtype=act_dtype)
@@ -491,7 +503,7 @@ def forward_one_streaming(
                                 k: v for k, v in prepared.items() if k not in z
                             }
                             if missing:
-                                inject_layer_into_z(z, missing)
+                                inject_layer_into_z(z, missing, borrow_new=True)
                                 for key in missing:
                                     if z[key].dtype != act_dtype:
                                         z[key] = z[key].to(dtype=act_dtype)
@@ -518,7 +530,7 @@ def forward_one_streaming(
                         if provider._strict_fused_retain_layers():
                             missing = {k: v for k, v in prepared.items() if k not in z}
                             if missing:
-                                inject_layer_into_z(z, missing)
+                                inject_layer_into_z(z, missing, borrow_new=True)
                                 for key in missing:
                                     if z[key].dtype != act_dtype:
                                         z[key] = z[key].to(dtype=act_dtype)
@@ -531,10 +543,11 @@ def forward_one_streaming(
                                 k: v for k, v in prepared.items() if k not in z
                             }
                             if missing:
-                                inject_layer_into_z(z, missing)
-                                for key in missing:
-                                    if z[key].dtype != act_dtype:
-                                        z[key] = z[key].to(dtype=act_dtype)
+                                inject_layer_into_z(
+                                    z, missing,
+                                    dtype=act_dtype, timing=row,
+                                    borrow_new=bool(getattr(provider, "borrow_stream_weights", False)),
+                                )
                 elif metrics and entries:
                     if not metrics.layers or metrics.layers[-1].layer_id != layer_id:
                         row = metrics.start_layer(layer_id)
@@ -702,7 +715,13 @@ def forward_one_streaming(
                         x, z, bbb + "ln2.weight", bbb + "ln2.bias", n_embd, act_dtype
                     )
                     ffn_prev = state[layer_id * 3 + 2].to(dtype=act_dtype)
-                    if fused_provider is not None:
+                    if factored_ffn is not None and layer_id in factored_ffn:
+                        from rwkv_ssd.runtime.littlebit import cmix_factored
+
+                        xx, state[layer_id * 3 + 2] = cmix_factored(
+                            xx, ffn_prev, z[ffn + "x_k"], factored_ffn[layer_id]
+                        )
+                    elif fused_provider is not None:
                         xx, state[layer_id * 3 + 2] = cmix_one_fused(
                             xx,
                             ffn_prev,
@@ -835,7 +854,7 @@ def forward_one(
         and isinstance(provider, ManifestWeightProvider)
         and all_block_layers_in_z(z, layers, by_layer)
         and not _is_rwkv7a_deepembed_v1(model)
-        and hasattr(model, "forward")
+        and _supports_native_rwkv7_forward(model)
     ):
         with torch.no_grad():
             with Timer() as t_native:
@@ -872,6 +891,7 @@ def greedy_token_ids_native(
     deadline: float | None = None,
 ) -> list[int]:
     """Greedy decode via native ``model.forward`` (no pipeline sampling overhead)."""
+    request_started = time.perf_counter()
     token_ids = pipeline.encode(prompt)
     state = model.generate_zero_state()
     control = make_generation_control(
@@ -902,6 +922,7 @@ def greedy_token_ids_native(
             metrics.prefill_wall_s = time.perf_counter() - t_prefill0
 
         out: list[int] = []
+        t_decode0 = time.perf_counter()
         for _ in range(max_tokens):
             if control is not None:
                 control.check()
@@ -912,6 +933,8 @@ def greedy_token_ids_native(
             # rwkv.cpp's eval-sequence contract.
             token = sample_torch(logits, temperature=temperature, greedy=greedy)
             out.append(token)
+            if metrics is not None and len(out) == 1:
+                metrics.ttft_s = time.perf_counter() - request_started
             # Publish the exact state/logits used for this choice before
             # advancing the recurrent state with the sampled token.
             if control is not None:
@@ -932,8 +955,8 @@ def greedy_token_ids_native(
             if metrics is not None:
                 token_ms = (time.perf_counter() - t_token) * 1000.0
                 metrics.token_latencies_ms.append(token_ms)
-                if len(metrics.token_latencies_ms) == 1 and metrics.ttft_s <= 0.0:
-                    metrics.ttft_s = token_ms / 1000.0
+        if metrics is not None:
+            metrics.decode_wall_s = time.perf_counter() - t_decode0
     _remember_rwkv7_state(model, state, context_last, logits)
     return out
 
@@ -956,6 +979,9 @@ def decode_greedy_from_state(
     deadline: float | None = None,
 ) -> list[int]:
     """Greedy decode from an existing RWKV-7 recurrent state."""
+    if max_tokens <= 0:
+        return []
+    decode_started = time.perf_counter()
     state = [t.clone() for t in state]
     last = int(last_token_id)
     out: list[int] = []
@@ -988,13 +1014,14 @@ def decode_greedy_from_state(
                     )
                 else:
                     logits, state = model.forward([last], state)
-            if metrics:
-                # Use -2 to match greedy_token_ids_native decode rows so
-                # benches can split prefill vs decode cleanly.
+            if metrics is not None and not streaming:
+                # The streaming forward already records its layer timings.
                 row = metrics.start_layer(-2)
                 row.compute_ms += t_decode.elapsed_ms
             last = sample_torch(logits, temperature=temperature, greedy=greedy)
             out.append(last)
+            if metrics is not None and len(out) == 1 and metrics.ttft_s <= 0.0:
+                metrics.ttft_s = time.perf_counter() - decode_started
             if control is not None:
                 # Keep the resumable pre-token boundary only when generation
                 # control can observe/cancel this iteration.  Uncontrolled
@@ -1006,8 +1033,8 @@ def decode_greedy_from_state(
             if metrics is not None:
                 token_ms = (time.perf_counter() - t_token) * 1000.0
                 metrics.token_latencies_ms.append(token_ms)
-                if len(metrics.token_latencies_ms) == 1 and metrics.ttft_s <= 0.0:
-                    metrics.ttft_s = token_ms / 1000.0
+    if metrics is not None:
+        metrics.decode_wall_s = time.perf_counter() - decode_started
     _remember_rwkv7_state(model, state, last, logits)
     return out
 
@@ -1126,6 +1153,7 @@ def _prefill_streaming_tokens(
                         by_layer,
                         layer_ids,
                         metrics,
+                        last_logits_only=True,
                     )
                 except RuntimeError as exc:
                     # Keep compatibility with older ChatRWKV installations
@@ -1294,6 +1322,7 @@ def greedy_token_ids_streaming(
 
     from rwkv_ssd.runtime.state_cache import PrefixStateCache, RecurrentState
 
+    request_started = time.perf_counter()
     layer_ids = manifest_layers or list(range(model.n_layer))
     prefill_ids: list[int] = []
     prefix_prefill_done = False
@@ -1388,6 +1417,10 @@ def greedy_token_ids_streaming(
     else:
         prefill_ids = pipeline.encode(prompt)
         state = model.generate_zero_state()
+    if not prefix_prefill_done and not prefill_ids:
+        # Match native ChatRWKV's empty-prompt start. Using the model's
+        # previous request logits here would sample from the wrong state.
+        prefill_ids = [0]
     use_warm_z = getattr(provider, "_warm_z", False)
 
     def _all_layers_in_z() -> bool:
@@ -1415,7 +1448,9 @@ def greedy_token_ids_streaming(
 
     with torch.no_grad():
         use_native = (
-            not prefix_prefill_done and _all_layers_in_z() and hasattr(model, "forward")
+            not prefix_prefill_done
+            and _all_layers_in_z()
+            and _supports_native_rwkv7_forward(model)
         )
         if use_native:
             return greedy_token_ids_native(
@@ -1458,6 +1493,7 @@ def greedy_token_ids_streaming(
             cancel_event=cancel_event,
             deadline=deadline,
         )
+        t_decode0 = time.perf_counter()
         # Normal prefill already returned the logits for the next token.  A
         # prefix-cache hit from an older cache format may not carry logits;
         # retain a conservative compatibility fallback for that case.
@@ -1479,6 +1515,8 @@ def greedy_token_ids_streaming(
             input_token = int(last)
             last = sample_torch(logits, temperature=temperature, greedy=greedy)
             out.append(last)
+            if metrics is not None and len(out) == 1:
+                metrics.ttft_s = time.perf_counter() - request_started
             if control is not None:
                 _remember_rwkv7_state(model, state, input_token, logits)
                 control.emit(last)
@@ -1498,7 +1536,7 @@ def greedy_token_ids_streaming(
             if metrics is not None:
                 token_ms = (time.perf_counter() - t_token) * 1000.0
                 metrics.token_latencies_ms.append(token_ms)
-                if len(metrics.token_latencies_ms) == 1 and metrics.ttft_s <= 0.0:
-                    metrics.ttft_s = token_ms / 1000.0
+        if metrics is not None:
+            metrics.decode_wall_s = time.perf_counter() - t_decode0
     _remember_rwkv7_state(model, state, last, logits)
     return out

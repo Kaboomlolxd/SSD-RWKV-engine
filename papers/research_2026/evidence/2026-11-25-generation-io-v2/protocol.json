@@ -1,0 +1,60 @@
+{
+  "pilot": "The initial cohort checked the packed head before first generation, which initializes it lazily. It stopped before measured generation in every cell. This cohort checks the head after warmup and after measurement.",
+  "question": "Does complete native generation drive device reads when the Windows file cache is bypassed?",
+  "identity": {
+    "papers/research_2026/experiments/windows_generation_io_v2.py": "5d89623d1ea1b96e5b75f3cc49b724ca6e65775a7d7a1b36418892b091eebfc7",
+    "papers/research_2026/experiments/native_commit_budget.py": "bc093d55716e0175d925d666ff7096c236b2337201e655a1711259cbbc5f833b",
+    "papers/research_2026/experiments/windows_disk_cache_probe.py": "8e2e4ed3b1aeb7ce1df96ac50dcb9a5fad66c87366f2fac6b1dd8d6d995b6d37",
+    "papers/research_2026/experiments/windows_aligned_pack.py": "2c4c0d48b0a9b2e079b1a8c32bc4396fe741cd7fdeb8becebefcb12defedf1fb",
+    "papers/research_2026/experiments/check_windows_aligned_pack.py": "28357721a1e145c01809c2cd5fb42d61842b3b38451d46d3ef76aa001e5258b0",
+    "backends/rwkvcpp_ref/build/bin/librwkv.dll": "2cf8e829525d8acf9c37dd544e08f9f3032fdfab402d18ce0acdaa7fd677be82",
+    "papers/research_2026/evidence/2026-11-25-native-plan/rwkv7-g1g-2.9b.plan": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941",
+    "test_model/runtime_pack_2.9b_grouped_quality/weights.bin": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+    "test_model/runtime_pack_2.9b_grouped_quality/manifest.json": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+    "test_model/runtime_pack_2.9b_grouped_quality/meta.json": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732",
+    "test_model/runtime_pack_2.9b_grouped_quality/quality_certificate.json": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b",
+    "rwkv_ssd/runtime/engine.py": "495b4d6ce3b461a25878cff1dcc1ed9c16209f699e62d4bc16770cc0ad2564ee",
+    "rwkv_ssd/runtime/weight_provider.py": "a394573dbf82a7124e5d582750c0e433ac517bc1cda8c0fca0f5d33a7f8c80e2",
+    "rwkv_ssd/runtime/weight_store.py": "064b716d6089978ee280413e183731de2bf6bb222631c0c98dbbabfdfc8a54c4",
+    "rwkv_ssd/backends/rwkvcpp.py": "7879c4905335dfdbdcf2fdd49fa7a8dc9d3f60f324d7f81500c6769a74c54f3e"
+  },
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "counter_instance": "0 C:",
+  "order": [
+    [
+      "buffered",
+      "direct"
+    ],
+    [
+      "direct",
+      "buffered"
+    ],
+    [
+      "buffered",
+      "direct"
+    ]
+  ],
+  "prompt": "A researcher should keep an unmodified copy of the original measurements because",
+  "warm_prompt": "In a laboratory notebook, record",
+  "tokens": 5,
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "RWKV_CPU_THREADS": "4",
+    "RWKVCPP_NATIVE_U8": "auto",
+    "RWKVCPP_NATIVE_U8_PACKED_ONLY": "auto",
+    "RWKVCPP_LAYER_CACHE_BYTES": "0",
+    "RWKV_PROMOTE_FULL_Z": "0",
+    "RWKVCPP_GPU_LAYERS": "0",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKV_STREAM_LAYER_CACHE": "0",
+    "RWKVCPP_DLL": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\build\\bin\\librwkv.dll",
+    "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "1"
+  },
+  "method": "Fresh process per cell. Identical pack, native metadata plan, packed head, compute settings and aligned Windows ReadFile adapter. Toggle FILE_FLAG_NO_BUFFERING alone. Warm the complete pack through ordinary sequential reads in each cell, followed by one generation of one token from a distinct prompt with that cell\u2019s provider. Measure idle device activity, then a greedy generation of five tokens from the fixed prompt. Retain all events and the full server log.",
+  "checks": "Same delivered pack bytes, ReadFile calls and token IDs across arms; no switch to a resident path or a different head. Summarize raw device reads during generation and idle periods without subtracting background. A device counter cannot attribute individual bytes or read latency, and bypassing the Windows file cache says nothing about the SSD controller cache."
+}

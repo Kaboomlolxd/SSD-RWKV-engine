@@ -1,0 +1,1543 @@
+{
+  "protocol_sha256": "7f37b5585b12ec9f568671f3364f6d757710670ec6ccc9d8ecc12394044b0195",
+  "checkpoint": "large",
+  "policy": "source",
+  "pairs": [
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 5,
+      "good": -47.80920600891113,
+      "bad": -47.635841846466064
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 16,
+      "good": -47.1414053440094,
+      "bad": -49.68568968772888
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 20,
+      "good": -49.1445517539978,
+      "bad": -54.097633838653564
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 29,
+      "good": -51.72415220737457,
+      "bad": -53.88339376449585
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 40,
+      "good": -37.81249016523361,
+      "bad": -41.84470397233963
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 54,
+      "good": -53.40826806426048,
+      "bad": -58.04040193557739
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 59,
+      "good": -44.1636381149292,
+      "bad": -48.329580545425415
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 74,
+      "good": -48.90756690502167,
+      "bad": -50.173160791397095
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 96,
+      "good": -56.73872649669647,
+      "bad": -56.20515012741089
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 101,
+      "good": -45.329214572906494,
+      "bad": -51.16643953323364
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 103,
+      "good": -48.840988636016846,
+      "bad": -53.511125802993774
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 152,
+      "good": -59.8386110663414,
+      "bad": -61.33919847011566
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 153,
+      "good": -55.05650877952576,
+      "bad": -58.88490056991577
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 155,
+      "good": -47.874483078718185,
+      "bad": -49.50922465324402
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 159,
+      "good": -51.417060136795044,
+      "bad": -53.02166271209717
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 166,
+      "good": -65.90312242507935,
+      "bad": -60.782347679138184
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 169,
+      "good": -48.82533526420593,
+      "bad": -56.636857986450195
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 170,
+      "good": -58.002230167388916,
+      "bad": -61.212366580963135
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 181,
+      "good": -56.488178849220276,
+      "bad": -61.87033152580261
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 208,
+      "good": -52.30625236034393,
+      "bad": -57.82008743286133
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 215,
+      "good": -38.34115982055664,
+      "bad": -47.56946134567261
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 223,
+      "good": -42.629658699035645,
+      "bad": -46.41122031211853
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 233,
+      "good": -60.83955502510071,
+      "bad": -63.18072581291199
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 243,
+      "good": -41.27181303501129,
+      "bad": -45.11862301826477
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 267,
+      "good": -53.40712758898735,
+      "bad": -59.228673458099365
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 268,
+      "good": -49.91271275281906,
+      "bad": -55.752352595329285
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 285,
+      "good": -46.67130398750305,
+      "bad": -50.52155268192291
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 302,
+      "good": -48.5556275844574,
+      "bad": -53.258822202682495
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 370,
+      "good": -41.938170194625854,
+      "bad": -44.6106436252594
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 382,
+      "good": -61.965418100357056,
+      "bad": -65.94410753250122
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 392,
+      "good": -52.4778656065464,
+      "bad": -57.10684537887573
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 420,
+      "good": -52.57239747047424,
+      "bad": -53.7818284034729
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 468,
+      "good": -49.93810224533081,
+      "bad": -53.27964925765991
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 520,
+      "good": -54.708232164382935,
+      "bad": -54.65769946575165
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 525,
+      "good": -52.34885546565056,
+      "bad": -58.211004853248596
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 535,
+      "good": -51.973064661026,
+      "bad": -54.214852809906006
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 541,
+      "good": -57.3170599937439,
+      "bad": -59.60428857803345
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 543,
+      "good": -42.23576784133911,
+      "bad": -49.23182392120361
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 570,
+      "good": -36.097622871398926,
+      "bad": -39.38676595687866
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 582,
+      "good": -53.576433181762695,
+      "bad": -58.801135540008545
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 618,
+      "good": -52.52873694896698,
+      "bad": -55.57055473327637
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 619,
+      "good": -52.08900046348572,
+      "bad": -54.04378938674927
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 685,
+      "good": -40.69719362258911,
+      "bad": -44.44536519050598
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 693,
+      "good": -51.803577184677124,
+      "bad": -54.59702110290527
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 700,
+      "good": -44.75712037086487,
+      "bad": -50.53542685508728
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 722,
+      "good": -51.15453791618347,
+      "bad": -55.54936337471008
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 732,
+      "good": -49.43450331687927,
+      "bad": -53.82882738113403
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 763,
+      "good": -52.04993152618408,
+      "bad": -56.06653308868408
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 807,
+      "good": -53.79449599981308,
+      "bad": -57.043586015701294
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 813,
+      "good": -44.21084654331207,
+      "bad": -47.34333658218384
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 852,
+      "good": -50.38187122344971,
+      "bad": -53.986820220947266
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 855,
+      "good": -43.55931520462036,
+      "bad": -53.09197235107422
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 856,
+      "good": -38.58937096595764,
+      "bad": -43.005908727645874
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 868,
+      "good": -50.04870080947876,
+      "bad": -54.63159990310669
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 880,
+      "good": -44.521220684051514,
+      "bad": -49.15898537635803
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 891,
+      "good": -58.19292712211609,
+      "bad": -60.87797570228577
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 906,
+      "good": -41.41762614250183,
+      "bad": -46.02053189277649
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 920,
+      "good": -49.87618637084961,
+      "bad": -54.29115676879883
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 922,
+      "good": -36.234034061431885,
+      "bad": -38.38497018814087
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 942,
+      "good": -46.060394406318665,
+      "bad": -50.12941312789917
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 944,
+      "good": -51.25600600242615,
+      "bad": -54.03935408592224
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 959,
+      "good": -50.549782037734985,
+      "bad": -51.47227931022644
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 978,
+      "good": -49.407075226306915,
+      "bad": -51.966838121414185
+    },
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 995,
+      "good": -42.57859826087952,
+      "bad": -46.333242654800415
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 39,
+      "good": -45.180819511413574,
+      "bad": -48.99076175689697
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 57,
+      "good": -45.57027679681778,
+      "bad": -50.90438491106033
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 71,
+      "good": -48.520323753356934,
+      "bad": -50.93494653701782
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 79,
+      "good": -57.55937457084656,
+      "bad": -60.35365295410156
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 81,
+      "good": -49.54347515106201,
+      "bad": -55.572670221328735
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 84,
+      "good": -43.802021980285645,
+      "bad": -50.44335675239563
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 117,
+      "good": -49.44302845001221,
+      "bad": -55.12005281448364
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 123,
+      "good": -49.91584873199463,
+      "bad": -53.512683391571045
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 136,
+      "good": -45.45285987854004,
+      "bad": -49.626041889190674
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 155,
+      "good": -40.118303298950195,
+      "bad": -45.61403512954712
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 180,
+      "good": -48.841185092926025,
+      "bad": -55.78909158706665
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 181,
+      "good": -56.92200779914856,
+      "bad": -61.723384857177734
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 190,
+      "good": -56.40719985961914,
+      "bad": -62.39950752258301
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 195,
+      "good": -52.233161211013794,
+      "bad": -54.879956007003784
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 229,
+      "good": -50.64846456050873,
+      "bad": -56.92772305011749
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 241,
+      "good": -43.54937815666199,
+      "bad": -48.302998781204224
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 262,
+      "good": -56.79472869634628,
+      "bad": -60.456476628780365
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 269,
+      "good": -51.22268581390381,
+      "bad": -56.89245557785034
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 298,
+      "good": -49.62808930873871,
+      "bad": -56.759929060935974
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 326,
+      "good": -46.27998065948486,
+      "bad": -51.585248708724976
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 330,
+      "good": -44.59326261281967,
+      "bad": -50.67072308063507
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 363,
+      "good": -59.52185821533203,
+      "bad": -58.81724739074707
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 375,
+      "good": -51.03113889694214,
+      "bad": -56.64270067214966
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 418,
+      "good": -52.995856165885925,
+      "bad": -56.60011088848114
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 427,
+      "good": -43.950087547302246,
+      "bad": -48.4092583656311
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 431,
+      "good": -56.06794023513794,
+      "bad": -58.84954643249512
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 458,
+      "good": -42.56473445892334,
+      "bad": -47.67478060722351
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 489,
+      "good": -53.93594801425934,
+      "bad": -57.22888696193695
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 500,
+      "good": -46.23911142349243,
+      "bad": -49.08029127120972
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 505,
+      "good": -56.13494825363159,
+      "bad": -58.14170813560486
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 537,
+      "good": -42.73376053571701,
+      "bad": -49.77843564748764
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 558,
+      "good": -45.90032172203064,
+      "bad": -50.88391637802124
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 564,
+      "good": -55.53872621059418,
+      "bad": -58.59286868572235
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 605,
+      "good": -48.41857409477234,
+      "bad": -54.7903995513916
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 615,
+      "good": -50.626261830329895,
+      "bad": -56.98329436779022
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 616,
+      "good": -39.60778760910034,
+      "bad": -47.897685527801514
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 624,
+      "good": -55.46545672416687,
+      "bad": -56.6773886680603
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 644,
+      "good": -51.14160704612732,
+      "bad": -55.65697383880615
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 705,
+      "good": -54.05742597579956,
+      "bad": -58.868075132369995
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 707,
+      "good": -46.2812135219574,
+      "bad": -51.82615399360657
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 724,
+      "good": -42.92041015625,
+      "bad": -46.578123569488525
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 740,
+      "good": -45.77237129211426,
+      "bad": -52.08934211730957
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 752,
+      "good": -49.78368628025055,
+      "bad": -59.997745871543884
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 760,
+      "good": -47.14859652519226,
+      "bad": -52.244038581848145
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 764,
+      "good": -47.13680696487427,
+      "bad": -54.02119207382202
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 765,
+      "good": -45.40754508972168,
+      "bad": -49.04122805595398
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 779,
+      "good": -51.9396276473999,
+      "bad": -56.64511442184448
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 796,
+      "good": -56.28564238548279,
+      "bad": -62.06433320045471
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 799,
+      "good": -45.741934299468994,
+      "bad": -50.2934684753418
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 807,
+      "good": -54.918028593063354,
+      "bad": -62.810309410095215
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 812,
+      "good": -50.380855083465576,
+      "bad": -56.884398460388184
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 817,
+      "good": -43.2989559173584,
+      "bad": -50.0883424282074
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 831,
+      "good": -52.00507712364197,
+      "bad": -56.3969407081604
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 848,
+      "good": -52.25574445724487,
+      "bad": -55.090179681777954
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 849,
+      "good": -51.984837770462036,
+      "bad": -55.58295559883118
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 857,
+      "good": -48.312906980514526,
+      "bad": -53.298441886901855
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 867,
+      "good": -50.070274353027344,
+      "bad": -55.51071262359619
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 911,
+      "good": -48.95563364028931,
+      "bad": -54.03662443161011
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 920,
+      "good": -45.980154156684875,
+      "bad": -54.807151436805725
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 938,
+      "good": -47.43971687555313,
+      "bad": -54.595058023929596
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 942,
+      "good": -50.54503583908081,
+      "bad": -54.810534954071045
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 952,
+      "good": -49.86329483985901,
+      "bad": -56.31477332115173
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 966,
+      "good": -45.68450212478638,
+      "bad": -48.36506724357605
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 983,
+      "good": -48.38811653852463,
+      "bad": -53.492028653621674
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 31,
+      "good": -39.28879499435425,
+      "bad": -43.053330421447754
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 32,
+      "good": -48.83055377006531,
+      "bad": -49.73393654823303
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 52,
+      "good": -44.6135458946228,
+      "bad": -45.91161584854126
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 62,
+      "good": -48.86231333017349,
+      "bad": -53.53382331132889
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 79,
+      "good": -43.1129834651947,
+      "bad": -47.32518744468689
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 97,
+      "good": -50.44416129589081,
+      "bad": -56.14956605434418
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 127,
+      "good": -33.47212100028992,
+      "bad": -38.37236952781677
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 191,
+      "good": -37.398186922073364,
+      "bad": -42.84895467758179
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 195,
+      "good": -46.318586587905884,
+      "bad": -48.819860219955444
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 234,
+      "good": -36.36616039276123,
+      "bad": -42.101409912109375
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 235,
+      "good": -43.17377704381943,
+      "bad": -45.25220412015915
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 259,
+      "good": -37.02264153957367,
+      "bad": -39.83731305599213
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 284,
+      "good": -34.05483269691467,
+      "bad": -37.89623260498047
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 288,
+      "good": -39.62985324859619,
+      "bad": -46.010966777801514
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 305,
+      "good": -40.71060752868652,
+      "bad": -44.58250045776367
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 310,
+      "good": -37.30137586593628,
+      "bad": -42.4194860458374
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 366,
+      "good": -37.25017714500427,
+      "bad": -43.58288240432739
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 373,
+      "good": -46.34747588634491,
+      "bad": -50.071229577064514
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 389,
+      "good": -42.80982160568237,
+      "bad": -46.85727405548096
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 425,
+      "good": -42.95625829696655,
+      "bad": -49.25957536697388
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 426,
+      "good": -34.841660499572754,
+      "bad": -39.34521126747131
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 440,
+      "good": -47.44033110141754,
+      "bad": -52.01502883434296
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 448,
+      "good": -30.538236141204834,
+      "bad": -33.455421924591064
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 467,
+      "good": -36.69007682800293,
+      "bad": -36.39219856262207
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 469,
+      "good": -41.40125513076782,
+      "bad": -45.123515129089355
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 481,
+      "good": -42.98397731781006,
+      "bad": -40.7006630897522
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 508,
+      "good": -32.14786958694458,
+      "bad": -36.8230197429657
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 530,
+      "good": -38.34828460216522,
+      "bad": -43.63047683238983
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 533,
+      "good": -29.00090265274048,
+      "bad": -34.586095333099365
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 601,
+      "good": -36.092949628829956,
+      "bad": -41.5185980796814
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 625,
+      "good": -35.046618938446045,
+      "bad": -39.294495582580566
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 630,
+      "good": -38.411386013031006,
+      "bad": -42.48302865028381
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 632,
+      "good": -39.69746279716492,
+      "bad": -44.35798239707947
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 635,
+      "good": -43.535152077674866,
+      "bad": -48.36695683002472
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 653,
+      "good": -42.564504623413086,
+      "bad": -45.5296893119812
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 657,
+      "good": -39.25288987159729,
+      "bad": -39.88723158836365
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 664,
+      "good": -49.07298028469086,
+      "bad": -51.946181654930115
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 668,
+      "good": -46.05095553398132,
+      "bad": -50.94808745384216
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 676,
+      "good": -41.56219124794006,
+      "bad": -46.513222217559814
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 689,
+      "good": -37.35339832305908,
+      "bad": -41.93225908279419
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 704,
+      "good": -41.1590690612793,
+      "bad": -45.3407883644104
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 715,
+      "good": -32.563499212265015,
+      "bad": -35.799819469451904
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 720,
+      "good": -41.44719076156616,
+      "bad": -44.604761600494385
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 735,
+      "good": -38.253451347351074,
+      "bad": -42.18045997619629
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 768,
+      "good": -46.161038637161255,
+      "bad": -48.19503927230835
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 778,
+      "good": -41.678497076034546,
+      "bad": -45.00599145889282
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 794,
+      "good": -36.85442113876343,
+      "bad": -40.38942193984985
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 806,
+      "good": -35.455748558044434,
+      "bad": -38.50064253807068
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 824,
+      "good": -42.59532904624939,
+      "bad": -48.53787016868591
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 828,
+      "good": -32.511260628700256,
+      "bad": -36.54416501522064
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 836,
+      "good": -41.20080202817917,
+      "bad": -45.74706643819809
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 864,
+      "good": -47.687713265419006,
+      "bad": -51.17395293712616
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 872,
+      "good": -39.820226192474365,
+      "bad": -43.69977116584778
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 884,
+      "good": -33.709264278411865,
+      "bad": -36.789926528930664
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 890,
+      "good": -38.54168891906738,
+      "bad": -42.569164752960205
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 891,
+      "good": -40.36548733711243,
+      "bad": -43.70901679992676
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 901,
+      "good": -44.37975335121155,
+      "bad": -45.5402729511261
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 909,
+      "good": -38.8635938167572,
+      "bad": -45.09203267097473
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 922,
+      "good": -35.148993492126465,
+      "bad": -37.27747344970703
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 947,
+      "good": -48.36211049556732,
+      "bad": -51.79465043544769
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 961,
+      "good": -40.758918046951294,
+      "bad": -45.99043607711792
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 965,
+      "good": -44.21018314361572,
+      "bad": -49.22065877914429
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 973,
+      "good": -29.89917814731598,
+      "bad": -32.19345700740814
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 980,
+      "good": -38.722939014434814,
+      "bad": -41.96005463600159
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 19,
+      "good": -72.16424584388733,
+      "bad": -72.22922778129578
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 71,
+      "good": -46.573742628097534,
+      "bad": -50.76999258995056
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 90,
+      "good": -56.30245101451874,
+      "bad": -54.96688461303711
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 100,
+      "good": -71.7649438381195,
+      "bad": -73.24807631969452
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 104,
+      "good": -67.3376247882843,
+      "bad": -68.03469371795654
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 118,
+      "good": -42.93691694736481,
+      "bad": -48.99861299991608
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 144,
+      "good": -55.0817084312439,
+      "bad": -55.44024085998535
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 146,
+      "good": -59.969398736953735,
+      "bad": -66.38485383987427
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 195,
+      "good": -56.1028755903244,
+      "bad": -57.72742319107056
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 199,
+      "good": -76.09999942779541,
+      "bad": -81.30738639831543
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 243,
+      "good": -61.46414202451706,
+      "bad": -64.1838168501854
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 290,
+      "good": -69.41044449806213,
+      "bad": -72.86297881603241
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 301,
+      "good": -58.880077838897705,
+      "bad": -62.587318420410156
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 303,
+      "good": -68.58365488052368,
+      "bad": -69.59565663337708
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 309,
+      "good": -53.6541588306427,
+      "bad": -53.96012759208679
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 341,
+      "good": -58.42129874229431,
+      "bad": -63.11397671699524
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 346,
+      "good": -57.294485092163086,
+      "bad": -62.94826418161392
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 347,
+      "good": -69.72697687149048,
+      "bad": -71.84567707777023
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 380,
+      "good": -50.07225751876831,
+      "bad": -54.32196283340454
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 387,
+      "good": -70.36947798728943,
+      "bad": -71.42418456077576
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 397,
+      "good": -51.734349489212036,
+      "bad": -52.685959815979004
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 400,
+      "good": -47.20721936225891,
+      "bad": -52.17902398109436
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 401,
+      "good": -64.22675609588623,
+      "bad": -66.44341278076172
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 439,
+      "good": -69.24566173553467,
+      "bad": -71.86674928665161
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 458,
+      "good": -70.87830549478531,
+      "bad": -72.33415162563324
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 468,
+      "good": -51.88319121301174,
+      "bad": -53.9604365080595
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 476,
+      "good": -49.88727307319641,
+      "bad": -51.15256190299988
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 477,
+      "good": -63.923370122909546,
+      "bad": -69.86143851280212
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 496,
+      "good": -73.06765720248222,
+      "bad": -74.13714048266411
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 522,
+      "good": -82.36805629730225,
+      "bad": -86.6888964176178
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 534,
+      "good": -88.0455910563469,
+      "bad": -90.9550199508667
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 581,
+      "good": -75.80776286125183,
+      "bad": -78.63382160663605
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 588,
+      "good": -42.94634485244751,
+      "bad": -45.361167907714844
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 595,
+      "good": -47.33304822444916,
+      "bad": -51.509310364723206
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 601,
+      "good": -65.39368498325348,
+      "bad": -67.51185607910156
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 605,
+      "good": -63.094980239868164,
+      "bad": -69.087149143219
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 612,
+      "good": -59.743600368499756,
+      "bad": -64.87379622459412
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 642,
+      "good": -99.05103302001953,
+      "bad": -103.38190174102783
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 652,
+      "good": -64.56014740467072,
+      "bad": -69.67142343521118
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 662,
+      "good": -48.612722396850586,
+      "bad": -51.62480115890503
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 676,
+      "good": -77.60943102836609,
+      "bad": -78.93711996078491
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 718,
+      "good": -64.70616924762726,
+      "bad": -68.1849662065506
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 727,
+      "good": -60.33825993537903,
+      "bad": -66.81911194324493
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 740,
+      "good": -56.22512784600258,
+      "bad": -61.47597146034241
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 743,
+      "good": -61.14662146568298,
+      "bad": -61.48551058769226
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 754,
+      "good": -76.50269150733948,
+      "bad": -68.93235182762146
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 760,
+      "good": -61.1915762424469,
+      "bad": -66.13271951675415
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 767,
+      "good": -56.24289608001709,
+      "bad": -57.18019342422485
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 782,
+      "good": -66.2739050090313,
+      "bad": -66.52770137786865
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 784,
+      "good": -93.35684841871262,
+      "bad": -97.87702465057373
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 787,
+      "good": -52.4606409072876,
+      "bad": -56.72547960281372
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 788,
+      "good": -68.64056873321533,
+      "bad": -74.82702159881592
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 795,
+      "good": -66.10107731819153,
+      "bad": -67.6741418838501
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 807,
+      "good": -72.60826933383942,
+      "bad": -73.11779749393463
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 817,
+      "good": -57.60336446762085,
+      "bad": -63.66343307495117
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 848,
+      "good": -57.250136375427246,
+      "bad": -60.38228106498718
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 920,
+      "good": -61.865947127342224,
+      "bad": -62.75292682647705
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 940,
+      "good": -56.350947231054306,
+      "bad": -60.37092101573944
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 946,
+      "good": -53.55726480484009,
+      "bad": -57.316107869148254
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 955,
+      "good": -52.961047410964966,
+      "bad": -50.185744524002075
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 978,
+      "good": -61.02352261543274,
+      "bad": -63.803932666778564
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 979,
+      "good": -69.4453775882721,
+      "bad": -70.02273964881897
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 997,
+      "good": -70.16827976703644,
+      "bad": -73.4962557554245
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 999,
+      "good": -76.56961512565613,
+      "bad": -77.04273533821106
+    }
+  ]
+}

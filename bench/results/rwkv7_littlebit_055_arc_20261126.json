@@ -1,0 +1,149 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "version": 1,
+    "block": 5,
+    "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+    "fit_and_prepare_s": 0.7175671000732109,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "source_sha256": "acc5c9316922f057edb3f179ab5f462d0360d2793f112c82b168e5b44c2cf7be",
+        "dense_bytes": 4718592,
+        "packed_bytes": 161888,
+        "resident_factor_bytes": 2334720,
+        "bits_per_weight": 0.5489366319444444,
+        "relative_frobenius_error": 0.8343225940041988,
+        "ranks": [
+          182,
+          122
+        ]
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "source_sha256": "69035b3a60080fc02a95ba6d63d3a89577e0263d182ad7709d1b05e156c89477",
+        "dense_bytes": 4718592,
+        "packed_bytes": 161888,
+        "resident_factor_bytes": 2334720,
+        "bits_per_weight": 0.5489366319444444,
+        "relative_frobenius_error": 0.8351600544353,
+        "ranks": [
+          182,
+          122
+        ]
+      }
+    ],
+    "calibration_prompt_count": 0,
+    "calibration_prompts": [],
+    "alignment_steps": 0,
+    "target_bpw": 0.55
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_littlebit": 0.7157825231552124,
+    "top10_overlap": 0.4,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_littlebit": 0.7157825231552124,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_littlebit": 0.9777817726135254,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_littlebit": 1.0899420976638794,
+      "top10_overlap": 0.5,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_littlebit": 0.2914021909236908,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "After spending a week repairing the telescope, Maya finally turned it toward",
+      "kl_dense_to_littlebit": 0.30024439096450806,
+      "top10_overlap": 0.5,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "The following JSON object contains the city and population:",
+      "kl_dense_to_littlebit": 0.5330218076705933,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 9.265560225585025,
+    "littlebit": 9.604930931045976
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 0.3908892999170348,
+        "prefill_s": 0.13230059994384646,
+        "decode_s": 0.256224500015378,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 0.5360519000096247,
+        "prefill_s": 0.09276659996248782,
+        "decode_s": 0.43971259996760637,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "littlebit": [
+      {
+        "ids": [
+          332,
+          21365,
+          65037
+        ],
+        "wall_s": 0.4397996000479907,
+        "prefill_s": 0.1321333999512717,
+        "decode_s": 0.30534399999305606,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          65037
+        ],
+        "wall_s": 0.4541024999925867,
+        "prefill_s": 0.13251100003253669,
+        "decode_s": 0.3196632000617683,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  }
+}

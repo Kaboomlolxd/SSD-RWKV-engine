@@ -1,0 +1,25 @@
+{
+  "observed_utc": "2026-11-25T17:28:09.2999164Z",
+  "method": "Anonymous GitHub API GET, following redirects, response body discarded",
+  "responses": [
+    {
+      "url": "https://api.github.com/repos/Kaboomlolxd/SSD-RWKV-engine",
+      "status": 200
+    },
+    {
+      "url": "https://api.github.com/repos/Kaboomlolxd/rwkv.cpp",
+      "status": 404
+    },
+    {
+      "url": "https://api.github.com/repos/RWKV/rwkv.cpp",
+      "status": 200
+    },
+    {
+      "url": "https://api.github.com/repos/ggerganov/ggml",
+      "status": 200
+    }
+  ],
+  "runtime_source_sha256": "391767b5801015332808818bfbf6b2ac7c77dea100a1847c879bdfce5da68814",
+  "fresh_fedora_source_audit_files": 633,
+  "scope": "Anonymous access at measurement time and offline runtime-source integrity, not a native inference result."
+}

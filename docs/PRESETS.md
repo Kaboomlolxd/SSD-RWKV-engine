@@ -18,6 +18,10 @@
 > quality certificates are still required.
 > Production benchmarks must still identify the resolved pack and evidence.
 
+The evaluation pack names below describe earlier runs. Their weights were
+removed from the development checkout; prepare a pack before selecting a
+tier. See [local development with one pack](MODEL_IMPORT.md#local-development-with-one-pack).
+
 Single reference for **RAM vs tok/s** paths. Implementation: `rwkv_ssd/runtime/throughput_defaults.py`. Deploy examples: [`../deploy/README.md`](../deploy/README.md).
 
 **Rule:** pick **one** scheduler path per deployment. Do not stack independent “2×” claims — see [`THROUGHPUT_PLAN.md`](THROUGHPUT_PLAN.md#core-rule-do-not-stack-speedups).

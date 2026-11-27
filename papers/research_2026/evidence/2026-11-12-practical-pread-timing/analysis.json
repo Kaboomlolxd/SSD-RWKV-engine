@@ -1,0 +1,99 @@
+{
+  "protocol_sha256": "b2d9403cece0a04bb55464d54d0bb39cec6054173201433a8a1677d5257eb1e5",
+  "quality_diagnostic": {
+    "complete_windows": 1,
+    "targets": 64,
+    "all_target_records_equal_to_mmap": true,
+    "max_abs_target_loss_difference_to_mmap": 0.0,
+    "mean_nll": 2.7654539586517117,
+    "quality_window_seconds_pread": 303.6207113000128,
+    "quality_window_seconds_mmap": 50.86622020001232
+  },
+  "timing": {
+    "load_seconds": {
+      "median": 7.1659661999874515,
+      "min": 6.9100106000114465,
+      "max": 7.97186160000274,
+      "values": [
+        7.97186160000274,
+        7.1659661999874515,
+        6.9100106000114465
+      ]
+    },
+    "first_wall_seconds": {
+      "median": 89.4890061999904,
+      "min": 84.39093799999682,
+      "max": 90.54280329999165,
+      "values": [
+        90.54280329999165,
+        89.4890061999904,
+        84.39093799999682
+      ]
+    },
+    "warm_wall_seconds": {
+      "median": 75.97590130000026,
+      "min": 74.46143369999481,
+      "max": 80.73004900000524,
+      "values": [
+        80.73004900000524,
+        75.97590130000026,
+        74.46143369999481
+      ]
+    },
+    "warm_tokens_per_second": {
+      "median": 0.2105930923651964,
+      "min": 0.19819138224478178,
+      "max": 0.21487633537199963,
+      "values": [
+        0.19819138224478178,
+        0.2105930923651964,
+        0.21487633537199963
+      ]
+    },
+    "peak_process_rss_bytes": {
+      "median": 2875404288,
+      "min": 2874261504,
+      "max": 2875850752,
+      "values": [
+        2875850752,
+        2875404288,
+        2874261504
+      ]
+    },
+    "peak_commit_bytes": {
+      "median": 4820869120,
+      "min": 4820746240,
+      "max": 4821864448,
+      "values": [
+        4821864448,
+        4820869120,
+        4820746240
+      ]
+    },
+    "within_process_repeat_tokens_exact": true
+  },
+  "median_peak_rss_reduction_vs_mmap": 0.5494785332572627,
+  "repeat_request_median_ratio_pread_over_mmap": 5.906433508807267,
+  "scope": "Consecutive exploratory cohorts, not interleaved I/O treatments. Process working-set reduction does not measure system-wide page cache, minimum device RAM or physical traffic. Quality evidence for pread is one completed 64-target window.",
+  "analysis_environment": {
+    "time_utc": "2026-11-12T18:55:06Z",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "git_head": "e7153ab61455efcade1e97cd4e2958b19271bfc5",
+    "dirty": true,
+    "runner_sha256": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82",
+    "controlled_environment": {
+      "OMP_NUM_THREADS": "4",
+      "MKL_NUM_THREADS": "4",
+      "OPENBLAS_NUM_THREADS": "4",
+      "RWKV_CPU_THREADS": "4",
+      "RWKV_WARM_DISK_CACHE": "0",
+      "RWKV_DECODE_DISK_CACHE": "0",
+      "RWKVCPP_LAYER_CACHE_BYTES": "0",
+      "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "0",
+      "RWKV_STREAM_LAYER_CACHE": "0",
+      "RWKV_PROMOTE_FULL_Z": "0",
+      "RWKVCPP_GPU_LAYERS": "0"
+    }
+  }
+}

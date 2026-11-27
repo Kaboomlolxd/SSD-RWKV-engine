@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-26",
+  "scope": "Local raw BF16 provider and XPU diagnostic. No physical SSD counters, process peak monitoring, thermal measurements, or cache reset between trials.",
+  "host_and_pack_record": "xpu_arc140v_rwkv7_20261126.json",
+  "device": "xpu:0",
+  "backend": "chatrwkv",
+  "strategy": "xpu bf16",
+  "prompt": "The weather today is",
+  "prompt_tokens": 4,
+  "greedy_token_ids_all_runs": [39854, 21265, 32438, 45, 52445, 21700],
+  "protocol": {
+    "entry_point": "InferenceEngine.generate_tokens",
+    "synchronization": "torch.xpu.synchronize after load and after each request; wall_s includes final synchronization",
+    "mode": "streaming",
+    "io_backend": "mmap",
+    "cache_format": "none",
+    "decode_disk_cache": "0",
+    "prefetch_enabled": false,
+    "max_tokens": 6,
+    "run_order": "Old code in one process for one completed request; new code in a fresh process for three requests; then a fresh process for the pack-only resident sanity check.",
+    "old_checkpoint_argument_used": true,
+    "new_checkpoint_argument_used": false,
+    "stage_timings": "Sums of decode rows only. These host timings do not separately synchronize GPU kernels. Per-stage sums can omit time accounted for elsewhere."
+  },
+  "streaming": {
+    "model_z_bytes": 671098880,
+    "provider_layer_cache_bytes": 0,
+    "logical_weight_bytes_per_request": 36587651072,
+    "logical_weight_bytes_per_sweep": 5226807296,
+    "before": {
+      "load_s": 3.7866,
+      "samples": [
+        {
+          "wall_s": 91.1813,
+          "prefill_wall_s": 24.4875,
+          "decode_wall_s": 66.6513,
+          "read_ms": 21349.906,
+          "staging_ms": 41181.872,
+          "compute_ms": 1781.022,
+          "process_rss_bytes": 9544998912
+        }
+      ]
+    },
+    "after": {
+      "load_s": 3.1377,
+      "samples": [
+        {
+          "wall_s": 25.0678,
+          "prefill_wall_s": 6.8387,
+          "decode_wall_s": 18.0974,
+          "read_ms": 11528.593,
+          "staging_ms": 3476.417,
+          "compute_ms": 1537.838,
+          "process_rss_bytes": 9620004864
+        },
+        {
+          "wall_s": 24.7559,
+          "prefill_wall_s": 3.0957,
+          "decode_wall_s": 21.6466,
+          "read_ms": 13211.407,
+          "staging_ms": 4768.628,
+          "compute_ms": 1284.469,
+          "process_rss_bytes": 9646972928
+        },
+        {
+          "wall_s": 22.2225,
+          "prefill_wall_s": 2.9053,
+          "decode_wall_s": 19.3078,
+          "read_ms": 11667.812,
+          "staging_ms": 3778.105,
+          "compute_ms": 1724.688,
+          "process_rss_bytes": 9653059584
+        }
+      ],
+      "median_warm_decode_tokens_per_second": 0.29396
+    }
+  },
+  "resident_pack_only_followup": {
+    "load_s": 25.5045,
+    "model_z_bytes": 5896120320,
+    "provider_layer_cache_bytes": 0,
+    "logical_weight_bytes_per_request": 0,
+    "decode_wall_s": [0.7403, 0.6645, 0.5136],
+    "wall_s": [3.434, 0.7966, 0.6707],
+    "process_rss_bytes": [9724047360, 9747124224, 9747124224]
+  },
+  "interpretation": "The same tokens and provider read bytes were observed before and after removing redundant raw weight copies. The old code did not complete a matched warm repeat, and cache state and run order were uncontrolled. Timing changes are directional. Logical provider bytes can come from Windows file cache; the small amount of model.z storage does not represent whole-process or total system memory."
+}

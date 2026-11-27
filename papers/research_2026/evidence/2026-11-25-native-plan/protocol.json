@@ -1,0 +1,125 @@
+{
+  "study": "Pack-bound RWKV-7 native metadata plan",
+  "question": "Can the packed RWKV-7 native streaming backend create and run its execution plans without retaining the complete FP16 native checkpoint?",
+  "host": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "inputs": {
+    "checkpoint": {
+      "path": "test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin",
+      "bytes": 5898633804,
+      "sha256": "08060276f08d508db370adfb220ad8a0b9b7b4c13136d3ddce0c93eff8869c1f"
+    },
+    "pack_manifest": {
+      "path": "test_model\\runtime_pack_2.9b_grouped_quality\\manifest.json",
+      "bytes": 321390,
+      "sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774"
+    },
+    "pack_weights": {
+      "path": "test_model\\runtime_pack_2.9b_grouped_quality\\weights.bin",
+      "bytes": 3689844744,
+      "sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4"
+    },
+    "native_source": {
+      "path": "backends/rwkvcpp_ref/rwkv.cpp",
+      "sha256": "2b1ea77acef62d791979ef927fb40dff0601940cc8650738acf2f122104ba2c2"
+    },
+    "plan_module": {
+      "path": "rwkv_ssd/runtime/native_plan.py",
+      "sha256": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84"
+    }
+  },
+  "plan": {
+    "path": "papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan",
+    "bytes": 35504,
+    "sha256": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941",
+    "format_version": 1,
+    "tensor_records": 899,
+    "metadata_digest": "embedded"
+  },
+  "runtime": {
+    "backend": "rwkvcpp",
+    "mode": "streaming",
+    "device": "CPU",
+    "native_u8": true,
+    "packed_only": true,
+    "thread_count": 4,
+    "max_new_tokens": 4,
+    "greedy": true,
+    "cache_format": "none",
+    "decode_cache": false,
+    "native_layer_cache_bytes": 0
+  },
+  "claim_limits": [
+    "one Windows CPU host",
+    "one 2.9B RWKV-7 G1G pack and one prompt",
+    "exact output token, final logit and recurrent state hashes match",
+    "one full-file versus plan timing pair is descriptive and uncounterbalanced",
+    "one plan-only run succeeded with source file temporarily absent",
+    "plan construction still requires the native file once",
+    "no broad architecture support, memory, latency gain, SSD I/O, or clean-room claim"
+  ],
+  "implementation_files": {
+    "rwkv_ssd/backends/rwkvcpp.py": {
+      "bytes": 96962,
+      "sha256": "7879c4905335dfdbdcf2fdd49fa7a8dc9d3f60f324d7f81500c6769a74c54f3e"
+    },
+    "rwkv_ssd/runtime/engine.py": {
+      "bytes": 117296,
+      "sha256": "1c07fc9622a941d2e04f29d0172f60b08774b23d3dfb6da92eb9ef2057f849c6"
+    },
+    "rwkv_ssd/runtime/native_plan.py": {
+      "bytes": 9528,
+      "sha256": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84"
+    },
+    "backends/rwkvcpp_ref/rwkv.cpp": {
+      "bytes": 14681,
+      "sha256": "2b1ea77acef62d791979ef927fb40dff0601940cc8650738acf2f122104ba2c2"
+    },
+    "backends/rwkvcpp_ref/rwkv_file_format.inc": {
+      "bytes": 11821,
+      "sha256": "6a5c0711d9396836b645d6749653a412388f60887d77b0b7a321c064e93ce34f"
+    },
+    "backends/rwkvcpp_ref/rwkv_model_loading.inc": {
+      "bytes": 27526,
+      "sha256": "b486de4fb107241672d77e7b3f9755d73873b6ca39405b02449fe1f99cfefb18"
+    },
+    "backends/rwkvcpp_ref/rwkv_layer.inc": {
+      "bytes": 82914,
+      "sha256": "b2ef7ea29197d08dffd8d1e6ea02c38980742d6387d090b6b80d18558d428bb4"
+    },
+    "backends/rwkvcpp_ref/rwkv_native_u8.inc": {
+      "bytes": 37330,
+      "sha256": "6f14a2819ae6a2806aba1fbb865bceb3c77ee91f7ffb3549e9532fc78b2a32c8"
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_model.py": {
+      "bytes": 34334,
+      "sha256": "f5f2f7a60b1088e0e0fd293657ba9cdfe328b998047d78e8ebf12a363eecac2b"
+    },
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_shared_library.py": {
+      "bytes": 50424,
+      "sha256": "19711622c86a373ddfd920505c8c5aa5b90d49d2cd1eeb1c76d153b2f6e291ee"
+    },
+    "backends/rwkvcpp_ref/build/bin/librwkv.dll": {
+      "bytes": 1411688,
+      "sha256": "2cf8e829525d8acf9c37dd544e08f9f3032fdfab402d18ce0acdaa7fd677be82"
+    },
+    "papers/research_2026/experiments/native_plan_parity.py": {
+      "bytes": 5311,
+      "sha256": "16944d7288e9201108fad88d490d6af6ca8d482b4829fa89997d7a88dac41565"
+    },
+    "papers/research_2026/experiments/native_plan_absent_checkpoint.py": {
+      "bytes": 3792,
+      "sha256": "5774121cb3a684957ef2573ff01e065bfac3f3fb4ee3f7e0c83253c3fcda2396"
+    },
+    "rwkv_ssd/runtime/manifest.py": {
+      "bytes": 32293,
+      "sha256": "7f7b0600493bd013dee3e4d27e20c179d7c9ab7694bcde2f8ad4830554a96341"
+    },
+    "papers/research_2026/evidence/2026-11-25-native-plan/rwkvcpp-native-plan.patch": {
+      "bytes": 7217,
+      "sha256": "9022abf16fb7e8124f45595b485a779b9c2e81f56c76854f3c5ad440511502f0"
+    }
+  },
+  "recording": "Retrospective implementation and experiment record",
+  "recorded_on": "2026-11-25"
+}

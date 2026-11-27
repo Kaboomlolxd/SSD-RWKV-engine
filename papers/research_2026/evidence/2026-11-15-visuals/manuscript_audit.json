@@ -1,0 +1,143 @@
+{
+  "time_utc": "2026-11-16T01:31:09+00:00",
+  "revision_date": "2026-11-15",
+  "scope": "Restored figures, references at the end and prose revision of the combined paper. No new native inference, benchmark runs, bootstrap resampling or test suite.",
+  "git_head": "1d5f64a0fba93ab6c37868d43c80a1bfa0c242d8",
+  "working_tree_dirty": true,
+  "primary_manuscript": {
+    "file_sha256": {
+      "papers/research_2026/sources/main_technical_report.md": "a48fe206fdd35961e7adcb8db4ed5439bf99de0d5f64d55ad165b5bff45e7220",
+      "papers/research_2026/main_technical_report.md": "9094845253aac2f963bbac7313f69776e3bba21d59867f040a57c7515a1af7fa",
+      "papers/research_2026/main_technical_report.tex": "25a3952aadf7891ccc8c02bf5a5c33fefe9057c8aa0698b293962ebac6c6b997",
+      "papers/research_2026/main_technical_report.pdf": "b160ab718705ba2dd7e7314adcf475c8b6dcdb19a4bffaa901ae9788e610f118",
+      "papers/research_2026/main_technical_report.log": "ed786a912a8ce68cc11d70b2ae69090c02d59b36dd5aceb7fe909b42114462a8",
+      "papers/research_2026/main_technical_report.build.log": "8c237fb89b14d7a3d9545058c2c97161c629975d1f3cfddd22fc421da0955e3b"
+    },
+    "pages": 15,
+    "reference_start_page": 15,
+    "references_are_last_section": true,
+    "figure_count": 8,
+    "plot_count": 7,
+    "included_plots": [
+      "figures/precision_followup.pdf",
+      "figures/normalization_components.pdf",
+      "figures/deployment_tradeoffs.pdf",
+      "figures/shared_execution.pdf",
+      "figures/control_precision.pdf",
+      "figures/precision_contrasts.pdf",
+      "figures/supporting_evidence.pdf"
+    ],
+    "retained_vector_assets_unchanged": [
+      "control_precision.pdf",
+      "precision_followup.pdf",
+      "supporting_evidence.pdf"
+    ],
+    "corrected_asset": "figures/precision_contrasts.pdf",
+    "new_assets": [
+      "figures/normalization_components.pdf",
+      "figures/deployment_tradeoffs.pdf",
+      "figures/shared_execution.pdf"
+    ],
+    "markdown_word_count": {
+      "current": 4700,
+      "before_visual_revision": 4206,
+      "method": "Whitespace-separated tokens, including TeX, captions, tables and appendices."
+    },
+    "compile_passes": 2,
+    "overfull_boxes": 0,
+    "underfull_boxes": 0,
+    "undefined_references_or_citations": false,
+    "source_equals_generated_markdown_after_newline_normalization": true,
+    "rendering": "All final pages rendered at 115 dpi with Poppler. Contact sheets inspected for every page; plots and tables inspected at full page size. Final appendix pagination and corrected contrast plot reviewed after the last edit.",
+    "visual_review": "No clipping, overlapping text, missing plotted marks, missing glyphs, broken table boundaries or unresolved references observed.",
+    "rendered_page_sha256": {
+      "page-01.png": "70bad2f63dbb4d2b55232e0774c3ddbad8b982ec1c2a5a2a474745fe3a31ce04",
+      "page-02.png": "bbf45d5f1a6792cb3f2ea4c87880b06fd65fb9ba18453ba993c521030ca1c683",
+      "page-03.png": "8a7227c603b1d500c1d67496344c8eeebce5353862ca8eaf15c6b89d1535e4ff",
+      "page-04.png": "d3c0682b4c86155c7ae17e2d62ad7bf0000482dbe97463fd4d630ba74c791bee",
+      "page-05.png": "e77d0b31de610127706b19afc178067b4c7d4908f7dd647450f41d51dc8d84ea",
+      "page-06.png": "76f26c359657e608f7a54c088cc2ee2d38e02bfce0ec31b3caedab4669d81f5c",
+      "page-07.png": "7b77de197ad56437399d2aa437d2b071deacc547dd09097c475245de46ad3d45",
+      "page-08.png": "01e81622fe607e5c4c13484e9089738b1007ba51f1f299e066d9ff4efd9bfaad",
+      "page-09.png": "c644e93c77be7e79780b2e4d03bb629e9a5507d9b33bdc17391c3a5dc5288054",
+      "page-10.png": "5c4b9bb2bbb65122eadee050b13f331e8107124ea88ee48fb6222896dca52238",
+      "page-11.png": "f0c9185b3ce967af923c3c83ddef644d1534906328a04742c610c53fe5ba61cd",
+      "page-12.png": "74909194ad48673fc46dcab757b70a5db82023c57116b1bced5b3dda7ada0de4",
+      "page-13.png": "b37e08742900c8d3c0b45d945269b0603444b4974bca296806ebc4a8c3dc4e02",
+      "page-14.png": "7bb62513e881bd885edfef4485e88c28caccfe3c982757851d36c49af223d8c3",
+      "page-15.png": "3848ca14e7f852bc1624816190c85275b516ff95eda73ec826f8cf33c320db0e"
+    },
+    "compile_notes": [
+      "epstopdf reports shell escape disabled; compilation succeeds without it."
+    ],
+    "renderer_notes": [
+      "Retained control_precision.pdf resources report unavailable display fonts Symbol and ArialUnicode. Visible labels, ticks and marks were inspected and are complete."
+    ]
+  },
+  "content_changes": [
+    "Restored all four earlier research plots, including a corrected and redrawn paired pilot contrast.",
+    "Added three plots from saved component, deployment and shared-session results, with existing conditional intervals and individual measurements.",
+    "Retained the engine diagram as a numbered figure.",
+    "Moved bibliography after all appendices and prevented appendix figures from floating into later appendices.",
+    "Rewrote the abstract, introduction, result interpretation and discussion in direct academic prose, retaining denominators and study limitations."
+  ],
+  "precision_plot_correction": {
+    "rows": [
+      {
+        "pilot": "Endpoint",
+        "candidate": "controls_u8_g128_dense_norm",
+        "reference": "controls_u8_g128",
+        "mean_delta_nats": -0.16492487194182404,
+        "bootstrap95": [
+          -0.199587646734507,
+          -0.13050248080738275
+        ]
+      },
+      {
+        "pilot": "Midpoint",
+        "candidate": "controls_u8_g128_dense_norm",
+        "reference": "controls_u8_g128",
+        "mean_delta_nats": -0.19639168064976065,
+        "bootstrap95": [
+          -0.2855549122090651,
+          -0.10496584614860813
+        ]
+      },
+      {
+        "pilot": "Endpoint",
+        "candidate": "controls_u8_g32_dense_norm",
+        "reference": "controls_u8_g128_dense_norm",
+        "mean_delta_nats": 0.004007200602977323,
+        "bootstrap95": [
+          -0.0012656689934363308,
+          0.009294013256770286
+        ]
+      },
+      {
+        "pilot": "Midpoint",
+        "candidate": "controls_u8_g32_dense_norm",
+        "reference": "controls_u8_g128_dense_norm",
+        "mean_delta_nats": -0.0035851692857677975,
+        "bootstrap95": [
+          -0.00947769595141581,
+          0.00304332451201008
+        ]
+      }
+    ],
+    "correction": "The earlier endpoint plot selected the first candidate match, whose reference was all-U8. The group-refinement row now selects controls_u8_g128_dense_norm as its reference, matching the row label and manuscript text."
+  },
+  "figure_provenance_sha256": "6666c4239e68f0d1e2654b158bf4132b5abca145ef6975f87ab18aab6876f14d",
+  "supporting_file_sha256": {
+    "papers/research_2026/build_manuscript_figures.py": "4afd4b2fb581591df98496b632cbfc362ddc19bde07e87d45599f46d9e0c345a",
+    "papers/research_2026/generate_preprints.py": "76a01f4adb5edbf1fa59fa163c72a0d1239513af859666f7b1605ef228ab6ebc",
+    "papers/build_paper_figures.py": "262682a7a1ddb15d15beec66d521f29317c37e9759bd04ba3beada620aba41c3",
+    "papers/research_2026/README.md": "d9c116fd0873a7ddb0e4e4b3497345f67cf403f858636c7c1d06fe966563a25e",
+    "papers/research_2026/REPRODUCE.md": "db1882d0c51f2caf7d29c90aa28fca887392ea17c3523309b7ffeaead421bcab",
+    "papers/research_2026/figures/README.md": "56c5420521f67e435b5865c2c14e105553a64ad44ef5518d4ba99926cce24709",
+    "papers/research_2026/evidence/2026-11-15-visuals/README.md": "fb4421feee7c6da86de0ec68f0f0065fc61a07f4c2bc2fe14d7ac14aef7de1ad"
+  },
+  "all_previously_audited_evidence_jsons_unchanged": true,
+  "previous_evidence_manifest_sha256": "d8b2b9ba3d6735c11fad6b0c7d5a71b9da8ca703ef44ef6afa746f3dec51aa87",
+  "git_diff_whitespace_check": "passed",
+  "audit_generator_sha256": "d45fb6b27040a71c4268b9595affc98dfb29968af76dad15f4000fe7b167ad23"
+}

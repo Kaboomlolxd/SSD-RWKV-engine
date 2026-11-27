@@ -1,0 +1,2886 @@
+{
+  "scope": "one real projection for raw/LUT2; synthetic same-shape factor payload; in-RAM inputs, no SSD or fit timing",
+  "device": "cpu",
+  "cpu_lut_kernel": "native",
+  "tensor": "blocks.5.ffn.key.weight",
+  "shape": [
+    10240,
+    2560
+  ],
+  "bytes": {
+    "raw": 52428800,
+    "lut2": 6553620,
+    "grouped": 7372808,
+    "factors": 1801600
+  },
+  "factor_rank": 1110,
+  "exact_outputs": {
+    "lut2_layout": true,
+    "grouped_layout": true,
+    "factors": true,
+    "raw_view": true,
+    "cpu_lut2_kernel": true
+  },
+  "cases": {
+    "raw_tiled": {
+      "wall": {
+        "wall_ms": 29.2259999550879
+      },
+      "synchronized_stages": {
+        "upload_raw": 0.06740004755556583,
+        "layout": 30.47070000320673,
+        "dense_matvec": 2.02550005633384,
+        "wall_ms": 32.76540001388639
+      },
+      "torch_trace": {
+        "request_marker_ms": 38.1306,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 28.856900000000003,
+            "inclusive_cpu_ms": 28.8582
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 6.8069000000000015,
+            "inclusive_cpu_ms": 38.1306
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.0027999999999957,
+            "inclusive_cpu_ms": 2.0035
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_raw",
+            "calls": 1,
+            "self_cpu_ms": 0.1435,
+            "inclusive_cpu_ms": 0.15660000000000035
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.12449999999999636,
+            "inclusive_cpu_ms": 29.0601
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.09519999999999709,
+            "inclusive_cpu_ms": 2.107
+          },
+          {
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.01780000000000018,
+            "inclusive_cpu_ms": 0.01780000000000018
+          },
+          {
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.01769999999999709,
+            "inclusive_cpu_ms": 28.897899999999996
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.012400000000001455,
+            "inclusive_cpu_ms": 0.017
+          },
+          {
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.008800000000000183,
+            "inclusive_cpu_ms": 0.013100000000000363
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.008300000000002911,
+            "inclusive_cpu_ms": 2.0118000000000027
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.007399999999998727,
+            "inclusive_cpu_ms": 0.007399999999998727
+          },
+          {
+            "name": "aten::contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.006500000000003638,
+            "inclusive_cpu_ms": 28.904400000000003
+          },
+          {
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.006300000000000182,
+            "inclusive_cpu_ms": 0.009100000000000363
+          },
+          {
+            "name": "aten::empty_like",
+            "calls": 1,
+            "self_cpu_ms": 0.0055,
+            "inclusive_cpu_ms": 0.022
+          },
+          {
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.005099999999999454,
+            "inclusive_cpu_ms": 0.014199999999999819
+          },
+          {
+            "name": "aten::to",
+            "calls": 1,
+            "self_cpu_ms": 0.0045,
+            "inclusive_cpu_ms": 0.0045
+          },
+          {
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.004300000000000182,
+            "inclusive_cpu_ms": 0.004300000000000182
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 6.8069000000000015,
+            "inclusive_cpu_ms": 38.1306
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_raw",
+            "calls": 1,
+            "self_cpu_ms": 0.1435,
+            "inclusive_cpu_ms": 0.15660000000000035
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.12449999999999636,
+            "inclusive_cpu_ms": 29.0601
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.09519999999999709,
+            "inclusive_cpu_ms": 2.107
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 28.856900000000003
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.0027999999999957
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.01780000000000018
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.01769999999999709
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.012400000000001455
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_raw",
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.008800000000000183
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.008300000000002911
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.007399999999998727
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.006500000000003638
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.006300000000000182
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::empty_like",
+            "calls": 1,
+            "self_cpu_ms": 0.0055
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.005099999999999454
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_raw",
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.004300000000000182
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::resolve_conj",
+            "calls": 2,
+            "self_cpu_ms": 0.0007000000000043655
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560,
+                10240
+              ],
+              [
+                2560,
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 28.856900000000003
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.0027999999999957
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "lut2_tiled": {
+      "wall": {
+        "wall_ms": 47.71219997201115
+      },
+      "synchronized_stages": {
+        "upload_lut2": 1.7848999705165625,
+        "expand_lut2": 4.8426000867038965,
+        "layout": 28.801599983125925,
+        "dense_matvec": 2.0417000632733107,
+        "wall_ms": 37.53380000125617
+      },
+      "torch_trace": {
+        "request_marker_ms": 64.42490000000001,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "aten::copy_",
+            "calls": 3,
+            "self_cpu_ms": 52.469799999999985,
+            "inclusive_cpu_ms": 52.475199999999994
+          },
+          {
+            "name": "aten::index_select",
+            "calls": 1,
+            "self_cpu_ms": 6.4719,
+            "inclusive_cpu_ms": 6.4902999999999995
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.47380000000001,
+            "inclusive_cpu_ms": 2.474600000000006
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_lut2",
+            "calls": 1,
+            "self_cpu_ms": 1.5043000000000002,
+            "inclusive_cpu_ms": 1.5669000000000002
+          },
+          {
+            "name": "aten::empty",
+            "calls": 3,
+            "self_cpu_ms": 0.3858000000000011,
+            "inclusive_cpu_ms": 0.3858000000000011
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2673999999999869,
+            "inclusive_cpu_ms": 64.42490000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_lut2",
+            "calls": 1,
+            "self_cpu_ms": 0.23390000000000147,
+            "inclusive_cpu_ms": 9.4593
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.19370000000000437,
+            "inclusive_cpu_ms": 50.520100000000006
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.12770000000000437,
+            "inclusive_cpu_ms": 2.611200000000004
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.09050000000000011,
+            "inclusive_cpu_ms": 0.09050000000000011
+          },
+          {
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.05370000000001164,
+            "inclusive_cpu_ms": 50.2928
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 2,
+            "self_cpu_ms": 0.04070000000000096,
+            "inclusive_cpu_ms": 2.7485
+          },
+          {
+            "name": "aten::to",
+            "calls": 5,
+            "self_cpu_ms": 0.021799999999995066,
+            "inclusive_cpu_ms": 2.7702999999999953
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.012099999999998544,
+            "inclusive_cpu_ms": 0.016400000000001455
+          },
+          {
+            "name": "aten::flatten",
+            "calls": 1,
+            "self_cpu_ms": 0.011100000000000363,
+            "inclusive_cpu_ms": 0.016100000000000364
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 5,
+            "self_cpu_ms": 0.010600000000004911,
+            "inclusive_cpu_ms": 0.010600000000004911
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.00889999999999418,
+            "inclusive_cpu_ms": 2.4835
+          },
+          {
+            "name": "aten::select",
+            "calls": 2,
+            "self_cpu_ms": 0.00849999999999909,
+            "inclusive_cpu_ms": 0.011299999999999272
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2673999999999869,
+            "inclusive_cpu_ms": 64.42490000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_lut2",
+            "calls": 1,
+            "self_cpu_ms": 1.5043000000000002,
+            "inclusive_cpu_ms": 1.5669000000000002
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_lut2",
+            "calls": 1,
+            "self_cpu_ms": 0.23390000000000147,
+            "inclusive_cpu_ms": 9.4593
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.19370000000000437,
+            "inclusive_cpu_ms": 50.520100000000006
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.12770000000000437,
+            "inclusive_cpu_ms": 2.611200000000004
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 49.85249999999999
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::index_select",
+            "calls": 1,
+            "self_cpu_ms": 6.4719
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 2.6002999999999994
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.47380000000001
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.3787000000000007
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.08170000000000005
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.05370000000001164
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.02280000000000109
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.017899999999999864
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 0.017
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::to",
+            "calls": 3,
+            "self_cpu_ms": 0.012399999999999977
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.012099999999998544
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::flatten",
+            "calls": 1,
+            "self_cpu_ms": 0.011100000000000363
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.00889999999999418
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.008800000000000068
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::select",
+            "calls": 2,
+            "self_cpu_ms": 0.00849999999999909
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.008
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::empty_like",
+            "calls": 1,
+            "self_cpu_ms": 0.007899999999997817
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560,
+                10240
+              ],
+              [
+                2560,
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 49.85249999999999
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                6553600
+              ],
+              [
+                6553600
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.6002999999999994
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.47380000000001
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                256,
+                4
+              ],
+              [
+                256,
+                4
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.017
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "lut2_view": {
+      "wall": {
+        "wall_ms": 8.17679997999221
+      },
+      "synchronized_stages": {
+        "upload_lut2": 1.4681000029668212,
+        "expand_lut2": 4.540099995210767,
+        "layout": 0.036499928683042526,
+        "dense_matvec": 1.2790999608114362,
+        "wall_ms": 7.306600105948746
+      },
+      "torch_trace": {
+        "request_marker_ms": 7.6511000000000005,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "aten::index_select",
+            "calls": 1,
+            "self_cpu_ms": 3.5229,
+            "inclusive_cpu_ms": 3.5369
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_lut2",
+            "calls": 1,
+            "self_cpu_ms": 1.5118999999999998,
+            "inclusive_cpu_ms": 1.5675999999999999
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.4006000000000003,
+            "inclusive_cpu_ms": 1.4012000000000007
+          },
+          {
+            "name": "aten::copy_",
+            "calls": 2,
+            "self_cpu_ms": 0.6692000000000001,
+            "inclusive_cpu_ms": 0.6692000000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_lut2",
+            "calls": 1,
+            "self_cpu_ms": 0.18180000000000018,
+            "inclusive_cpu_ms": 4.4287
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.1403000000000011,
+            "inclusive_cpu_ms": 7.6511000000000005
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.04869999999999982,
+            "inclusive_cpu_ms": 0.058699999999999815
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.047100000000000364,
+            "inclusive_cpu_ms": 1.4558000000000002
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 2,
+            "self_cpu_ms": 0.030799999999999727,
+            "inclusive_cpu_ms": 0.7233999999999998
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.023399999999999976,
+            "inclusive_cpu_ms": 0.023399999999999976
+          },
+          {
+            "name": "aten::to",
+            "calls": 5,
+            "self_cpu_ms": 0.017000000000000227,
+            "inclusive_cpu_ms": 0.7404000000000001
+          },
+          {
+            "name": "aten::flatten",
+            "calls": 1,
+            "self_cpu_ms": 0.01050000000000091,
+            "inclusive_cpu_ms": 0.015600000000000364
+          },
+          {
+            "name": "aten::select",
+            "calls": 2,
+            "self_cpu_ms": 0.007599999999999909,
+            "inclusive_cpu_ms": 0.01
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.007499999999999091,
+            "inclusive_cpu_ms": 1.4086999999999998
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 5,
+            "self_cpu_ms": 0.005900000000000091,
+            "inclusive_cpu_ms": 0.005900000000000091
+          },
+          {
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.0058999999999996364,
+            "inclusive_cpu_ms": 0.0058999999999996364
+          },
+          {
+            "name": "aten::slice",
+            "calls": 1,
+            "self_cpu_ms": 0.005,
+            "inclusive_cpu_ms": 0.006699999999999818
+          },
+          {
+            "name": "aten::lift_fresh",
+            "calls": 2,
+            "self_cpu_ms": 0.004200000000000046,
+            "inclusive_cpu_ms": 0.004200000000000046
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.1403000000000011,
+            "inclusive_cpu_ms": 7.6511000000000005
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_lut2",
+            "calls": 1,
+            "self_cpu_ms": 1.5118999999999998,
+            "inclusive_cpu_ms": 1.5675999999999999
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_lut2",
+            "calls": 1,
+            "self_cpu_ms": 0.18180000000000018,
+            "inclusive_cpu_ms": 4.4287
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.04869999999999982,
+            "inclusive_cpu_ms": 0.058699999999999815
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.047100000000000364,
+            "inclusive_cpu_ms": 1.4558000000000002
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::index_select",
+            "calls": 1,
+            "self_cpu_ms": 3.5229
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.4006000000000003
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 0.6518000000000002
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 0.017399999999999978
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.015799999999999727
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.015
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.0135
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::flatten",
+            "calls": 1,
+            "self_cpu_ms": 0.01050000000000091
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.009899999999999977
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::to",
+            "calls": 3,
+            "self_cpu_ms": 0.009200000000000045
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::select",
+            "calls": 2,
+            "self_cpu_ms": 0.007599999999999909
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.007499999999999091
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.0058999999999996364
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::slice",
+            "calls": 1,
+            "self_cpu_ms": 0.005
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::to",
+            "calls": 1,
+            "self_cpu_ms": 0.004300000000000182
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::lift_fresh",
+            "calls": 2,
+            "self_cpu_ms": 0.004200000000000046
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::as_strided",
+            "calls": 3,
+            "self_cpu_ms": 0.004099999999999909
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::empty",
+            "calls": 1,
+            "self_cpu_ms": 0.004
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 1.4006000000000003
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_lut2",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                6553600
+              ],
+              [
+                6553600
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.6518000000000002
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_lut2",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                256,
+                4
+              ],
+              [
+                256,
+                4
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.017399999999999978
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "grouped_old_layout": {
+      "wall": {
+        "wall_ms": 261.52950001414865
+      },
+      "synchronized_stages": {
+        "grouped_decode": 177.19099996611476,
+        "old_extra_contiguous": 24.049100000411272,
+        "layout": 44.52689993195236,
+        "dense_matvec": 1.980000059120357,
+        "wall_ms": 252.48430005740374
+      },
+      "torch_trace": {
+        "request_marker_ms": 280.91429999999997,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "rwkv_ssd::packed_grouped_decode",
+            "calls": 1,
+            "self_cpu_ms": 179.4234,
+            "inclusive_cpu_ms": 183.25509999999997
+          },
+          {
+            "name": "aten::copy_",
+            "calls": 3,
+            "self_cpu_ms": 91.06820000000002,
+            "inclusive_cpu_ms": 91.07229999999998
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 7.3461000000000345,
+            "inclusive_cpu_ms": 280.91429999999997
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.1763000000000465,
+            "inclusive_cpu_ms": 2.1772999999999882
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.25970000000001164,
+            "inclusive_cpu_ms": 52.31170000000001
+          },
+          {
+            "name": "aten::empty",
+            "calls": 4,
+            "self_cpu_ms": 0.16679999999998835,
+            "inclusive_cpu_ms": 0.16679999999998835
+          },
+          {
+            "name": "rwkv_ssd::packed_old_extra_contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.13760000000000583,
+            "inclusive_cpu_ms": 35.71410000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.10020000000001164,
+            "inclusive_cpu_ms": 2.2872999999999886
+          },
+          {
+            "name": "aten::clone",
+            "calls": 2,
+            "self_cpu_ms": 0.06320000000001164,
+            "inclusive_cpu_ms": 87.5721
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.027299999999988358,
+            "inclusive_cpu_ms": 0.027299999999988358
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.020900000000023282,
+            "inclusive_cpu_ms": 3.7877000000000116
+          },
+          {
+            "name": "aten::transpose",
+            "calls": 2,
+            "self_cpu_ms": 0.02089999999999418,
+            "inclusive_cpu_ms": 0.031199999999982537
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 3,
+            "self_cpu_ms": 0.014599999999976717,
+            "inclusive_cpu_ms": 0.014599999999976717
+          },
+          {
+            "name": "aten::reshape",
+            "calls": 2,
+            "self_cpu_ms": 0.013700000000040746,
+            "inclusive_cpu_ms": 0.02560000000000582
+          },
+          {
+            "name": "aten::empty_like",
+            "calls": 2,
+            "self_cpu_ms": 0.013399999999994179,
+            "inclusive_cpu_ms": 0.1761000000000058
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.01220000000001164,
+            "inclusive_cpu_ms": 0.0165
+          },
+          {
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.011899999999965076,
+            "inclusive_cpu_ms": 0.011899999999965076
+          },
+          {
+            "name": "aten::contiguous",
+            "calls": 2,
+            "self_cpu_ms": 0.011599999999976717,
+            "inclusive_cpu_ms": 87.58369999999998
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 7.3461000000000345,
+            "inclusive_cpu_ms": 280.91429999999997
+          },
+          {
+            "name": "rwkv_ssd::packed_grouped_decode",
+            "calls": 1,
+            "self_cpu_ms": 179.4234,
+            "inclusive_cpu_ms": 183.25509999999997
+          },
+          {
+            "name": "rwkv_ssd::packed_old_extra_contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.13760000000000583,
+            "inclusive_cpu_ms": 35.71410000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.25970000000001164,
+            "inclusive_cpu_ms": 52.31170000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.10020000000001164,
+            "inclusive_cpu_ms": 2.2872999999999886
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 51.811200000000014
+          },
+          {
+            "stage": "rwkv_ssd::packed_old_extra_contiguous",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 35.5175
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 3.7395
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.1763000000000465
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.14120000000001165
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.04320000000001164
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.027299999999988358
+          },
+          {
+            "stage": "rwkv_ssd::packed_old_extra_contiguous",
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.025599999999976718
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.020900000000023282
+          },
+          {
+            "stage": "rwkv_ssd::packed_old_extra_contiguous",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.02
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.014
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::reshape",
+            "calls": 2,
+            "self_cpu_ms": 0.013700000000040746
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.01220000000001164
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.011899999999965076
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.010799999999988359
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.009799999999988358
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.007800000000017462
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.006899999999994179
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560,
+                10240
+              ],
+              [
+                2560,
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 51.811200000000014
+          },
+          {
+            "stage": "rwkv_ssd::packed_old_extra_contiguous",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240,
+                2560
+              ],
+              [
+                10240,
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 35.5175
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240,
+                2560
+              ],
+              [
+                10240,
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 3.7395
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.1763000000000465
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "grouped": {
+      "wall": {
+        "wall_ms": 181.0291000874713
+      },
+      "synchronized_stages": {
+        "grouped_decode": 181.38490000274032,
+        "layout": 0.02719997428357601,
+        "dense_matvec": 2.1388999884948134,
+        "wall_ms": 183.42809996102005
+      },
+      "torch_trace": {
+        "request_marker_ms": 174.30620000000002,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "rwkv_ssd::packed_grouped_decode",
+            "calls": 1,
+            "self_cpu_ms": 168.35750000000004,
+            "inclusive_cpu_ms": 171.2281
+          },
+          {
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 2.7946999999999824,
+            "inclusive_cpu_ms": 2.7946999999999824
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.4543999999999944,
+            "inclusive_cpu_ms": 2.4557999999999884
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.35739999999999417,
+            "inclusive_cpu_ms": 174.30620000000002
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.11689999999999418,
+            "inclusive_cpu_ms": 0.13810000000000583
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.11579999999998836,
+            "inclusive_cpu_ms": 2.582600000000006
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.015900000000023284,
+            "inclusive_cpu_ms": 2.8252999999999884
+          },
+          {
+            "name": "aten::transpose",
+            "calls": 2,
+            "self_cpu_ms": 0.014899999999965075,
+            "inclusive_cpu_ms": 0.021999999999970897
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.014699999999982538,
+            "inclusive_cpu_ms": 0.014699999999982538
+          },
+          {
+            "name": "aten::reshape",
+            "calls": 2,
+            "self_cpu_ms": 0.014099999999976716,
+            "inclusive_cpu_ms": 0.027099999999976716
+          },
+          {
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.013,
+            "inclusive_cpu_ms": 0.013
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.011000000000029105,
+            "inclusive_cpu_ms": 2.4668000000000174
+          },
+          {
+            "name": "aten::to",
+            "calls": 2,
+            "self_cpu_ms": 0.009900000000023283,
+            "inclusive_cpu_ms": 2.8352000000000115
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 3,
+            "self_cpu_ms": 0.007600000000005821,
+            "inclusive_cpu_ms": 0.007600000000005821
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.005,
+            "inclusive_cpu_ms": 0.0055
+          },
+          {
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.004900000000023283,
+            "inclusive_cpu_ms": 0.015700000000011642
+          },
+          {
+            "name": "aten::lift_fresh",
+            "calls": 1,
+            "self_cpu_ms": 0.0023999999999941794,
+            "inclusive_cpu_ms": 0.0023999999999941794
+          },
+          {
+            "name": "aten::resolve_conj",
+            "calls": 3,
+            "self_cpu_ms": 0.0013999999999941793,
+            "inclusive_cpu_ms": 0.0013999999999941793
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.35739999999999417,
+            "inclusive_cpu_ms": 174.30620000000002
+          },
+          {
+            "name": "rwkv_ssd::packed_grouped_decode",
+            "calls": 1,
+            "self_cpu_ms": 168.35750000000004,
+            "inclusive_cpu_ms": 171.2281
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.11689999999999418,
+            "inclusive_cpu_ms": 0.13810000000000583
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.11579999999998836,
+            "inclusive_cpu_ms": 2.582600000000006
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 2.7946999999999824
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 2.4543999999999944
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.015900000000023284
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.014699999999982538
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::reshape",
+            "calls": 2,
+            "self_cpu_ms": 0.014099999999976716
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::view",
+            "calls": 2,
+            "self_cpu_ms": 0.013
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.011000000000029105
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.0075999999999767165
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.007299999999988358
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.005
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.004900000000023283
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::to",
+            "calls": 1,
+            "self_cpu_ms": 0.004600000000005821
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::as_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.0038999999999941794
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.0037000000000116415
+          },
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::lift_fresh",
+            "calls": 1,
+            "self_cpu_ms": 0.0023999999999941794
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::resolve_conj",
+            "calls": 3,
+            "self_cpu_ms": 0.0013999999999941793
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_grouped_decode",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240,
+                2560
+              ],
+              [
+                10240,
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.7946999999999824
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.4543999999999944
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "factor_cpu": {
+      "wall": {
+        "wall_ms": 66.80660007987171
+      },
+      "synchronized_stages": {
+        "expand_factors_cpu": 73.29110009595752,
+        "upload_expanded_factors": 0.02220005262643099,
+        "factor_matvecs": 1.3553999597206712,
+        "wall_ms": 74.5052999118343
+      },
+      "torch_trace": {
+        "request_marker_ms": 69.98780000000001,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "rwkv_ssd::packed_expand_factors_cpu",
+            "calls": 1,
+            "self_cpu_ms": 27.46320000000001,
+            "inclusive_cpu_ms": 67.886
+          },
+          {
+            "name": "aten::mul",
+            "calls": 3,
+            "self_cpu_ms": 20.431499999999996,
+            "inclusive_cpu_ms": 20.431499999999996
+          },
+          {
+            "name": "aten::copy_",
+            "calls": 6,
+            "self_cpu_ms": 19.656799999999997,
+            "inclusive_cpu_ms": 19.657899999999994
+          },
+          {
+            "name": "aten::mm",
+            "calls": 2,
+            "self_cpu_ms": 1.6499000000000088,
+            "inclusive_cpu_ms": 1.6522000000000117
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2168000000000029,
+            "inclusive_cpu_ms": 69.98780000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_factor_matvecs",
+            "calls": 1,
+            "self_cpu_ms": 0.14339999999999417,
+            "inclusive_cpu_ms": 1.811
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 5,
+            "self_cpu_ms": 0.12199999999999273,
+            "inclusive_cpu_ms": 0.12199999999999273
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_expanded_factors",
+            "calls": 1,
+            "self_cpu_ms": 0.06919999999999708,
+            "inclusive_cpu_ms": 0.074
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 5,
+            "self_cpu_ms": 0.06900000000000728,
+            "inclusive_cpu_ms": 2.5507999999999957
+          },
+          {
+            "name": "aten::to",
+            "calls": 12,
+            "self_cpu_ms": 0.04260000000002037,
+            "inclusive_cpu_ms": 2.593400000000016
+          },
+          {
+            "name": "aten::numpy_T",
+            "calls": 1,
+            "self_cpu_ms": 0.0255,
+            "inclusive_cpu_ms": 0.037599999999998544
+          },
+          {
+            "name": "aten::unsqueeze",
+            "calls": 2,
+            "self_cpu_ms": 0.01720000000000073,
+            "inclusive_cpu_ms": 0.02579999999999927
+          },
+          {
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.0155,
+            "inclusive_cpu_ms": 0.0155
+          },
+          {
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.01480000000000291,
+            "inclusive_cpu_ms": 17.3318
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 3,
+            "self_cpu_ms": 0.01269999999999709,
+            "inclusive_cpu_ms": 0.01269999999999709
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 2,
+            "self_cpu_ms": 0.012499999999985448,
+            "inclusive_cpu_ms": 1.6646999999999972
+          },
+          {
+            "name": "aten::permute",
+            "calls": 1,
+            "self_cpu_ms": 0.008,
+            "inclusive_cpu_ms": 0.012099999999998544
+          },
+          {
+            "name": "aten::lift_fresh",
+            "calls": 2,
+            "self_cpu_ms": 0.0072000000000007275,
+            "inclusive_cpu_ms": 0.0072000000000007275
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2168000000000029,
+            "inclusive_cpu_ms": 69.98780000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_factors_cpu",
+            "calls": 1,
+            "self_cpu_ms": 27.46320000000001,
+            "inclusive_cpu_ms": 67.886
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_expanded_factors",
+            "calls": 1,
+            "self_cpu_ms": 0.06919999999999708,
+            "inclusive_cpu_ms": 0.074
+          },
+          {
+            "name": "rwkv_ssd::packed_factor_matvecs",
+            "calls": 1,
+            "self_cpu_ms": 0.14339999999999417,
+            "inclusive_cpu_ms": 1.811
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::mul",
+            "calls": 3,
+            "self_cpu_ms": 20.431499999999996
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "calls": 6,
+            "self_cpu_ms": 19.656799999999997
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "calls": 2,
+            "self_cpu_ms": 1.6499000000000088
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::empty_strided",
+            "calls": 5,
+            "self_cpu_ms": 0.12199999999999273
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::_to_copy",
+            "calls": 5,
+            "self_cpu_ms": 0.06900000000000728
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::to",
+            "calls": 7,
+            "self_cpu_ms": 0.03230000000000291
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::numpy_T",
+            "calls": 1,
+            "self_cpu_ms": 0.0255
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::unsqueeze",
+            "calls": 2,
+            "self_cpu_ms": 0.01720000000000073
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::empty",
+            "calls": 2,
+            "self_cpu_ms": 0.0155
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.01480000000000291
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::as_strided",
+            "calls": 3,
+            "self_cpu_ms": 0.01269999999999709
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::matmul",
+            "calls": 2,
+            "self_cpu_ms": 0.012499999999985448
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::permute",
+            "calls": 1,
+            "self_cpu_ms": 0.008
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::lift_fresh",
+            "calls": 2,
+            "self_cpu_ms": 0.0072000000000007275
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::contiguous",
+            "calls": 1,
+            "self_cpu_ms": 0.005799999999995634
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_expanded_factors",
+            "name": "aten::to",
+            "calls": 2,
+            "self_cpu_ms": 0.0048000000000029104
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::empty_like",
+            "calls": 1,
+            "self_cpu_ms": 0.0045
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::to",
+            "calls": 2,
+            "self_cpu_ms": 0.002900000000008731
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                1110,
+                10240
+              ],
+              [
+                1110,
+                10240
+              ],
+              []
+            ],
+            "calls": 2,
+            "time_kind": "host_self",
+            "sum_ms": 19.304800000000004
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                1110
+              ],
+              [
+                1110,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 1.1269000000000087
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                1110
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.523
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560,
+                1110
+              ],
+              [
+                2560,
+                1110
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.32579999999999565
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240
+              ],
+              [
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.021599999999998544
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560
+              ],
+              [
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.0027000000000007274
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_cpu",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                1110
+              ],
+              [
+                1110
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.0018999999999978173
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "factor_device": {
+      "wall": {
+        "wall_ms": 18.830799963325262
+      },
+      "synchronized_stages": {
+        "upload_factor_bits": 0.5186999915167689,
+        "expand_factors_device": 15.087499981746078,
+        "factor_matvecs": 1.7455000197514892,
+        "wall_ms": 17.11849996354431
+      },
+      "torch_trace": {
+        "request_marker_ms": 24.4035,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "aten::copy_",
+            "calls": 5,
+            "self_cpu_ms": 16.589699999999997,
+            "inclusive_cpu_ms": 16.5913
+          },
+          {
+            "name": "aten::mul",
+            "calls": 2,
+            "self_cpu_ms": 2.2331999999999996,
+            "inclusive_cpu_ms": 2.2331999999999996
+          },
+          {
+            "name": "aten::mm",
+            "calls": 2,
+            "self_cpu_ms": 2.096900000000005,
+            "inclusive_cpu_ms": 2.098400000000005
+          },
+          {
+            "name": "aten::index_select",
+            "calls": 2,
+            "self_cpu_ms": 1.4559999999999993,
+            "inclusive_cpu_ms": 1.4938999999999993
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_factor_bits",
+            "calls": 1,
+            "self_cpu_ms": 0.7169000000000003,
+            "inclusive_cpu_ms": 0.8038
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_factors_device",
+            "calls": 1,
+            "self_cpu_ms": 0.49390000000000145,
+            "inclusive_cpu_ms": 21.1331
+          },
+          {
+            "name": "rwkv_ssd::packed_factor_matvecs",
+            "calls": 1,
+            "self_cpu_ms": 0.20020000000000437,
+            "inclusive_cpu_ms": 2.320800000000003
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.14579999999999926,
+            "inclusive_cpu_ms": 24.4035
+          },
+          {
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.14279999999999926,
+            "inclusive_cpu_ms": 16.452099999999998
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 9,
+            "self_cpu_ms": 0.05490000000000032,
+            "inclusive_cpu_ms": 0.05490000000000032
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 4,
+            "self_cpu_ms": 0.04699999999999932,
+            "inclusive_cpu_ms": 0.38159999999999966
+          },
+          {
+            "name": "aten::empty",
+            "calls": 4,
+            "self_cpu_ms": 0.028999999999999772,
+            "inclusive_cpu_ms": 0.028999999999999772
+          },
+          {
+            "name": "aten::to",
+            "calls": 9,
+            "self_cpu_ms": 0.028100000000001957,
+            "inclusive_cpu_ms": 0.4097000000000016
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 4,
+            "self_cpu_ms": 0.02640000000000009,
+            "inclusive_cpu_ms": 0.02640000000000009
+          },
+          {
+            "name": "aten::flatten",
+            "calls": 2,
+            "self_cpu_ms": 0.02280000000000018,
+            "inclusive_cpu_ms": 0.03369999999999936
+          },
+          {
+            "name": "aten::select",
+            "calls": 4,
+            "self_cpu_ms": 0.02180000000000018,
+            "inclusive_cpu_ms": 0.028400000000000317
+          },
+          {
+            "name": "aten::view",
+            "calls": 4,
+            "self_cpu_ms": 0.01849999999999909,
+            "inclusive_cpu_ms": 0.01849999999999909
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 2,
+            "self_cpu_ms": 0.017999999999992723,
+            "inclusive_cpu_ms": 2.116399999999998
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.14579999999999926,
+            "inclusive_cpu_ms": 24.4035
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_factor_bits",
+            "calls": 1,
+            "self_cpu_ms": 0.7169000000000003,
+            "inclusive_cpu_ms": 0.8038
+          },
+          {
+            "name": "rwkv_ssd::packed_expand_factors_device",
+            "calls": 1,
+            "self_cpu_ms": 0.49390000000000145,
+            "inclusive_cpu_ms": 21.1331
+          },
+          {
+            "name": "rwkv_ssd::packed_factor_matvecs",
+            "calls": 1,
+            "self_cpu_ms": 0.20020000000000437,
+            "inclusive_cpu_ms": 2.320800000000003
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::copy_",
+            "calls": 3,
+            "self_cpu_ms": 16.548899999999996
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::mul",
+            "calls": 2,
+            "self_cpu_ms": 2.2331999999999996
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "calls": 2,
+            "self_cpu_ms": 2.096900000000005
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::index_select",
+            "calls": 2,
+            "self_cpu_ms": 1.4559999999999993
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::clone",
+            "calls": 1,
+            "self_cpu_ms": 0.14279999999999926
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::as_strided",
+            "calls": 9,
+            "self_cpu_ms": 0.05490000000000032
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_factor_bits",
+            "name": "aten::copy_",
+            "calls": 2,
+            "self_cpu_ms": 0.040799999999999954
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::empty",
+            "calls": 4,
+            "self_cpu_ms": 0.028999999999999772
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::_to_copy",
+            "calls": 2,
+            "self_cpu_ms": 0.024899999999999638
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::flatten",
+            "calls": 2,
+            "self_cpu_ms": 0.02280000000000018
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_factor_bits",
+            "name": "aten::_to_copy",
+            "calls": 2,
+            "self_cpu_ms": 0.022099999999999682
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::select",
+            "calls": 4,
+            "self_cpu_ms": 0.02180000000000018
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::view",
+            "calls": 4,
+            "self_cpu_ms": 0.01849999999999909
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::matmul",
+            "calls": 2,
+            "self_cpu_ms": 0.017999999999992723
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::empty_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.015299999999999954
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::numpy_T",
+            "calls": 1,
+            "self_cpu_ms": 0.014
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::slice",
+            "calls": 2,
+            "self_cpu_ms": 0.012400000000000092
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_factor_bits",
+            "name": "aten::empty_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.011100000000000136
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                1110,
+                10240
+              ],
+              [
+                1110,
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 16.281499999999998
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                1110
+              ],
+              [
+                1110,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 1.1599000000000015
+          },
+          {
+            "stage": "rwkv_ssd::packed_factor_matvecs",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                1110
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.9370000000000036
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                1420800
+              ],
+              [
+                1420800
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.13520000000000026
+          },
+          {
+            "stage": "rwkv_ssd::packed_expand_factors_device",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                355200
+              ],
+              [
+                355200
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.13220000000000004
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_factor_bits",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240
+              ],
+              [
+                10240
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.03489999999999986
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_factor_bits",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                2560
+              ],
+              [
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 0.005900000000000091
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "raw_view": {
+      "wall": {
+        "wall_ms": 1.3464000076055527
+      },
+      "synchronized_stages": {
+        "upload_raw": 0.050900038331747055,
+        "layout": 0.017600017599761486,
+        "dense_matvec": 1.0124000255018473,
+        "wall_ms": 1.0714000090956688
+      },
+      "torch_trace": {
+        "request_marker_ms": 1.758,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.3132000000000004,
+            "inclusive_cpu_ms": 1.3143000000000002
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_raw",
+            "calls": 1,
+            "self_cpu_ms": 0.13789999999999997,
+            "inclusive_cpu_ms": 0.15239999999999998
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.13459999999999991,
+            "inclusive_cpu_ms": 1.758
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.08620000000000004,
+            "inclusive_cpu_ms": 1.4143000000000001
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.0355,
+            "inclusive_cpu_ms": 0.05670000000000004
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.013799999999999955,
+            "inclusive_cpu_ms": 1.3281
+          },
+          {
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.007800000000000068,
+            "inclusive_cpu_ms": 0.0145
+          },
+          {
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.007100000000000023,
+            "inclusive_cpu_ms": 0.011
+          },
+          {
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.006699999999999932,
+            "inclusive_cpu_ms": 0.006699999999999932
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.004899999999999864,
+            "inclusive_cpu_ms": 0.0057999999999999545
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.004800000000000068,
+            "inclusive_cpu_ms": 0.004800000000000068
+          },
+          {
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.004400000000000091,
+            "inclusive_cpu_ms": 0.01540000000000009
+          },
+          {
+            "name": "aten::to",
+            "calls": 1,
+            "self_cpu_ms": 0.004300000000000182,
+            "inclusive_cpu_ms": 0.004300000000000182
+          },
+          {
+            "name": "aten::resolve_conj",
+            "calls": 2,
+            "self_cpu_ms": 0.0011000000000000228,
+            "inclusive_cpu_ms": 0.0011000000000000228
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.13459999999999991,
+            "inclusive_cpu_ms": 1.758
+          },
+          {
+            "name": "rwkv_ssd::packed_upload_raw",
+            "calls": 1,
+            "self_cpu_ms": 0.13789999999999997,
+            "inclusive_cpu_ms": 0.15239999999999998
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.0355,
+            "inclusive_cpu_ms": 0.05670000000000004
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.08620000000000004,
+            "inclusive_cpu_ms": 1.4143000000000001
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.3132000000000004
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.013799999999999955
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_raw",
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.007800000000000068
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.007100000000000023
+          },
+          {
+            "stage": "rwkv_ssd::packed_upload_raw",
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.006699999999999932
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.004899999999999864
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.004800000000000068
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.004400000000000091
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::resolve_conj",
+            "calls": 2,
+            "self_cpu_ms": 0.0011000000000000228
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 1.3132000000000004
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    },
+    "lut2_cpu_native": {
+      "wall": {
+        "wall_ms": 35.567999933846295
+      },
+      "synchronized_stages": {
+        "native_cpu_lut2": 33.437500009313226,
+        "layout": 0.03620004281401634,
+        "dense_matvec": 1.2435000389814377,
+        "wall_ms": 34.80319993104786
+      },
+      "torch_trace": {
+        "request_marker_ms": 34.3145,
+        "device_events": 0,
+        "device_active_union_ms": null,
+        "device_busy_union_by_category_ms": {},
+        "top_device_events": [],
+        "top_device_attributions": [],
+        "top_host_ops": [
+          {
+            "name": "rwkv_ssd::packed_native_cpu_lut2",
+            "calls": 1,
+            "self_cpu_ms": 29.404199999999996,
+            "inclusive_cpu_ms": 32.472699999999996
+          },
+          {
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 2.9975999999999985,
+            "inclusive_cpu_ms": 2.9975999999999985
+          },
+          {
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.3172000000000044,
+            "inclusive_cpu_ms": 1.3180999999999985
+          },
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2285,
+            "inclusive_cpu_ms": 34.3145
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.17519999999999708,
+            "inclusive_cpu_ms": 1.5065999999999986
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.07690000000000873,
+            "inclusive_cpu_ms": 0.10670000000000436
+          },
+          {
+            "name": "aten::to",
+            "calls": 2,
+            "self_cpu_ms": 0.031,
+            "inclusive_cpu_ms": 3.077200000000001
+          },
+          {
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.025400000000001456,
+            "inclusive_cpu_ms": 3.0462000000000007
+          },
+          {
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.023200000000000727,
+            "inclusive_cpu_ms": 0.023200000000000727
+          },
+          {
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.01330000000000291,
+            "inclusive_cpu_ms": 1.3314000000000015
+          },
+          {
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.011199999999997089,
+            "inclusive_cpu_ms": 0.018099999999998544
+          },
+          {
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.007799999999995634,
+            "inclusive_cpu_ms": 0.007799999999995634
+          },
+          {
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.006299999999995635,
+            "inclusive_cpu_ms": 0.02439999999999418
+          },
+          {
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.005900000000001455,
+            "inclusive_cpu_ms": 0.005900000000001455
+          },
+          {
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.005799999999999273,
+            "inclusive_cpu_ms": 0.011700000000000727
+          },
+          {
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.004500000000007276,
+            "inclusive_cpu_ms": 0.005400000000001455
+          },
+          {
+            "name": "aten::lift_fresh",
+            "calls": 1,
+            "self_cpu_ms": 0.0035,
+            "inclusive_cpu_ms": 0.0035
+          },
+          {
+            "name": "aten::resolve_conj",
+            "calls": 2,
+            "self_cpu_ms": 0.0008999999999941792,
+            "inclusive_cpu_ms": 0.0008999999999941792
+          }
+        ],
+        "engine_markers": [
+          {
+            "name": "rwkv_ssd::request",
+            "calls": 1,
+            "self_cpu_ms": 0.2285,
+            "inclusive_cpu_ms": 34.3145
+          },
+          {
+            "name": "rwkv_ssd::packed_native_cpu_lut2",
+            "calls": 1,
+            "self_cpu_ms": 29.404199999999996,
+            "inclusive_cpu_ms": 32.472699999999996
+          },
+          {
+            "name": "rwkv_ssd::packed_layout",
+            "calls": 1,
+            "self_cpu_ms": 0.07690000000000873,
+            "inclusive_cpu_ms": 0.10670000000000436
+          },
+          {
+            "name": "rwkv_ssd::packed_dense_matvec",
+            "calls": 1,
+            "self_cpu_ms": 0.17519999999999708,
+            "inclusive_cpu_ms": 1.5065999999999986
+          }
+        ],
+        "host_wait_ops": [],
+        "top_host_ops_by_engine_stage": [
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::copy_",
+            "calls": 1,
+            "self_cpu_ms": 2.9975999999999985
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "calls": 1,
+            "self_cpu_ms": 1.3172000000000044
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::_to_copy",
+            "calls": 1,
+            "self_cpu_ms": 0.025400000000001456
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::empty_strided",
+            "calls": 1,
+            "self_cpu_ms": 0.023200000000000727
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::matmul",
+            "calls": 1,
+            "self_cpu_ms": 0.01330000000000291
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::transpose",
+            "calls": 1,
+            "self_cpu_ms": 0.011199999999997089
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::as_strided",
+            "calls": 2,
+            "self_cpu_ms": 0.007799999999995634
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::to",
+            "calls": 1,
+            "self_cpu_ms": 0.007099999999998545
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::t",
+            "calls": 1,
+            "self_cpu_ms": 0.006299999999995635
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::view",
+            "calls": 1,
+            "self_cpu_ms": 0.005900000000001455
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::reshape",
+            "calls": 1,
+            "self_cpu_ms": 0.005799999999999273
+          },
+          {
+            "stage": "rwkv_ssd::packed_layout",
+            "name": "aten::squeeze",
+            "calls": 1,
+            "self_cpu_ms": 0.004500000000007276
+          },
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::lift_fresh",
+            "calls": 1,
+            "self_cpu_ms": 0.0035
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::resolve_conj",
+            "calls": 2,
+            "self_cpu_ms": 0.0008999999999941792
+          }
+        ],
+        "hot_input_shapes": [
+          {
+            "stage": "rwkv_ssd::packed_native_cpu_lut2",
+            "name": "aten::copy_",
+            "input_shapes": [
+              [
+                10240,
+                2560
+              ],
+              [
+                10240,
+                2560
+              ],
+              []
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 2.9975999999999985
+          },
+          {
+            "stage": "rwkv_ssd::packed_dense_matvec",
+            "name": "aten::mm",
+            "input_shapes": [
+              [
+                1,
+                2560
+              ],
+              [
+                2560,
+                10240
+              ]
+            ],
+            "calls": 1,
+            "time_kind": "host_self",
+            "sum_ms": 1.3172000000000044
+          }
+        ],
+        "device_event_counts": {},
+        "device_no_recorded_activity_ms": null
+      }
+    }
+  }
+}

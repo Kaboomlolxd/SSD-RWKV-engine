@@ -43,7 +43,7 @@ They are **not the same code path** (pack decode+promote vs direct checkpoint lo
 | Aspect | Status |
 |--------|--------|
 | **Engine path** | Historical LUT2 requests auto-resolve to `trinity_grouped_0.1b`; explicit LUT2 requires a separately rebuilt pack |
-| **Compact path** | Mixed `scale_u8_grouped` g256 (326 large tensors) plus dense BF16 vectors (76 tensors); about 189 MiB for the checked-in 0.1B pack |
+| **Compact path** | Mixed `scale_u8_grouped` g256 (326 large tensors) plus dense BF16 vectors (76 tensors); about 189 MiB for the 0.1B pack used in the benchmark |
 | **Correctness path** | `trinity_safe_0.1b` reference / other certified FP16/BF16 pack with resident-vs-streaming parity |
 | **Quality boundary** | Corrected mixed grouped g256 passes the current short real-model resident-vs-streaming greedy parity gate with fused decode off/on |
 | **tok/s** | Compact-pack measurements are useful for engineering; production claims must identify the selected pack and evidence |

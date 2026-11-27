@@ -1,0 +1,100 @@
+{
+  "protocol_sha256": "cca8cb17c4142c5dd7f70c096a5f6ced2f7d2d341e2584d584a820f0e0a18e15",
+  "rows": [
+    {
+      "prompt_index": 0,
+      "prompt": "Name two differences between temperature and pressure.",
+      "tokens_equal": true,
+      "historical_exact": {
+        "windows": true,
+        "fedora": true
+      },
+      "logits": {
+        "count": 65536,
+        "max_abs": 0.009716033935546875,
+        "rms": 0.0021029771394194237,
+        "relative_l2": 0.00015335349556154938,
+        "bitwise_equal_fraction": 0.000213623046875,
+        "top_one": {
+          "windows": 20996,
+          "fedora": 20996
+        },
+        "top_two_margin": {
+          "windows": 0.7252907752990723,
+          "fedora": 0.7243640422821045
+        }
+      },
+      "state": {
+        "count": 608256,
+        "max_abs": 0.007732391357421875,
+        "rms": 0.0001372131437375582,
+        "relative_l2": 0.00039533169603033223,
+        "bitwise_equal_fraction": 0.002494015677609428
+      }
+    },
+    {
+      "prompt_index": 1,
+      "prompt": "The laboratory recorded an unusual reading at dawn. To check it, the team",
+      "tokens_equal": true,
+      "historical_exact": {
+        "windows": true,
+        "fedora": true
+      },
+      "logits": {
+        "count": 65536,
+        "max_abs": 0.009098052978515625,
+        "rms": 0.0017720669301912791,
+        "relative_l2": 0.00011610740129122153,
+        "bitwise_equal_fraction": 0.0003814697265625,
+        "top_one": {
+          "windows": 45395,
+          "fedora": 45395
+        },
+        "top_two_margin": {
+          "windows": 0.6375532150268555,
+          "fedora": 0.6378617286682129
+        }
+      },
+      "state": {
+        "count": 608256,
+        "max_abs": 0.009761810302734375,
+        "rms": 0.00013464839731097632,
+        "relative_l2": 0.00039865040616099027,
+        "bitwise_equal_fraction": 0.06606428872053872
+      }
+    },
+    {
+      "prompt_index": 2,
+      "prompt": "Describe a practical way to make a scientific result easier to reproduce.",
+      "tokens_equal": true,
+      "historical_exact": {
+        "windows": true,
+        "fedora": true
+      },
+      "logits": {
+        "count": 65536,
+        "max_abs": 0.014865875244140625,
+        "rms": 0.004976643409837544,
+        "relative_l2": 0.00018575191332118323,
+        "bitwise_equal_fraction": 1.52587890625e-05,
+        "top_one": {
+          "windows": 102,
+          "fedora": 102
+        },
+        "top_two_margin": {
+          "windows": 6.796413421630859,
+          "fedora": 6.793825268745422
+        }
+      },
+      "state": {
+        "count": 608256,
+        "max_abs": 0.00727081298828125,
+        "rms": 0.0001197545521689533,
+        "relative_l2": 0.0004105997060255357,
+        "bitwise_equal_fraction": 0.03147194602272727
+      }
+    }
+  ],
+  "scope": "Same physical host. Compare two complete platform stacks, not isolated OS effects. Final logits and state for three short prompts; no portability tolerance or timing claim.",
+  "all_historical_signatures_exact": true
+}

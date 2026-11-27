@@ -1,0 +1,30 @@
+[
+  {
+    "file": "rwkv7-g1d-0.1b-20260129-ctx8192-FP16.bin",
+    "file_bytes": 382437228,
+    "vocab": 65536,
+    "width": 768,
+    "layers": 12,
+    "records_by_native_type": {
+      "fp16": 168,
+      "fp32": 171
+    },
+    "header_and_name_bytes": 13164,
+    "tensor_value_bytes": 382424064,
+    "metadata_sha256": "25b248f49c0ecbf13bbf55abb4b2e432c757f0f0798f0734cc4ea9072399511a"
+  },
+  {
+    "file": "rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin",
+    "file_bytes": 5898633804,
+    "vocab": 65536,
+    "width": 2560,
+    "layers": 32,
+    "records_by_native_type": {
+      "fp16": 448,
+      "fp32": 451
+    },
+    "header_and_name_bytes": 35404,
+    "tensor_value_bytes": 5898598400,
+    "metadata_sha256": "5d60d19b85aa91e20627b217fbca0c0429bb5da87f7a3d1a93a6c0aeadfb8878"
+  }
+]

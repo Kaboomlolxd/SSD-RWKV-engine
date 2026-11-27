@@ -1,0 +1,47 @@
+diff --git a/rwkv.cpp b/rwkv.cpp
+index 0fa7d8f..5e3e99d 100644
+--- a/rwkv.cpp
++++ b/rwkv.cpp
+@@ -80,11 +80,20 @@ static struct rwkv_context * rwkv_init_from_file_impl(
+ ) {
+     global_last_error = RWKV_ERROR_NONE;
+ 
+-    std::unique_ptr<struct rwkv_context> ctx(new(std::nothrow) struct rwkv_context());
++    auto cleanup = [](struct rwkv_context * failed) {
++        if (failed->model != nullptr) {
++            rwkv_free(failed);
++        } else {
++            delete failed;
++        }
++    };
++    std::unique_ptr<struct rwkv_context, decltype(cleanup)> ctx(
++        new(std::nothrow) struct rwkv_context(), cleanup);
+     RWKV_ASSERT_NULL_MSG(RWKV_ERROR_CTX | RWKV_ERROR_ALLOC, ctx, "Failed to allocate rwkv_context");
+     ctx->print_errors = true;
+ 
+     ctx->model = new(std::nothrow) struct rwkv_model();
++    RWKV_ASSERT_NULL_MSG(RWKV_ERROR_ALLOC, ctx->model, "Failed to allocate rwkv_model");
+     ctx->model->reference_count++;
+     // Native grouped-U8 custom nodes are CPU-only.  Keep the option disabled
+     // when a caller asks for accelerator offload so the existing GGML graph
+diff --git a/rwkv_model_loading.inc b/rwkv_model_loading.inc
+--- a/rwkv_model_loading.inc
++++ b/rwkv_model_loading.inc
+@@ -430,6 +442,8 @@ static bool rwkv_load_model_from_file(
+     if (n_gpu_layers) {
+         ggml_backend_t backend_gpu = model.backends.front();
+         ggml_backend_buffer_t gpu_buffer = ggml_backend_alloc_buffer(backend_gpu, gpu_buffer_size);
++        RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_ALLOC, gpu_buffer != nullptr,
++            "Unable to allocate GPU model buffer (%" PRIu64 " bytes)", uint64_t(gpu_buffer_size));
+         ggml_backend_buffer_set_usage(gpu_buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+         model.buffers_w.push_back(gpu_buffer);
+         model.tallocrs.push_back(ggml_tallocr_new(gpu_buffer));
+@@ -437,6 +451,8 @@ static bool rwkv_load_model_from_file(
+ 
+     ggml_backend_t backend_cpu = model.backends.back();
+     ggml_backend_buffer_t cpu_buffer = ggml_backend_alloc_buffer(backend_cpu, cpu_buffer_size);
++    RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_ALLOC, cpu_buffer != nullptr,
++        "Unable to allocate CPU model buffer (%" PRIu64 " bytes)", uint64_t(cpu_buffer_size));
+     ggml_backend_buffer_set_usage(cpu_buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+     model.buffers_w.push_back(cpu_buffer);
+     model.tallocrs.push_back(ggml_tallocr_new(cpu_buffer));

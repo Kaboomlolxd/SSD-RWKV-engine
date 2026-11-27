@@ -1,0 +1,126 @@
+{
+  "runner_sha256": "16dcc2a78f4603cc191e36cdb6407adcc40bfddc78cfda119b7f5585b0ac12fd",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "seed": 20261125,
+  "rounds": [
+    [
+      "llama_q4km",
+      "ssd_bf16",
+      "llama_f16"
+    ],
+    [
+      "llama_f16",
+      "llama_q4km",
+      "ssd_bf16"
+    ],
+    [
+      "llama_f16",
+      "ssd_bf16",
+      "llama_q4km"
+    ],
+    [
+      "ssd_bf16",
+      "llama_f16",
+      "llama_q4km"
+    ],
+    [
+      "ssd_bf16",
+      "llama_q4km",
+      "llama_f16"
+    ],
+    [
+      "llama_q4km",
+      "llama_f16",
+      "ssd_bf16"
+    ]
+  ],
+  "prompts": [
+    "Name two differences between temperature and pressure.",
+    "The laboratory recorded an unusual reading at dawn. To check it, the team",
+    "Describe a practical way to make a scientific result easier to reproduce."
+  ],
+  "token_ids": [
+    [
+      23950,
+      22638,
+      63471,
+      51035,
+      63919,
+      21265,
+      56922,
+      47
+    ],
+    [
+      6699,
+      62172,
+      57041,
+      4419,
+      53238,
+      52649,
+      4424,
+      30581,
+      47,
+      4255,
+      38008,
+      4601,
+      45,
+      22590,
+      32207
+    ],
+    [
+      23563,
+      8605,
+      102,
+      332,
+      60212,
+      22752,
+      4811,
+      31358,
+      332,
+      62531,
+      47092,
+      45819,
+      4811,
+      60390,
+      47
+    ]
+  ],
+  "settings": {
+    "threads": 4,
+    "max_new_tokens": 4,
+    "greedy": true,
+    "file_cache": "warm",
+    "model_warmup": false
+  },
+  "identities": {
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\cross_engine_rwkv7.py": "16dcc2a78f4603cc191e36cdb6407adcc40bfddc78cfda119b7f5585b0ac12fd",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_world_tokenizer.py": "2448f9e25b93a770e9e90d832cca353d4dd32f65ee458efd124614c2ba51bc02",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_vocab_v20230424.txt": "8324476023347dec2964625ccb2075c864d250a9c6d9a74f36daba628de8c008",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-commit-build\\bin\\librwkv.dll": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\evidence\\2026-11-25-native-plan-small\\rwkv7-g1d-0.1b.plan": "3a6b301e195efc17c1a4f141e5983c8cb08c1fa167df3ff7619a948fca8e517d",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack\\manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack\\meta.json": "f180d872d37bb44cd3ca45f9c80282c7228041414dcdc0818a340b7c1f75586d",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack\\weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\external-rwkv7\\inputs\\rwkv7-g1d-0.1b-FP16.gguf": "6d41c88ecbd6e84dc46f146eace701c5981f7bd1691bf6de4d7cbfcb5a9f6afc",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\external-rwkv7\\inputs\\rwkv7-g1d-0.1b-Q4_K_M.gguf": "a30999e127b30b7924ed1a547cdf749bb45552a9f64ff5a24de207cfe9cd065a",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\external-rwkv7\\bin\\llama-cli.exe": "4fb9da3b8864a641c6dacc0cb799c2843413846fc17bca69aca3fffbe76bbe82",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\external-rwkv7\\identity.jinja": "eab9aa27d1d50162af80395d1fb7165285e06b477e71ecdb87edb7a8e56b7259"
+  },
+  "gguf": {
+    "f16_sha256": "6d41c88ecbd6e84dc46f146eace701c5981f7bd1691bf6de4d7cbfcb5a9f6afc",
+    "f16_bytes": 386371008,
+    "q4km_sha256": "a30999e127b30b7924ed1a547cdf749bb45552a9f64ff5a24de207cfe9cd065a",
+    "q4km_bytes": 145526208,
+    "repository": "shoumenchougou/RWKV7-G1d-0.1B-GGUF",
+    "license": "Apache-2.0"
+  },
+  "runtime": {
+    "repository": "ggml-org/llama.cpp",
+    "commit": "ea7229481",
+    "build": "b12728",
+    "official_windows_cpu_x64_asset_sha256": "a8ace09d44bb10e2617268c55c3f2db0e0adeedd9c1ba722969920665a3ae698",
+    "raw_prompt_chat_template": "{% for message in messages %}{{ message[\"content\"] }}{% endfor %}"
+  },
+  "scope": "Six balanced arm schedules, three prompts, four generated greedy tokens. One Windows host. SSD-RWKV streams the BF16 pack; llama.cpp maps public F16 and Q4_K_M GGUF files. Same prompt token IDs verified with llama-tokenize. Fresh process per arm; warm OS file cache; model warmup disabled. End-to-end process times are descriptive."
+}

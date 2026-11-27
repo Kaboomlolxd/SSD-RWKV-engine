@@ -120,7 +120,7 @@ class EngineConfig:
     session_expected_tokens: int = 0
     session_promotion_bytes: int = 0
     session_promotion_policy: str = "benefit_per_byte"
-    decode_disk_cache: str | None = None
+    decode_disk_cache: str | bool | int | None = None
     low_ram: bool = False
     ram_budget_gb: float | None = None
     cache_budget_gb: float | None = None

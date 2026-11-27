@@ -1,0 +1,15 @@
+{
+  "summary": {
+    "vocab_size": 65536,
+    "embedding_width": 2560,
+    "layers": 32,
+    "tensor_records": 899,
+    "plan_bytes": 35504
+  },
+  "full_checkpoint_bytes": 5898633804,
+  "pack_weights_bytes": 3689844744,
+  "combined_with_checkpoint_bytes": 9588478548,
+  "combined_with_plan_bytes": 3689880248,
+  "reduction_fraction": 0.615175626714037,
+  "verification": "plan manifest and weights digests validated against identified pack"
+}

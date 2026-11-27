@@ -1,0 +1,123 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "fit_and_prepare_s": 0.055162099888548255,
+    "block": 5,
+    "equalize": false,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "dense_bytes": 4718592,
+        "estimated_packed_bytes": 471862,
+        "bits_per_weight": 1.6000094943576388,
+        "resident_bytes": 4718594,
+        "relative_frobenius_error": 0.5525718756265272
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "dense_bytes": 4718592,
+        "estimated_packed_bytes": 471862,
+        "bits_per_weight": 1.6000094943576388,
+        "resident_bytes": 4718594,
+        "relative_frobenius_error": 0.5514791439203268
+      }
+    ]
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_ternary": 0.5695794820785522,
+    "top10_overlap": 0.4,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_ternary": 0.5695794820785522,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_ternary": 0.8990413546562195,
+      "top10_overlap": 0.5,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_ternary": 0.6545417308807373,
+      "top10_overlap": 0.6,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_ternary": 0.24842222034931183,
+      "top10_overlap": 0.6,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 2.569744599787114,
+    "ternary": 3.670690858978918
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.5668048000661656,
+        "prefill_s": 0.38688520004507154,
+        "decode_s": 1.1482963999733329,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.7294315999606624,
+        "prefill_s": 0.5316091000568122,
+        "decode_s": 1.1872145000379533,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "ternary": [
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 1.281997699989006,
+        "prefill_s": 0.5140078000258654,
+        "decode_s": 0.7601233000168577,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 1.1866392000811175,
+        "prefill_s": 0.2998072999762371,
+        "decode_s": 0.8837425999809057,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  },
+  "method": "absmean ternary rounding, BF16 execution; no training"
+}

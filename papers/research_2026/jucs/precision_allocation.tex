@@ -1,0 +1,228 @@
+\pdfvariable objcompresslevel=0
+\documentclass[10pt,a4paper,oneside]{article}
+\usepackage[hidelinks]{hyperref}
+\let\ArticleKernelEndDocument\enddocument
+\usepackage{jucs2e}
+% V5's legacy enddocument skips LaTeX's end hooks, leaving the PDF's
+% PGF color-space and pattern objects unwritten. Keep its final spacing,
+% then allow the current kernel to close the PDF and all cross-references.
+\let\enddocument\ArticleKernelEndDocument
+\AtEndDocument{\par\typeset}
+\usepackage{graphicx,mathtools,setspace,changepage,caption,microtype,fontspec,ragged2e}
+\usepackage{booktabs,tabularx,array,placeins}
+\usepackage{titlesec}
+\usepackage[a4paper,left=4.6cm,right=4.2cm,top=3.9cm,bottom=6.8cm,headheight=0.5cm,headsep=0.5cm]{geometry}
+\setmainfont{Times New Roman}
+\titleformat*{\section}{\Large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\renewcommand{\baselinestretch}{0.9}
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{3.5pt}
+\captionsetup{format=plain,labelfont=it,textfont=it,justification=centering}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\footnotesize\itshape Shen, J.: Precision allocation in RWKV-7}
+\fancyhead[R]{\small\thepage}
+\hypersetup{pdfauthor={Jincheng Shen},pdftitle={Where should a recurrent language model spend its precision budget? Evidence from RWKV-7}}
+\begin{document}
+\title{{\fontsize{14pt}{14pt}\selectfont Where should a recurrent language model spend its precision budget? Evidence from RWKV-7}}
+\author{\bfseries\fontsize{10pt}{10pt}\selectfont Jincheng Shen}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}\fontsize{9pt}{10pt}\selectfont We compare three ways to allocate a fixed number of BF16 vector slots in grouped-U8 RWKV-7 models: normalization, a width-matched control allocation and a loss-calibrated ranking. On a 0.1B checkpoint, the normalization rule improved agreement with resident FP16 from 88.4\% to 96.5\% relative to the width-matched allocation, despite removing less squared weight error. Calibration improved source-distribution fidelity relative to normalization at both 0.1B and 2.9B, but did not improve observed-token loss consistently and changed none of the 256 sampled grammatical decisions at either size. In a separate 2.9B pack qualification, retaining normalization passed a fixed numerical gate that uniform U8 failed. The results distinguish what different precision choices buy at an equal serialized byte budget on the tested checkpoints.\end{abstract}
+\begin{keywords}\fontsize{9pt}{10pt}\selectfont Recurrent language models, weight quantization, precision allocation, CPU inference, model evaluation\end{keywords}
+\begin{category}\fontsize{9pt}{10pt}\selectfont I.2.7, C.4\end{category}
+
+\section{A choice that arises when packing a model}
+
+A model file can spend its last few high-precision slots on the weights with the largest reconstruction errors, on parameters known to perform a sensitive operation, or on parameters selected using calibration data. These rules can disagree even when they cost exactly the same number of bytes. A deployment engineer also has to decide what counts as success: predicting observed text well, reproducing the original model's distribution, or making the same decision on a task.
+
+
+RWKV-7 provides a concrete setting for this question \cite{rwkv7}. It updates a fixed-size recurrent state at each token. Large matrices implement projections, while smaller vectors mix features, control keys and rescale or offset normalized activations. An error in a vector can enter many recurrent updates. The storage occupied by that vector says little about its effect on the prediction.
+
+
+We study a file format that can quantize these smaller parameters as well as matrices. Our unit of choice is an entire vector, and every competing vector at a given checkpoint has the same width and source type. This lets us distinguish which values deserve precision from how many bytes the file occupies. We ask which parameters a simple normalization rule and a loss-calibrated rule prioritize, and measure what each buys on a native CPU engine and an independent grammar diagnostic. The model sizes, storage constraints and tasks bound the answer.
+
+
+\section{Prior work and the comparison being made}
+
+RWKVQuant uses distribution-based proxies to choose scalar or vector representations and optimizes codebooks for element-wise multiplication. Its reported RWKV-6-14B low-bit configuration uses a different model, codec and byte budget \cite{rwkvquant}. HAWQ-V2 uses Hessian traces for layer-wise mixed precision \cite{hawq2}. Here the large matrices are identical between candidate packs; only the allocation of BF16 vector slots changes. Our first-order baseline is cheap enough to specify and reproduce, but is not a reproduction of either method.
+
+
+Many matrix quantizers already leave normalization parameters in floating point. In particular, the \href{https://github.com/Kaboomlolxd/rwkv.cpp/blob/33fb428712cf64ecc1c11a193036a41fb2ebe71a/rwkv_quantize.inc}{rwkv.cpp quantizer used here} restricts matrix quantization to eligible two-dimensional tensors. The empirical question is what happens when a packer that compresses vectors is given a fixed allowance to undo that compression. No comparison with a published, unmatched headline score can answer it.
+
+
+\section{Experimental design}
+
+We use two BF16 RWKV-7 source checkpoints, 0.1B (12 blocks, width 768) and 2.9B (32 blocks, width 2,560). For complete packs we split values into groups of 32, store each group's minimum and maximum in FP32, and encode a value's position in that range as an unsigned byte. Some policies instead retain selected vectors as contiguous source BF16 values. The pack manifest fixes tensor identities, codecs, alignment and offsets. We compare both the sum of record lengths and the full aligned weight-file length. The counts exclude JSON metadata and separately required runtime files.
+
+
+The continuation suite samples three non-overlapping windows from each of four files: Austen's Emma, Melville's Moby-Dick, the HTTP Semantics specification (RFC 9110) and the CPython 3.13 release notes. These files were new to the fixed-control study; the same windows later compared calibration with normalization. The independent BLiMP samples cover plural subject–verb agreement, determiner–noun agreement, anaphor number and agreement across a distractor noun. Pretraining overlap is unknown. We do not treat individual next tokens as independent replicates, and the reported intervals are per comparison, without adjustment across checkpoints or secondary metrics.
+
+
+\subsection{Comparing allocations at the same byte budget}
+
+At each checkpoint we compare two complete g32 packs: one spends its BF16 budget on normalization, the other on a fixed random selection of equally wide recurrent control vectors. We select controls within each block without inspecting scores or tensor values; the last block also receives the output-normalization budget. All untouched records match the uniform pack byte for byte. Both the sum of record lengths and the aligned weight-file length match between policies. Uniform g32 and resident FP16 serve as additional baselines. The comparator controls for the amount of storage; it represents one allocation, not an optimized quantizer.
+
+
+We froze tensor identities, text windows and analysis before scoring. Each of the four sources contributes three disjoint 48-token continuations. The same targets follow nested contexts of 32 and 256 tokens. The primary outcome is the within-window NLL difference (normalization minus control) at 256 tokens, reported separately by checkpoint. Secondary outcomes include the change in that contrast between horizons, KL divergence from the full FP16 next-token distribution to the candidate, top-one agreement, and relative L2 error in terminal recurrent state. Each pack scores known sequences by retaining the last 48 logit rows of a native layer sweep; a fixed prefix-replay check verifies that the rows predict the intended positions. Confidence intervals resample whole windows within source, pairing horizons and policies. Diagnostic inference issues no new qualification certificate or request-time result. In a separate exploratory check, we decode the same vectors from uniform U8 and sum squared differences from their stored BF16 values, before any native conversion.
+
+
+\subsection{Choosing vectors from calibration text}
+
+We let every residual-width BF16 vector compete for the same slots, including all normalization scales and biases. On the original source checkpoint, let $g_{sw}$ be the gradient of mean next-token loss on snippet $s$ with respect to vector $w$. Let $e_w$ be that vector's BF16-rounded grouped-U8 reconstruction minus its source value. We score the vector by
+
+
+\begin{equation}
+S(w)=\frac{1}{8}\sum_{s=1}^{8}\left(g_{sw}^{\mathsf T}e_w\right)^2 .
+\end{equation}
+
+We square before averaging so opposite responses on different snippets cannot cancel. The top scores receive BF16 slots across the whole model, with ties broken by tensor name. Calibration uses 16 context tokens followed by 16 observed targets in each of eight excerpts: two per work from Austen, Carroll, Chesterton and Bryant. These are different files from the evaluation texts; overlap with model pretraining is unknown. The protocol and eligibility rule were fixed before selecting either mask. The earlier 0.1B normalization result was already known. This first-order rule ignores interactions among quantized vectors and matrices.
+
+
+The primary comparison is calibrated minus normalization NLL on the same 12 native windows at context 256. For an independent outcome, we sampled 64 pairs apiece from four English agreement paradigms in BLiMP \cite{blimp}. We sum token log probabilities after a common initial token 0; neither length normalization nor an end token enters the score. A strict preference for the grammatical sentence counts as correct. The full task uses the same FP32 evaluator for source BF16 and decoded packed weights. The native engine has a different numerical path; the protocol separately checks the first sampled pair from each paradigm on each policy. Paired intervals resample whole windows within files or whole pairs within paradigms. We specified no equivalence margin.
+
+
+We also checked the calibration gradients using forward evaluations at positive and negative perturbations, separately for all normalization vectors and their eligible complement. At one eighth of the full quantization-error step, all 32 group/snippet/checkpoint derivative signs agreed. Relative L2 discrepancy across the eight snippets ranged from 0.11\% to 2.56\% across groups and checkpoints. At a half step the normalization discrepancies rose to 21.10–28.14\%, showing why the local derivative alone should not be read as a prediction of deployed loss. The primary comparisons are checkpoint-specific; intervals for the other outcomes are descriptive and are not adjusted for multiple comparisons.
+
+
+\subsection{Execution and interpretation}
+
+We run the complete-pack continuation comparisons through the same Windows CPU engine, native library and tokenizer on an Intel Core Ultra 7 258V. The reference is the resident native FP16 artifact; the candidate is a complete, natively executed pack. Each target is an observed token, also supplied to the model before predicting the next position. Source fidelity is measured separately by KL divergence from the full reference distribution, greedy top-one agreement and terminal recurrent-state error. Reused windows, short contexts and the grammar diagnostic do not constitute independent replications of the native primary outcome. Only the grammar pairs were new to the calibrated follow-up.
+
+
+An earlier component intervention supplies the motivation. With matrices fixed at native values, we individually changed control precision and uploaded the reconstructed values into the same dense execution path. Keeping normalization removed 99.48\% and 99.57\% of the additional selected-window loss caused by group-128 U8 control quantization at 0.1B and 2.9B, respectively. This experiment does not measure the end-to-end quality of a compressed model, nor does it imply a 99\% reduction in overall language-model loss.
+
+
+\section{Results}
+
+\subsection{Which vectors did calibration choose?}
+
+Calibration retained 51 normalization and 25 recurrent vectors at 0.1B, and 123 normalization and 73 recurrent vectors at 2.9B. Both masks kept every attention-normalization scale and bias: 24 vectors in the smaller model and 64 in the larger. The remaining slots frequently held key controls. Among the recurrent selections, 14 of 25 on 0.1B and 51 of 73 on 2.9B were the two key controls pictured in Figure~\ref{fig:calib-mask}. We reread all 402 and 1,062 serialized tensor records, respectively. Each selected record contained the original BF16 bytes; every other record matched uniform g32 exactly. Independently running the public packer from each source checkpoint with the exported name map reproduced the complete 240,226,312-byte and 3,688,271,880-byte weight files, including alignment, with identical SHA-256 digests.
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/calibrated_allocation.pdf}
+\caption{Vectors selected by the calibration rule at the same byte budget as preserving normalization. One column is one recurrent block. White cells are ineligible; gray cells remain U8. Input and output normalization appear in the first and last block columns.}
+\label{fig:calib-mask}
+\end{figure}
+
+The selected tensor names hide a difference between checkpoints. Attention-normalization biases account for 90.02\% of the total local sensitivity score at 0.1B but 2.07\% at 2.9B. At 2.9B, the input-normalization bias and scale alone account for 95.85\% (6.29\% at 0.1B). The rule therefore agrees on which families to preserve without assigning them the same relative importance.
+
+
+An exploratory check refit each mask on three calibration files and measured the share of squared directional derivatives it retained on the fourth. Across all eight checkpoint/file combinations, normalization retained 98.71–99.86\% of this local score, calibration retained 99.74–99.98\%, and the fixed control retained at most 0.71\%. Omitting one file changed 2–6 of 76 slots on 0.1B and 6–22 of 196 on 2.9B. These shares measure the selector's own proxy at the dense checkpoint; they are not percentages of end-to-end loss recovered.
+
+
+\subsection{Equal-budget allocation in complete packs}
+
+We retained 76 BF16 vectors per policy on 0.1B (240,226,312 aligned bytes each), and 196 per policy on 2.9B (3,688,271,880 bytes each). On 0.1B the uniform pack is also 240,226,312 bytes: existing alignment gaps absorb all 43,168 extra record bytes. On 2.9B the normalization pack's records grow by 374,752 bytes over uniform U8, and the aligned file grows by 802,816 bytes. These are weight-file sizes, excluding JSON metadata. The fixed non-normalization allocation removes more summed squared error from the stored parameters than the normalization allocation: 0.398 versus 0.350 on 0.1B, and 2.578 versus 1.297 on 2.9B. An unweighted weight-error criterion would select the non-normalization set in both cases. Prediction effects must be measured separately.
+
+
+The same 576 target positions enter each condition. Table~\ref{tab:budget} gives the paired differences. Negative values favor normalization for both target loss and KL divergence. Only the 256-token NLL comparisons are primary.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Equal-budget packs: normalization minus the fixed non-normalization allocation, in nats per target. The interval for NLL uses paired resampling of windows within the four fixed text files. KL is from resident FP16 to each candidate.}
+\label{tab:budget}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Checkpoint & Context & $\Delta$NLL & 95\% interval & $\Delta$KL \\
+\midrule
+0.1B & 32 & $-0.01626$ & $-0.03465, -0.00080$ & $-0.03563$ \\
+0.1B & 256 & $-0.01881$ & $-0.03792, -0.00296$ & $-0.02955$ \\
+2.9B & 32 & $-0.05227$ & $-0.07550, -0.03211$ & $-0.04157$ \\
+2.9B & 256 & $-0.00803$ & $-0.02510, +0.01021$ & $-0.04001$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The primary intervals describe uncertainty among windows within these files. They do not establish an acceptable-loss tolerance on unseen tasks. At context 256 the secondary mean KL differences are $-0.02955$ on 0.1B and $-0.04001$ on 2.9B. KL measures the fidelity of the entire next-token distribution; NLL scores only the observed next token. All window-level effects, short-context results, greedy agreement, state errors and paired horizon interactions are in the evidence record.
+
+
+The nested contexts clarify the 2.9B result. On the same 576 targets, normalization minus the fixed control changes from $-0.05227$ nats at 32 context tokens to $-0.00803$ at 256. The paired difference between those contrasts is $+0.04424$ nats (conditional 95\% interval $[+0.02147,+0.06720]$). In contrast, the corresponding KL differences are $-0.04157$ and $-0.04001$. This secondary comparison shows why a short-context loss benefit on these files should not be carried over to longer contexts. The smaller checkpoint shows no resolved horizon interaction.
+
+
+\subsection{Does calibration improve predictions at the same byte budget?}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Native next-token loss at 256 context tokens, nats per target. Both comparisons hold record and aligned file bytes fixed. A negative difference favors the first named policy. Intervals resample the same 12 windows within four fixed files.}
+\label{tab:native-calibration}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & Norm $-$ fixed & 95\% interval & Cal. $-$ norm & 95\% interval \\
+\midrule
+0.1B & $-0.01881$ & $[-0.03792, -0.00296]$ & $-0.00187$ & $[-0.00564, +0.00059]$ \\
+2.9B & $-0.00803$ & $[-0.02510, +0.01021]$ & $+0.00083$ & $[+0.00017, +0.00153]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 0.1B, the conditional interval spans zero. On the perplexity scale the same primary interval corresponds to a change of -0.56\% to +0.06\% on these files. Calibration changes mean KL from the native FP16 reference by $-0.00020$ nats (secondary 95\% interval $[-0.00029, -0.00012]$), and changes the number of reference top-one matches by +0 of 576. File-level native loss differences range from $-0.00922$ to $+0.00151$ nats per target. At 2.9B, the conditional interval favors normalization. On the perplexity scale the same primary interval corresponds to a change of +0.02\% to +0.15\% on these files. Calibration changes mean KL from the native FP16 reference by $-0.00004$ nats (secondary 95\% interval $[-0.00006, -0.00003]$), and changes the number of reference top-one matches by +0 of 576. File-level native loss differences range from $+0.00007$ to $+0.00170$ nats per target.
+
+
+\subsection{Agreement on English minimal pairs}
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Grammatical sentence preferred, out of 256 pairs. Source uses the original checkpoint and the common FP32 evaluator. The last column counts decisions correct only with calibration / only with normalization.}
+\label{tab:task-calibration}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Source & Uniform & Norm & Calibrated & Cal./norm only \\
+\midrule
+0.1B & 248 & 245 & 248 & 248 & 0/0 \\
+2.9B & 246 & 245 & 246 & 246 & 0/0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 0.1B, the allocations made identical decisions on all 256 pairs. The change in mean grammatical-minus-ungrammatical sentence score is $-0.00186$ nats, with a paired interval of $[-0.00529, +0.00151]$. At 2.9B, the allocations made identical decisions on all 256 pairs. The change in mean grammatical-minus-ungrammatical sentence score is $-0.00029$ nats, with a paired interval of $[-0.00164, +0.00117]$. For a checkpoint with zero observed disagreements, resampling the empirical pairs necessarily gives a zero-width accuracy interval. Under the frozen sampling design, an exploratory exact 95\% upper bound still allows 45 disagreements among the 4,000 pairs in these four paradigms. The evidence supplement derives this bound. Neither calculation tests equivalence on other language tasks.
+
+
+The native and decoded evaluators agree on 32 of 32 checked preferences; the maximum absolute difference in a sentence margin is 0.0347 nats. The probe uses one pair per paradigm, policy and model. It checks the two implementations on these inputs only.
+
+
+\subsection{A separate native qualification decision}
+
+For the 2.9B checkpoint, a previously specified runtime probe required minimum top-10 overlap of 0.8, maximum KL of 0.05 and maximum relative state error of 0.1 across 27 comparison positions. The complete pack retaining normalization passed all three (0.90, 0.0114, 0.0333); uniform U8 failed all three (0.50, 0.2318, 0.2228). Yet on six previously evaluated windows with 384 targets the normalization-minus-uniform mean NLL difference was $+0.000591$ nats per target, with a conditional interval of $[-0.011750,0.012932]$. The two results concern different outcomes. A passing gate can be valuable for an application requiring source-model fidelity even when the evaluation has not demonstrated lower observed-token loss. The calibrated pack was scored diagnostically and has no certificate from this gate.
+
+
+\section{Practical interpretation and limitations}
+
+At both checkpoints the independent ranking retained all attention-normalization scales and biases. It also gave a substantial minority of slots to recurrent controls, particularly key controls. The checkpoint-specific name maps allow a developer to reproduce either allocation without running the calibration fit. A change in stored weight error, local sensitivity, source fidelity and task accuracy should be evaluated against its own target: they are different quantities even for weight files with the same length.
+
+
+How much is the choice worth if file size is flexible? The existing 2.9B production g32 pack keeps the other small controls dense as well. It occupies 3,689,844,744 weight bytes, just 1,572,864 bytes (1.50 MiB; about 0.043\%) above the normalization pack. On the earlier 384 targets, their observed-token NLLs were 2.59628 and 2.59632, respectively. These observations supply no equivalence bound, but they put the engineering decision in proportion. If another 1.50 MiB is acceptable, retaining all small controls is a simple alternative to calibration. The equal-byte study answers the narrower question a format with a fixed allocation must resolve; it does not make small vectors a major source of total model compression.
+
+
+Our calibration perturbs one vector at a time around the original dense model. It does not account for interactions among quantized vectors and matrices. Eight literary snippets cannot represent all inputs. Evaluation uses two related checkpoints, one bit-width policy for the matrices, four continuation files, four English agreement paradigms and one CPU host. The source checkpoint and deployed native model also use different arithmetic; the native probes estimate discrepancies on their particular inputs. The study has no prespecified acceptable-loss margin and cannot establish task noninferiority. Holding file bytes fixed does not hold latency or working set fixed, and the measured streaming engine still uses a separate FP16 file to construct its layer plan.
+
+
+The next discriminating experiment would repeat the comparison at another byte budget with a task on which reference performance is further from ceiling, specifying an acceptable decision change before evaluation. A second architecture would test whether the attention-normalization result transfers; another host would instead test portability of the implementation.
+
+
+\section{Conclusion}
+
+Keeping normalization is a simple, defensible default for the tested pack format. At the same file size, calibration improves fidelity to resident FP16 on the tested text, while its effect on observed-token loss is small and varies by checkpoint. The sampled grammar decisions are unchanged. The fixed numerical gate supplies a deployment check independent of those two outcomes. The findings identify useful metrics and candidate allocations for other experiments; the tested models, byte budgets and tasks bound the claims.
+
+
+\section{Data, code and tool use}
+
+The accompanying research artifact includes the frozen protocols, per-snippet derivatives, selected tensor names, pack identities, per-target and per-pair scores, native probes, analysis scripts and reproduction instructions. Model weights and full third-party corpora are separate inputs. The source identifiers and sampling procedure identify the exact extracts; the BLiMP data are attributed to Warstadt et al. \cite{blimp}. The research article and author-created figures carry CC BY 4.0; the engine and third-party inputs have separate licenses.
+
+
+OpenAI Codex (GPT-6) assisted this revision with study design, programming, local experiment execution, analysis of saved records, figures, literature searches and manuscript drafting. Its role included drafting and reviewing the calibrated comparison and the agreement diagnostic.
+
+\FloatBarrier
+\begin{thebibliography}{}
+\bibitem[Dong et al. 2020]{hawq2} Dong, Z., et al.: HAWQ-V2: Hessian Aware trace-Weighted Quantization of Neural Networks; Advances in Neural Information Processing Systems, 33 (2020). \url{https://arxiv.org/abs/1911.03852}.
+\bibitem[Peng et al. 2025]{rwkv7} Peng, B., et al.: RWKV-7 ‘Goose’ with Expressive Dynamic State Evolution; arXiv:2503.14456 (2025). \url{https://arxiv.org/abs/2503.14456}.
+\bibitem[Warstadt et al. 2020]{blimp} Warstadt, A., et al.: BLiMP: The Benchmark of Linguistic Minimal Pairs for English; Transactions of the Association for Computational Linguistics, 8 (2020), 377--392. \url{https://doi.org/10.1162/tacl_a_00321}.
+\bibitem[Xu et al. 2025]{rwkvquant} Xu, C., et al.: RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization; arXiv:2505.03803 (2025). \url{https://arxiv.org/abs/2505.03803}.
+\end{thebibliography}
+\end{document}

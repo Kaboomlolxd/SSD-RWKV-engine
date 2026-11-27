@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "protocol": "papers\\research_2026\\evidence\\2026-11-25-shared-scaling-rwkv7a\\protocol.json",
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel"
+  },
+  "inputs": {
+    "checkpoint_sha256": "eb30b7a9396c7605747b408c0ba462223b8f9af30c382b5ffb7101fba3046d1d",
+    "pack_manifest_sha256": "0f424a1ff4fca90e6e67de549f743c7cfe584293bc459792068b1833b25e2553",
+    "pack_weights_sha256": "38e5e9cc70274a302217979fe72bc4ec71c256f4dad61bc8b04188fd36229021",
+    "checkpoint_bytes": 2014741805,
+    "pack_weight_bytes": 2015294976
+  },
+  "summaries": [
+    {
+      "batch_size": 1,
+      "replicates": 2,
+      "speedup_ratio_median": 1.2867251851936787,
+      "independent_seconds_median": 21.600823299959302,
+      "shared_seconds_median": 16.78381900000386,
+      "exact_text_parity": true,
+      "independent_streamed_bytes": [
+        9069660160,
+        9069660160
+      ],
+      "shared_streamed_bytes": [
+        7255728128,
+        7255728128
+      ],
+      "outputs_all_fully_used_four_token_budget": false
+    },
+    {
+      "batch_size": 2,
+      "replicates": 2,
+      "speedup_ratio_median": 1.9571816795615253,
+      "independent_seconds_median": 38.880041100026574,
+      "shared_seconds_median": 19.870242099976167,
+      "exact_text_parity": true,
+      "independent_streamed_bytes": [
+        18139320320,
+        18139320320
+      ],
+      "shared_streamed_bytes": [
+        9069660160,
+        9069660160
+      ],
+      "outputs_all_fully_used_four_token_budget": false
+    },
+    {
+      "batch_size": 4,
+      "replicates": 2,
+      "speedup_ratio_median": 2.629725515493626,
+      "independent_seconds_median": 80.44883889998891,
+      "shared_seconds_median": 30.584464050014503,
+      "exact_text_parity": true,
+      "independent_streamed_bytes": [
+        36278640640,
+        36278640640
+      ],
+      "shared_streamed_bytes": [
+        12697524224,
+        12697524224
+      ],
+      "outputs_all_fully_used_four_token_budget": false
+    }
+  ],
+  "raw_pairs": [
+    {
+      "batch_size": 1,
+      "replicate": 0,
+      "order": [
+        "independent",
+        "shared"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 20.946353899955284,
+      "shared_generation_s": 16.591819799970835,
+      "speedup_ratio": 1.2624506625844685,
+      "independent_tokens_per_session": [
+        4
+      ],
+      "shared_tokens_per_session": [
+        4
+      ],
+      "independent_tokens": 4,
+      "shared_tokens": 4,
+      "independent_streamed_bytes": 9069660160,
+      "shared_streamed_bytes": 7255728128,
+      "independent_texts": [
+        "\n\nA:\n"
+      ]
+    },
+    {
+      "batch_size": 1,
+      "replicate": 1,
+      "order": [
+        "shared",
+        "independent"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 22.25529269996332,
+      "shared_generation_s": 16.975818200036883,
+      "speedup_ratio": 1.310999707802889,
+      "independent_tokens_per_session": [
+        4
+      ],
+      "shared_tokens_per_session": [
+        4
+      ],
+      "independent_tokens": 4,
+      "shared_tokens": 4,
+      "independent_streamed_bytes": 9069660160,
+      "shared_streamed_bytes": 7255728128,
+      "independent_texts": [
+        "\n\nA:\n"
+      ]
+    },
+    {
+      "batch_size": 2,
+      "replicate": 0,
+      "order": [
+        "independent",
+        "shared"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 38.93775400001323,
+      "shared_generation_s": 20.19805659999838,
+      "speedup_ratio": 1.927797053505452,
+      "independent_tokens_per_session": [
+        4,
+        4
+      ],
+      "shared_tokens_per_session": [
+        4,
+        4
+      ],
+      "independent_tokens": 8,
+      "shared_tokens": 8,
+      "independent_streamed_bytes": 18139320320,
+      "shared_streamed_bytes": 9069660160,
+      "independent_texts": [
+        "\n\nA:\n",
+        "\n\nAssistant:"
+      ]
+    },
+    {
+      "batch_size": 2,
+      "replicate": 1,
+      "order": [
+        "shared",
+        "independent"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 38.82232820003992,
+      "shared_generation_s": 19.542427599953953,
+      "speedup_ratio": 1.9865663056175986,
+      "independent_tokens_per_session": [
+        4,
+        4
+      ],
+      "shared_tokens_per_session": [
+        4,
+        4
+      ],
+      "independent_tokens": 8,
+      "shared_tokens": 8,
+      "independent_streamed_bytes": 18139320320,
+      "shared_streamed_bytes": 9069660160,
+      "independent_texts": [
+        "\n\nA:\n",
+        "\n\nAssistant:"
+      ]
+    },
+    {
+      "batch_size": 4,
+      "replicate": 0,
+      "order": [
+        "independent",
+        "shared"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 77.18105489999289,
+      "shared_generation_s": 29.572837200015783,
+      "speedup_ratio": 2.6098630435077665,
+      "independent_tokens_per_session": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "shared_tokens_per_session": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "independent_tokens": 16,
+      "shared_tokens": 16,
+      "independent_streamed_bytes": 36278640640,
+      "shared_streamed_bytes": 12697524224,
+      "independent_texts": [
+        "\n\nA:\n",
+        "\n\nAssistant:",
+        "\n\nAssistant:",
+        "\n- Describ"
+      ]
+    },
+    {
+      "batch_size": 4,
+      "replicate": 1,
+      "order": [
+        "shared",
+        "independent"
+      ],
+      "exact_text_parity": true,
+      "independent_generation_s": 83.71662289998494,
+      "shared_generation_s": 31.596090900013223,
+      "speedup_ratio": 2.649587987479486,
+      "independent_tokens_per_session": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "shared_tokens_per_session": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "independent_tokens": 16,
+      "shared_tokens": 16,
+      "independent_streamed_bytes": 36278640640,
+      "shared_streamed_bytes": 12697524224,
+      "independent_texts": [
+        "\n\nA:\n",
+        "\n\nAssistant:",
+        "\n\nAssistant:",
+        "\n- Describ"
+      ]
+    }
+  ],
+  "scope": "Exploratory two-pair-per-condition same-host replication on RWKV-7a deep-embedding variant; four-token generations; not a family-wide scaling estimate."
+}

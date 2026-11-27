@@ -1,0 +1,11 @@
+{
+  "verified_utc": "2026-11-25T02:53:47.656234+00:00",
+  "final_files": {
+    "main_technical_report.pdf": "9fd9f8e1daf48c3243d7ad6b1045ef7c6f6ccd3a35593b3534235c152fd5c923",
+    "jucs/precision_allocation.pdf": "37d089b614e4db639d78f54f7587d8b391e444a9641880f40945ec6039128231",
+    "release/2026-11-24-precision/precision-review.zip": "67a5c12062f018ff7468abfeb5edb7c5da96dd697d815b40d71f8540e18db17d"
+  },
+  "scope": "All 8 focused-journal and 21 technical-report pages reviewed in rendered contact sheets; principal native and grammar tables additionally inspected at page resolution. No clipping, overlap, unrendered comparison signs or broken references observed. Final local journal bundle was extracted and passed its numerical audit.",
+  "journal_pages": 8,
+  "report_pages": 21
+}

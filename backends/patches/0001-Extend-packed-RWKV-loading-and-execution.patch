@@ -1,0 +1,183 @@
+From 7ac4dc2e160e738d779d12f75fa34574fce194e3 Mon Sep 17 00:00:00 2001
+From: Jincheng Shen <jasonshen806@gmail.com>
+Date: Thu, 26 Nov 2026 23:23:24 -0500
+Subject: [PATCH] Extend packed RWKV loading and execution
+
+---
+ rwkv.cpp               | 11 ++++++++++-
+ rwkv_file_format.inc   | 21 ++++++++++++++++----
+ rwkv_model_loading.inc | 44 +++++++++++++++++++++++++++++-------------
+ 3 files changed, 58 insertions(+), 18 deletions(-)
+
+diff --git a/rwkv.cpp b/rwkv.cpp
+index 0fa7d8f..5e3e99d 100644
+--- a/rwkv.cpp
++++ b/rwkv.cpp
+@@ -80,11 +80,20 @@ static struct rwkv_context * rwkv_init_from_file_impl(
+ ) {
+     global_last_error = RWKV_ERROR_NONE;
+ 
+-    std::unique_ptr<struct rwkv_context> ctx(new(std::nothrow) struct rwkv_context());
++    auto cleanup = [](struct rwkv_context * failed) {
++        if (failed->model != nullptr) {
++            rwkv_free(failed);
++        } else {
++            delete failed;
++        }
++    };
++    std::unique_ptr<struct rwkv_context, decltype(cleanup)> ctx(
++        new(std::nothrow) struct rwkv_context(), cleanup);
+     RWKV_ASSERT_NULL_MSG(RWKV_ERROR_CTX | RWKV_ERROR_ALLOC, ctx, "Failed to allocate rwkv_context");
+     ctx->print_errors = true;
+ 
+     ctx->model = new(std::nothrow) struct rwkv_model();
++    RWKV_ASSERT_NULL_MSG(RWKV_ERROR_ALLOC, ctx->model, "Failed to allocate rwkv_model");
+     ctx->model->reference_count++;
+     // Native grouped-U8 custom nodes are CPU-only.  Keep the option disabled
+     // when a caller asks for accelerator offload so the existing GGML graph
+diff --git a/rwkv_file_format.inc b/rwkv_file_format.inc
+index ae0fbc3..14413c5 100644
+--- a/rwkv_file_format.inc
++++ b/rwkv_file_format.inc
+@@ -108,13 +108,19 @@ struct rwkv_file_header {
+     uint32_t data_type;
+ };
+ 
++// Metadata-only CPU layer plans, versioned separately from native checkpoints.
++// After the regular header: a uint32 plan version and three SHA-256 digests.
++static constexpr uint32_t RWKV_PLAN_MAGIC = 0x706b7772; // "rwkp" on disk
++static constexpr uint32_t RWKV_PLAN_VERSION = 1;
++static constexpr size_t RWKV_PLAN_MAX_BYTES = 1024 * 1024;
++
+ static bool rwkv_is_file_version_in_range(const uint32_t version) {
+     return version >= RWKV_FILE_VERSION_MIN && version <= RWKV_FILE_VERSION_MAX;
+ }
+ 
+-static bool rwkv_fread_file_header(FILE * file, struct rwkv_file_header & header) {
++static bool rwkv_fread_file_header(FILE * file, struct rwkv_file_header & header, bool allow_plan = false) {
+     RWKV_ASSERT_FALSE(RWKV_ERROR_FILE_READ, rwkv_fread_data(file, sizeof(struct rwkv_file_header), &header));
+-    RWKV_ASSERT_FALSE(RWKV_ERROR_FILE_MAGIC, header.magic == RWKV_FILE_MAGIC);
++    RWKV_ASSERT_FALSE(RWKV_ERROR_FILE_MAGIC, header.magic == RWKV_FILE_MAGIC || (allow_plan && header.magic == RWKV_PLAN_MAGIC));
+     RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE_VERSION, rwkv_is_file_version_in_range(header.version), "Unsupported file version %" PRId32, header.version);
+     RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_DATA_TYPE, header.data_type < TYPE_COUNT, "Model data type out of range (%" PRId32 " > %" PRId32 ")", header.data_type, TYPE_COUNT - 1);
+ 
+@@ -237,10 +243,17 @@ static bool rwkv_fwrite_tensor(FILE * file, const struct rwkv_tensor & tensor) {
+ 
+ // Reading ggml tensors
+ 
+-static bool rwkv_fread_ggml_tensor_info(FILE * file, struct ggml_context * ctx, std::string & name, struct ggml_tensor *& tensor) {
++static bool rwkv_fread_ggml_tensor_info(FILE * file, struct ggml_context * ctx, std::string & name, struct ggml_tensor *& tensor, bool plan_only = false) {
+     struct rwkv_tensor_header header;
+     RWKV_ENSURE_OR_FALSE_MSG(rwkv_fread_tensor_header(file, header), "Invalid tensor header");
+ 
++    if (plan_only) {
++        RWKV_ASSERT_FALSE(RWKV_ERROR_SHAPE, header.key_length > 0 && header.key_length < GGML_MAX_NAME);
++        RWKV_ASSERT_FALSE(RWKV_ERROR_SHAPE, header.size0 > 0 && header.size0 <= 1048576 &&
++            header.size1 > 0 && header.size1 <= 1048576 && header.size2 > 0 && header.size2 <= 1048576);
++        RWKV_ASSERT_FALSE(RWKV_ERROR_DATA_TYPE, header.data_type == TYPE_FP16 || header.data_type == TYPE_FP32);
++    }
++
+     RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE_READ, rwkv_fread_string(file, header.key_length, name), "Failed to read tensor name");
+ 
+     enum ggml_type ggml_type = rwkv_type_to_ggml[header.data_type];
+@@ -266,7 +279,7 @@ static bool rwkv_fread_ggml_tensor_info(FILE * file, struct ggml_context * ctx,
+ 
+     RWKV_ASSERT_FALSE_MSG(
+         RWKV_ERROR_FILE_READ,
+-        !fseek(file, rwkv_tensor_nbytes(tensor), SEEK_CUR),
++        plan_only || !fseek(file, rwkv_tensor_nbytes(tensor), SEEK_CUR),
+         "Failed to seek to next tensor after parameter %s",
+         name.c_str()
+     );
+diff --git a/rwkv_model_loading.inc b/rwkv_model_loading.inc
+index 629944e..9f5f646 100644
+--- a/rwkv_model_loading.inc
++++ b/rwkv_model_loading.inc
+@@ -356,7 +356,17 @@ static bool rwkv_load_model_from_file(
+     RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE | RWKV_ERROR_FILE_OPEN, file.file, "Failed to open file %s", file_path);
+     // Be very careful when changing this code. It must support files larger than 2 GB by using 64-bit functions to get the file length.
+     RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE | RWKV_ERROR_FILE_STAT, fstat(fileno(file.file), &file_stat) == 0, "Failed to stat file %s", file_path);
+-    RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE, rwkv_fread_file_header(file.file, model.header), "Invalid file header");
++    RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_FILE, rwkv_fread_file_header(file.file, model.header, layer_streaming), "Invalid file header");
++    const bool plan_only = model.header.magic == RWKV_PLAN_MAGIC;
++    if (plan_only) {
++        uint32_t version;
++        uint8_t integrity[96]; // Verified against the pack by the caller.
++        RWKV_ASSERT_FALSE(RWKV_ERROR_FILE, file_stat.st_size <= (decltype(file_stat.st_size)) RWKV_PLAN_MAX_BYTES);
++        RWKV_ASSERT_FALSE(RWKV_ERROR_FILE, rwkv_fread_uint32(file.file, version) && version == RWKV_PLAN_VERSION);
++        RWKV_ASSERT_FALSE(RWKV_ERROR_FILE_READ, rwkv_fread_data(file.file, sizeof(integrity), integrity));
++        RWKV_ASSERT_FALSE(RWKV_ERROR_MODEL_PARAMS, model.header.n_vocab > 0 && model.header.n_embed > 0 &&
++            model.header.n_layer > 0 && model.header.n_layer <= 256 && model.header.data_type == TYPE_FP16);
++    }
+ 
+     model.ggml_ctx = rwkv_init_ggml_context(
+         rwkv_ggml_overhead(),
+@@ -371,9 +381,10 @@ static bool rwkv_load_model_from_file(
+     auto tensors_file_start = ftell(file.file);
+     while ((size_t) ftell(file.file) < (size_t) file_stat.st_size) {
+         RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_MODEL_PARAMS, 
+-            rwkv_fread_ggml_tensor_info(file.file, model.ggml_ctx, name, tensor), // dry_run = true
++            rwkv_fread_ggml_tensor_info(file.file, model.ggml_ctx, name, tensor, plan_only),
+             "Failed to read a model parameter");
+ 
++        RWKV_ASSERT_FALSE(RWKV_ERROR_MODEL_PARAMS, !plan_only || parameters.count(name) == 0);
+         parameters[std::move(name)] = tensor;
+     }
+ 
+@@ -399,6 +410,7 @@ static bool rwkv_load_model_from_file(
+         model.arch_version_major = 7;
+         model.arch_version_minor = 0;
+     }
++    RWKV_ASSERT_FALSE(RWKV_ERROR_MODEL_PARAMS, !plan_only || model.arch_version_major == 7);
+ 
+     size_t cpu_buffer_size = 0;
+     size_t gpu_buffer_size = 0;
+@@ -430,6 +442,8 @@ static bool rwkv_load_model_from_file(
+     if (n_gpu_layers) {
+         ggml_backend_t backend_gpu = model.backends.front();
+         ggml_backend_buffer_t gpu_buffer = ggml_backend_alloc_buffer(backend_gpu, gpu_buffer_size);
++        RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_ALLOC, gpu_buffer != nullptr,
++            "Unable to allocate GPU model buffer (%" PRIu64 " bytes)", uint64_t(gpu_buffer_size));
+         ggml_backend_buffer_set_usage(gpu_buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+         model.buffers_w.push_back(gpu_buffer);
+         model.tallocrs.push_back(ggml_tallocr_new(gpu_buffer));
+@@ -437,6 +451,8 @@ static bool rwkv_load_model_from_file(
+ 
+     ggml_backend_t backend_cpu = model.backends.back();
+     ggml_backend_buffer_t cpu_buffer = ggml_backend_alloc_buffer(backend_cpu, cpu_buffer_size);
++    RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_ALLOC, cpu_buffer != nullptr,
++        "Unable to allocate CPU model buffer (%" PRIu64 " bytes)", uint64_t(cpu_buffer_size));
+     ggml_backend_buffer_set_usage(cpu_buffer, GGML_BACKEND_BUFFER_USAGE_WEIGHTS);
+     model.buffers_w.push_back(cpu_buffer);
+     model.tallocrs.push_back(ggml_tallocr_new(cpu_buffer));
+@@ -458,17 +474,19 @@ static bool rwkv_load_model_from_file(
+     ));
+ 
+     // Read tensor data.
+-    fseek(file.file, tensors_file_start, SEEK_SET);
+-    while ((size_t) ftell(file.file) < (size_t) file_stat.st_size) {
+-        RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_MODEL_PARAMS, 
+-            rwkv_fread_ggml_tensor_data(
+-                file.file,
+-                parameters_ref,
+-                [&](const std::string & key, const struct ggml_tensor * tensor) {
+-                    return layer_streaming || rwkv_native_u8_omit_dense_payload(model, key, tensor);
+-                }
+-            ),
+-            "Failed to read a model parameter");
++    if (!plan_only) {
++        RWKV_ASSERT_FALSE(RWKV_ERROR_FILE_READ, fseek(file.file, tensors_file_start, SEEK_SET) == 0);
++        while ((size_t) ftell(file.file) < (size_t) file_stat.st_size) {
++            RWKV_ASSERT_FALSE_MSG(RWKV_ERROR_MODEL_PARAMS,
++                rwkv_fread_ggml_tensor_data(
++                    file.file,
++                    parameters_ref,
++                    [&](const std::string & key, const struct ggml_tensor * tensor) {
++                        return layer_streaming || rwkv_native_u8_omit_dense_payload(model, key, tensor);
++                    }
++                ),
++                "Failed to read a model parameter");
++        }
+     }
+ 
+     // Keep the tensor-name map alive for the runtime upload API.  Tensor

@@ -1,0 +1,338 @@
+{
+  "purpose": "Figures for the restored-visuals manuscript revision. Existing recorded measurements only; no new inference or bootstrap resampling.",
+  "script_sha256": "4afd4b2fb581591df98496b632cbfc362ddc19bde07e87d45599f46d9e0c345a",
+  "matplotlib_version": "3.11.2",
+  "numpy_version": "2.5.5",
+  "source_sha256": {
+    "evidence/2026-11-12/normalization_analysis.json": "0ea42cbe475f01e6017adf11bf2ee8c367c951f65a4562e27a34c10ee22adea1",
+    "evidence/2026-11-12-practical/analysis.json": "94a5aec7ec00f831531344a306bea32268c9c3ea65e773d527b8b41d1d9b85a7",
+    "evidence/2026-11-12-practical-pread-timing/analysis.json": "5febaa0b259b1b3a246e73427ee9e6892507d7890799688b244ee5e491833492",
+    "evidence/2026-11-12-practical/practical_claims.json": "e5837d21088bfe925551c03563e301d53748dfb0a2a01ce66a26e5ff594e0323",
+    "evidence/2026-10-30/systems.json": "2ff686d87920cea563a7e57ec2b939a224daa100df2f4a5a49af8aa3944f0b0e",
+    "evidence/2026-11-15-visuals/historical/endpoint_summary.json": "ad5f0918cc29cabd9ab1cce4f62da71abfbe975ad082ca09f5d0f0e4f8c95189",
+    "evidence/2026-11-15-visuals/historical/midpoint_summary.json": "b4e1c99faa0dbfe437f000c2cdc055ee8b63f4c7a6cfc2abafd3288bcd2f2440"
+  },
+  "figures": {
+    "normalization_components.pdf": {
+      "sha256": "b9a75218b7bbd13bb2da37ce1e90d3bada9691d62e789311d83092d563ef17ef",
+      "data": {
+        "windows": 6,
+        "targets_per_policy": 3072,
+        "byte_unit": "decimal kB",
+        "rows": [
+          {
+            "policy": "all_u8_g128",
+            "label": "All U8",
+            "mean_delta_nll": 0.3143842902968108,
+            "window_bootstrap95": [
+              0.22068741191498234,
+              0.4075527101965876
+            ],
+            "window_deltas": [
+              0.12419578611245718,
+              0.23227047893419872,
+              0.3596940336083576,
+              0.40657094359638934,
+              0.281314231182602,
+              0.48226026834686
+            ],
+            "encoded_control_bytes": 5776936,
+            "extra_control_bytes_vs_all_u8": 0
+          },
+          {
+            "policy": "u8_dense_norm",
+            "label": "Preserve all norm.",
+            "mean_delta_nll": 0.0031387836305607486,
+            "window_bootstrap95": [
+              -0.0010417511983099625,
+              0.007243187427968145
+            ],
+            "window_deltas": [
+              -0.004449179683588156,
+              0.0012124968215756482,
+              -0.0018416670881817865,
+              0.009850850974831182,
+              0.008484725037843255,
+              0.005575475720884349
+            ],
+            "encoded_control_bytes": 5943288,
+            "extra_control_bytes_vs_all_u8": 166352
+          },
+          {
+            "policy": "u8_dense_norm_weights",
+            "label": "Preserve scales",
+            "mean_delta_nll": 0.13757674854643062,
+            "window_bootstrap95": [
+              0.09754031789998141,
+              0.18442542171755436
+            ],
+            "window_deltas": [
+              0.10821278972312687,
+              0.07456444065523815,
+              0.24054071428349122,
+              0.1488067509056803,
+              0.16155919589393397,
+              0.09177659981711317
+            ],
+            "encoded_control_bytes": 5860112,
+            "extra_control_bytes_vs_all_u8": 83176
+          },
+          {
+            "policy": "u8_dense_norm_biases",
+            "label": "Preserve biases",
+            "mean_delta_nll": 0.012701001650200569,
+            "window_bootstrap95": [
+              0.004565108840498914,
+              0.018894182541124627
+            ],
+            "window_deltas": [
+              -0.006744084979198206,
+              0.01713507266982317,
+              0.010867752529752028,
+              0.0226462178915674,
+              0.015321856191329086,
+              0.01697919559792993
+            ],
+            "encoded_control_bytes": 5860112,
+            "extra_control_bytes_vs_all_u8": 83176
+          },
+          {
+            "policy": "u8_dense_att_norm",
+            "label": "Preserve att. norm.",
+            "mean_delta_nll": 0.011736290810616076,
+            "window_bootstrap95": [
+              0.006892816699396749,
+              0.017028453853799252
+            ],
+            "window_deltas": [
+              0.0034823917942174987,
+              0.00724170576008909,
+              0.01739291813141497,
+              0.022392024090207574,
+              0.011107838727388408,
+              0.008800866360378912
+            ],
+            "encoded_control_bytes": 5830888,
+            "extra_control_bytes_vs_all_u8": 53952
+          },
+          {
+            "policy": "u8_dense_block_norm",
+            "label": "Preserve block norm.",
+            "mean_delta_nll": 0.30536855322027917,
+            "window_bootstrap95": [
+              0.21343276014411314,
+              0.3933045778793916
+            ],
+            "window_deltas": [
+              0.1204669100647422,
+              0.21603145543357405,
+              0.35233979047581165,
+              0.39156837443447223,
+              0.28715527389734685,
+              0.46464951501572793
+            ],
+            "encoded_control_bytes": 5889336,
+            "extra_control_bytes_vs_all_u8": 112400
+          }
+        ]
+      }
+    },
+    "deployment_tradeoffs.pdf": {
+      "sha256": "7ee8ebb831995d0170b3cdab43063ae5bbe4b384c483df1599000c3f80449221",
+      "data": {
+        "rows": [
+          {
+            "configuration": "fp16_resident",
+            "label": "FP16",
+            "active_payload_bytes": 5898633804,
+            "median_peak_working_set_bytes": 6625062912,
+            "repeat_request_seconds": {
+              "median": 6.446685400005663,
+              "min": 6.277707500004908,
+              "max": 6.498772999999346,
+              "values": [
+                6.446685400005663,
+                6.498772999999346,
+                6.277707500004908
+              ]
+            },
+            "quality": {
+              "targets": 384,
+              "delta_nll": 0.0,
+              "window_bootstrap95": [
+                0.0,
+                0.0
+              ]
+            }
+          },
+          {
+            "configuration": "g32_streaming",
+            "label": "U8 g32, mmap",
+            "active_payload_bytes": 3689844744,
+            "median_peak_working_set_bytes": 6382391296,
+            "repeat_request_seconds": {
+              "median": 12.863245000000461,
+              "min": 12.743228599996655,
+              "max": 14.949320599989733,
+              "values": [
+                12.863245000000461,
+                14.949320599989733,
+                12.743228599996655
+              ]
+            },
+            "quality": {
+              "targets": 384,
+              "delta_nll": 0.003755160435897298,
+              "window_bootstrap95": [
+                -0.0031648673197151034,
+                0.011839219023508632
+              ]
+            }
+          },
+          {
+            "configuration": "q4k_resident",
+            "label": "Q4_K",
+            "active_payload_bytes": 2281046604,
+            "median_peak_working_set_bytes": 3007692800,
+            "repeat_request_seconds": {
+              "median": 4.770783900006791,
+              "min": 4.595986800006358,
+              "max": 4.948775099997874,
+              "values": [
+                4.948775099997874,
+                4.770783900006791,
+                4.595986800006358
+              ]
+            },
+            "quality": {
+              "targets": 384,
+              "delta_nll": 0.15912277299774127,
+              "window_bootstrap95": [
+                0.10972515612882387,
+                0.2061463546136093
+              ]
+            }
+          },
+          {
+            "configuration": "pread",
+            "label": "U8 g32, pread",
+            "active_payload_bytes": 3689844744,
+            "median_peak_working_set_bytes": 2875404288,
+            "repeat_request_seconds": {
+              "median": 75.97590130000026,
+              "min": 74.46143369999481,
+              "max": 80.73004900000524,
+              "values": [
+                80.73004900000524,
+                75.97590130000026,
+                74.46143369999481
+              ]
+            }
+          }
+        ],
+        "scope": "Warm-file CPU execution. Pread timing cohort is separate; pread has no complete 384-target quality evaluation."
+      }
+    },
+    "shared_execution.pdf": {
+      "sha256": "4867eb68857ee62e23e5525a094d080a0abfdc39334bc55a4ab6c7e1f443f32e",
+      "data": {
+        "output_tokens_per_session": 16,
+        "rows": [
+          {
+            "sessions": 1,
+            "paired_trial_ratios": [
+              0.9658389630046055,
+              0.7079652811439129,
+              0.9152542311009232,
+              0.528756264946841,
+              1.1931589411560897
+            ],
+            "ratio_of_median_times": 0.9152542311009232,
+            "logical_provider_bytes_singleton": 2902360064,
+            "logical_provider_bytes_shared": 2902360064
+          },
+          {
+            "sessions": 2,
+            "paired_trial_ratios": [
+              1.929011196470997,
+              1.901735176593113,
+              2.1248114781356247,
+              2.0970606514782872,
+              1.8477514700628375
+            ],
+            "ratio_of_median_times": 1.933148313390163,
+            "logical_provider_bytes_singleton": 5804720128,
+            "logical_provider_bytes_shared": 2902360064
+          },
+          {
+            "sessions": 4,
+            "paired_trial_ratios": [
+              3.650937447158881,
+              3.2814416551057675,
+              3.5197893642948994,
+              3.048041733216001,
+              3.500986768819414
+            ],
+            "ratio_of_median_times": 3.5197893642948994,
+            "logical_provider_bytes_singleton": 11609440256,
+            "logical_provider_bytes_shared": 2902360064
+          }
+        ],
+        "scope": "Warm same-API completion comparison for unequal prompt lengths; not arrivals or physical SSD traffic"
+      }
+    },
+    "precision_contrasts.pdf": {
+      "sha256": "ceb32dfb72b737413b269b144e91b915e61aeb3e9a207087f0c555e5514bc772",
+      "data": {
+        "rows": [
+          {
+            "pilot": "Endpoint",
+            "candidate": "controls_u8_g128_dense_norm",
+            "reference": "controls_u8_g128",
+            "mean_delta_nats": -0.16492487194182404,
+            "bootstrap95": [
+              -0.199587646734507,
+              -0.13050248080738275
+            ]
+          },
+          {
+            "pilot": "Midpoint",
+            "candidate": "controls_u8_g128_dense_norm",
+            "reference": "controls_u8_g128",
+            "mean_delta_nats": -0.19639168064976065,
+            "bootstrap95": [
+              -0.2855549122090651,
+              -0.10496584614860813
+            ]
+          },
+          {
+            "pilot": "Endpoint",
+            "candidate": "controls_u8_g32_dense_norm",
+            "reference": "controls_u8_g128_dense_norm",
+            "mean_delta_nats": 0.004007200602977323,
+            "bootstrap95": [
+              -0.0012656689934363308,
+              0.009294013256770286
+            ]
+          },
+          {
+            "pilot": "Midpoint",
+            "candidate": "controls_u8_g32_dense_norm",
+            "reference": "controls_u8_g128_dense_norm",
+            "mean_delta_nats": -0.0035851692857677975,
+            "bootstrap95": [
+              -0.00947769595141581,
+              0.00304332451201008
+            ]
+          }
+        ],
+        "correction": "The earlier endpoint plot selected the first candidate match, whose reference was all-U8. The group-refinement row now selects controls_u8_g128_dense_norm as its reference, matching the row label and manuscript text."
+      }
+    }
+  },
+  "retained_figure_sha256": {
+    "control_precision.pdf": "b8ade9e4935a1b3f067e336f9fe83a8d5f1b9fd6699ee7ed21a9391556fa8b08",
+    "precision_followup.pdf": "11e643df330bab50d28ac37800e77fc4f05ec0ebee907178a9d600db6e3ad2f8",
+    "supporting_evidence.pdf": "f4f19de2af469c9326ea8ad6c24f42b04640e4e3d8a06e15649891c644378119"
+  }
+}

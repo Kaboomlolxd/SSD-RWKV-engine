@@ -108,6 +108,19 @@ def estimate_worker_memory(config: EngineConfig) -> tuple[int, str]:
         pass
 
     fixed_overhead = 256 * 1024 * 1024
+    runtime_overhead_profile = ""
+    if (
+        str(config.backend or "").strip().lower() == "chatrwkv"
+        and str(config.device or "").strip().lower() == "cpu"
+    ):
+        # The real HTTP study measured about 1.00–1.03 GB RSS per ChatRWKV
+        # worker for the 0.1B BF16 pack, while manifest bytes plus the former
+        # 256 MiB base estimated only 552 MB. Raise the CPU ChatRWKV runtime
+        # allowance to 768 MiB so admission remains conservative for this
+        # observed backend profile. It remains a per-host estimate, not a hard
+        # process-memory cap.
+        fixed_overhead = 768 * 1024 * 1024
+        runtime_overhead_profile = "+chatrwkv_cpu_measured_overhead"
     state_allowance = 64 * 1024 * 1024
     if raw is None:
         try:
@@ -133,7 +146,7 @@ def estimate_worker_memory(config: EngineConfig) -> tuple[int, str]:
             if any(root.glob("*.safetensors"))
             else "weights_file_fallback"
         )
-        return int(file_bytes + fixed_overhead + state_allowance), source
+        return int(file_bytes + fixed_overhead + state_allowance), source + runtime_overhead_profile
 
     tensors = raw.get("tensors", [])
     if not isinstance(tensors, list) or not tensors:
@@ -189,7 +202,7 @@ def estimate_worker_memory(config: EngineConfig) -> tuple[int, str]:
     )
     if configured_cache_bytes:
         model_bytes = max(model_bytes, configured_cache_bytes)
-    return int(model_bytes + fixed_overhead + state_allowance), source
+    return int(model_bytes + fixed_overhead + state_allowance), source + runtime_overhead_profile
 
 
 def _available_memory_bytes() -> int:

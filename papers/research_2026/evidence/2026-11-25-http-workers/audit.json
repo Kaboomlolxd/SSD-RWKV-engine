@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "git_head": "1d5f64a0fba93ab6c37868d43c80a1bfa0c242d8",
+  "source_sha256_at_audit": {
+    "papers/research_2026/experiments/http_worker_scaling.py": "2131bc31c9ca2064c9b558afe54f6c8053f1f6814b4d4f7a07a428ef4e800f4d",
+    "papers/research_2026/evidence/2026-11-25-http-workers/protocol.json": "258f2a81feac1c758d1c48385375c9a437f9b17925c25af839f4e1c403b15487",
+    "app/serve.py": "46c7cddd440426673b53dc727e309cd45340e6aba93b8e4b347e9f4c10cce6e4",
+    "app/worker_pool.py": "2a331c93ce8d911493cccc62124651c078665df282b0aa4f6d74940a078b7508",
+    "rwkv_ssd/runtime/engine.py": "a4888894473b9be9e8f896cb8ed0c4f2aa4f3b3e1659efa4c871493f9696d8c8",
+    "rwkv_ssd/runtime/metrics.py": "2e27eaf3768cabcad0c0614e921ad8d4fd3410cab261f8719ebf826ed0b811b6",
+    "rwkv_ssd/backends/chatrwkv.py": "7f03fb72a1efccc75bea358da16414736e7a2aa1bc133d414c30e0d0e441cd04"
+  },
+  "all_checks_pass": true,
+  "checks": [
+    {
+      "worker_count": 1,
+      "waves": 12,
+      "requests_in_measured_waves": 45,
+      "each_measured_request_reports_four_generated_tokens": true,
+      "outputs_match_single_worker_reference": true,
+      "requests_total_including_warmup": 46,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "tokens_total_including_warmup": 184,
+      "expected_requests_total": 46,
+      "expected_tokens_total": 184,
+      "worker_rss_bytes": [
+        1034022912
+      ],
+      "worker_rss_median_bytes": 1034022912,
+      "worker_rss_total_bytes": 1034022912,
+      "manifest_memory_estimate_per_worker_bytes": 551946752,
+      "server_queue_wait_ms_p50": 5769.556,
+      "server_queue_wait_ms_p95": 19235.473
+    },
+    {
+      "worker_count": 2,
+      "waves": 12,
+      "requests_in_measured_waves": 45,
+      "each_measured_request_reports_four_generated_tokens": true,
+      "outputs_match_single_worker_reference": true,
+      "requests_total_including_warmup": 47,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "tokens_total_including_warmup": 188,
+      "expected_requests_total": 47,
+      "expected_tokens_total": 188,
+      "worker_rss_bytes": [
+        1010372608,
+        1012989952
+      ],
+      "worker_rss_median_bytes": 1011681280,
+      "worker_rss_total_bytes": 2023362560,
+      "manifest_memory_estimate_per_worker_bytes": 551946752,
+      "server_queue_wait_ms_p50": 3895.594,
+      "server_queue_wait_ms_p95": 13052.377
+    },
+    {
+      "worker_count": 4,
+      "waves": 12,
+      "requests_in_measured_waves": 45,
+      "each_measured_request_reports_four_generated_tokens": true,
+      "outputs_match_single_worker_reference": true,
+      "requests_total_including_warmup": 49,
+      "failed_requests": 0,
+      "rejected_requests": 0,
+      "tokens_total_including_warmup": 196,
+      "expected_requests_total": 49,
+      "expected_tokens_total": 196,
+      "worker_rss_bytes": [
+        1005473792,
+        1004539904,
+        1001177088,
+        1013866496
+      ],
+      "worker_rss_median_bytes": 1005006848,
+      "worker_rss_total_bytes": 4025057280,
+      "manifest_memory_estimate_per_worker_bytes": 551946752,
+      "server_queue_wait_ms_p50": 0.005,
+      "server_queue_wait_ms_p95": 7899.752
+    }
+  ],
+  "pre_fix_pilot_excluded": "results-pre-token-metric-fix.json",
+  "interpretation": "Saved records are a single-host, fixed-arrival-wave service study. Worker RSS and service queue percentiles are descriptive; they do not establish a cross-host service-level objective."
+}

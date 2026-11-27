@@ -1,4 +1,4 @@
-"""Cold SSD reads: reopen + pread per span (minimize OS page-cache reuse)."""
+"""Reopen the weight file before reading each span through buffered I/O."""
 
 from __future__ import annotations
 
@@ -11,11 +11,12 @@ from rwkv_ssd.runtime.manifest import TensorEntry
 
 class ColdPreadWeightStore:
     """
-    Open the weights file for each span read so the OS cannot reuse a warm mmap.
+    Open the weights file anew for each span instead of keeping a mapping or
+    file descriptor. The operating system may still serve the read from its
+    file cache.
 
-    On Windows this is the closest portable approximation to cold SSD without
-    admin cache eviction. Pair with ``mmap_dontneed`` on release when using mmap
-  for the primary store in benchmarks.
+    The historical backend names ``cold`` and ``cold_pread`` describe the
+    reopen policy. They do not establish that the underlying device was read.
     """
 
     def __init__(self, weights_path: Path) -> None:
@@ -33,7 +34,7 @@ class ColdPreadWeightStore:
     def __exit__(self, *args: object) -> None:
         self.close()
 
-    def _read_span_cold(self, offset: int, length: int) -> bytes:
+    def _read_span_cold(self, offset: int, length: int) -> bytearray:
         fd = os.open(self._path, self._flags)
         try:
             buf = bytearray(length)
@@ -44,18 +45,18 @@ class ColdPreadWeightStore:
                 if n <= 0:
                     raise OSError(f"cold pread short read at {offset + pos}: got {n}")
                 pos += n
-            return bytes(buf)
+            return buf
         finally:
             os.close(fd)
 
     def read_bytes(self, entry: TensorEntry) -> bytes:
-        return self._read_span_cold(entry.offset, entry.length)
+        return bytes(self._read_span_cold(entry.offset, entry.length))
 
     def read_bytes_span(self, offset: int, length: int) -> bytes:
-        return self._read_span_cold(offset, length)
+        return bytes(self._read_span_cold(offset, length))
 
     def read_bytearray_span(self, offset: int, length: int) -> bytearray:
-        return bytearray(self._read_span_cold(offset, length))
+        return self._read_span_cold(offset, length)
 
     def advise_prefetch(self, entries: list[TensorEntry]) -> bool:
         return False

@@ -22,7 +22,7 @@ from rwkv_ssd.runtime.metrics import LayerTiming, Timer
 from rwkv_ssd.runtime.prefetch import NextLayerPlanner, PrefetchPlanner
 from rwkv_ssd.runtime.staging import PingPongStaging
 from rwkv_ssd.runtime.rwkv7_weights import prepare_rwkv7_tensor_for_z
-from rwkv_ssd.runtime.tensor_loader import tensor_from_bytes
+from rwkv_ssd.runtime.tensor_loader import raw_layer_to_device, tensor_from_bytes
 from rwkv_ssd.runtime.weight_store_base import WeightStore
 
 if TYPE_CHECKING:
@@ -196,13 +196,82 @@ class ManifestWeightProvider(WeightProvider):
         max_provider_cache_bytes: int = 0,
         cache_format: str = "auto",
         max_packed_cache_bytes: int = 0,
-        decode_disk_cache: str | None = None,
+        decode_disk_cache: str | bool | int | None = None,
         prefetch_io_only: bool | None = None,
         native_layer_streaming: bool = False,
     ) -> None:
         self.mode = mode
         self._store = store
+        # Research substitutions can remove large tensors from the middle of
+        # a layer. A min-to-max read would silently fetch those bytes anyway.
+        self._split_read_layers: set[int] = set()
         self._device = device
+        meta = manifest_meta or {}
+        # Only the ordinary Torch RWKV-7 forward treats these transient
+        # projections as read-only and supports their strided matmul layout.
+        # Keep native, quantized, DeepEmbed, and retained caches on their
+        # existing ownership/layout contracts.
+        ordinary_dense_stream = (
+            device.type in ("cpu", "xpu")
+            and model_z is not None and mode in ("streaming", "partial")
+            and not (native_layer_streaming or stream_layer_cache or warm_z or ngram_weight_cache)
+            and meta.get("rwkv_version") == 7 and not meta.get("deepembed")
+            and (meta.get("weights_compression") or "none") == "none"
+            and all((entry.dequant or "none") == "none" for entry in entries)
+        )
+        # Strided projections select a different BF16 matmul path. The Arc
+        # comparison did not match every prompt, so keep its canonical
+        # layout by default and allow explicit experiments.
+        layout_default = "1" if device.type == "cpu" else "0"
+        self.stream_weight_views = (
+            ordinary_dense_stream
+            and os.environ.get("RWKV_STREAM_WEIGHT_VIEWS", layout_default) == "1"
+        )
+        self.borrow_stream_weights = (
+            ordinary_dense_stream
+            and os.environ.get("RWKV_STREAM_WEIGHT_BORROW", "1") != "0"
+        )
+        self.tiled_stream_transpose = (
+            ordinary_dense_stream and device.type == "xpu" and not self.stream_weight_views
+            and os.environ.get("RWKV_XPU_TILED_TRANSPOSE", "1") != "0"
+        )
+        # Ordinary dense streaming/partial execution is serial: CPU kernels
+        # finish before the layer is released, and XPU .to(device) completes
+        # before the next layer can overwrite the span. Reuse one writable
+        # mmap-read buffer to avoid allocating a layer-sized bytearray for
+        # every layer sweep.
+        reuse_host_span_setting = os.environ.get(
+            "RWKV_CPU_REUSE_HOST_SPAN" if device.type == "cpu"
+            else "RWKV_XPU_REUSE_HOST_SPAN",
+            "1",
+        )
+        self.reuse_host_span = (
+            ordinary_dense_stream and device.type in ("cpu", "xpu")
+            and not prefetch and shadow_store is None
+            and reuse_host_span_setting != "0"
+            and callable(getattr(store, "read_span_into", None))
+        )
+        self._host_span: bytearray | None = None
+        raw_slab_setting = os.environ.get("RWKV_ACCELERATOR_RAW_SLAB")
+        # One copy is much cheaper than dozens of blocking uploads for a dense
+        # Arc layer. The measured 2.9B RWKV layer is about 156 MiB and benefits
+        # from one full-span upload; bound the temporary slab below that model's
+        # 192 MiB cap. Keep CUDA's default conservative until its path is measured.
+        self._raw_accelerator_slab_max_bytes = (
+            (192 if device.type == "xpu" else 32) * 1024**2
+            if raw_slab_setting is None and device.type in ("xpu", "cuda")
+            else None
+        )
+        self._raw_accelerator_slab = (
+            device.type in ("xpu", "cuda")
+            and not stream_layer_cache and not warm_z and mode != "resident"
+            and (raw_slab_setting == "1" or (
+                raw_slab_setting is None and mode == "streaming"
+                and self.reuse_host_span
+                and not self.stream_weight_views
+            ))
+        )
+        self._raw_accelerator_slab_layer_loads = 0
         self._decode_device = decode_device or device
         self._metrics = metrics
         self._staging = staging
@@ -293,12 +362,10 @@ class ManifestWeightProvider(WeightProvider):
                 cache_enabled,
             )
 
-            disk_pref = (
-                decode_disk_cache
-                if decode_disk_cache is not None
-                else os.environ.get("RWKV_DECODE_DISK_CACHE", "auto")
-            )
-            self._use_disk_cache = cache_enabled(disk_pref)
+            disk_pref = decode_disk_cache
+            if disk_pref is None or str(disk_pref).strip().lower() in ("", "auto"):
+                disk_pref = os.environ.get("RWKV_DECODE_DISK_CACHE", disk_pref)
+            self._use_disk_cache = cache_enabled(disk_pref, auto_enabled=cache_format != "none")
             if self._use_disk_cache:
                 self._disk_cache = DecodeDiskCache(pack_dir, manifest_meta)
         self._cache: dict[str, torch.Tensor] = {}
@@ -962,7 +1029,10 @@ class ManifestWeightProvider(WeightProvider):
             return stored
         with Timer() as t_prep:
             prepared = {
-                name: prepare_rwkv7_tensor_for_z(name, tensor)
+                name: prepare_rwkv7_tensor_for_z(
+                    name, tensor, preserve_strides=self.stream_weight_views,
+                    tile_transpose=self.tiled_stream_transpose,
+                )
                 for name, tensor in layer_tensors.items()
             }
         # The packed decoder naturally produces tensors in the manifest's
@@ -979,7 +1049,34 @@ class ManifestWeightProvider(WeightProvider):
             reference = model_z.get("emb.weight")
             if isinstance(reference, torch.Tensor):
                 target_dtype = reference.dtype
-        if target_dtype is not None:
+        with Timer() as t_cast:
+            if target_dtype is not None:
+                target_dtype = self._stream_prepare_dtype(model_z, target_dtype)
+                prepared = {
+                    name: tensor.to(dtype=target_dtype)
+                    if tensor.dtype != target_dtype
+                    else tensor
+                    for name, tensor in prepared.items()
+                }
+        if not force_materialize:
+            prepared = filter_tensors_for_fused_inject(self, prepared)
+        if timing is not None:
+            layout_ms = t_prep.elapsed_ms + t_cast.elapsed_ms
+            timing.weight_layout_ms += layout_ms
+            timing.staging_ms += layout_ms
+        retain_prepared = self._stream_layer_cache or self._strict_fused_retain_layers()
+        if retain_prepared and layer_id not in self._z_retention.pinned_layer_ids:
+            self._prepared_layers[layer_id] = prepared
+        if self._stream_layer_cache:
+            prefix = f"blocks.{layer_id}."
+            with self._cache_lock:
+                for key in list(self._cache.keys()):
+                    if key.startswith(prefix):
+                        del self._cache[key]
+        return prepared
+
+    def _stream_prepare_dtype(self, model_z, target_dtype: torch.dtype) -> torch.dtype:
+        if self._device.type == "cpu" and self._use_fused_lut_matmul():
             # An opt-in fused CPU FP32 activation path keeps its prepared
             # skeleton in FP32 as well.  The resident global tensors may stay
             # BF16; only the packed block's small controls need to match the
@@ -991,37 +1088,16 @@ class ManifestWeightProvider(WeightProvider):
 
                 if (
                     activation_fp32_enabled()
-                    and self._device.type == "cpu"
-                    and self._use_fused_lut_matmul()
                     and not any(
                         key.startswith("blocks.")
                         and key.endswith(".att.receptance.weight")
                         for key in model_z
                     )
                 ):
-                    target_dtype = torch.float32
+                    return torch.float32
             except ImportError:
                 pass
-            prepared = {
-                name: tensor.to(dtype=target_dtype)
-                if tensor.dtype != target_dtype
-                else tensor
-                for name, tensor in prepared.items()
-            }
-        if not force_materialize:
-            prepared = filter_tensors_for_fused_inject(self, prepared)
-        if timing is not None:
-            timing.staging_ms += t_prep.elapsed_ms
-        retain_prepared = self._stream_layer_cache or self._strict_fused_retain_layers()
-        if retain_prepared and layer_id not in self._z_retention.pinned_layer_ids:
-            self._prepared_layers[layer_id] = prepared
-        if self._stream_layer_cache:
-            prefix = f"blocks.{layer_id}."
-            with self._cache_lock:
-                for key in list(self._cache.keys()):
-                    if key.startswith(prefix):
-                        del self._cache[key]
-        return prepared
+        return target_dtype
 
     def clear_prepared_pinned_layers(self) -> None:
         """Drop provider prepared cache for layers already resident in ``z``."""
@@ -1262,9 +1338,12 @@ class ManifestWeightProvider(WeightProvider):
         *,
         use_shadow: bool = False,
         prefer_memoryview: bool = False,
+        split_part: bool = False,
     ) -> tuple[bytes | memoryview | bytearray, int] | None:
         """One layer span read from weights.bin or shadow.bin."""
         if not stream_entries:
+            return None
+        if not split_part and stream_entries[0].layer_id in self._split_read_layers:
             return None
         if self._ngram_weight_cache and not use_shadow:
             cached = self._read_layer_span_from_ngram(stream_entries, timing)
@@ -1324,6 +1403,10 @@ class ManifestWeightProvider(WeightProvider):
             in ("1", "true", "on", "yes")
         )
         readers = []
+        min_reusable_span = 64 * 1024 * 1024 if self._device.type == "cpu" else 0
+        if (self.reuse_host_span and min_reusable_span <= total <= 256 * 1024 * 1024
+                and not use_shadow and not use_mmap_views and not split_part):
+            readers.append(self._read_reusable_host_span)
         if use_mmap_views:
             readers.append(getattr(store, "read_memoryview_span", None))
         readers.extend(
@@ -1359,6 +1442,34 @@ class ManifestWeightProvider(WeightProvider):
         if not use_shadow:
             self._store_layer_span_in_ngram(stream_entries, raw, base)
         return raw, base
+
+    def _read_reusable_host_span(self, offset: int, length: int) -> memoryview:
+        if self._host_span is None or len(self._host_span) < length:
+            self._host_span = bytearray(length)
+        view = memoryview(self._host_span)[:length]
+        self._store.read_span_into(offset, view)
+        return view
+
+    def _decode_split_raw_layer(
+        self, entries: list[TensorEntry], timing: LayerTiming | None,
+    ) -> dict[str, torch.Tensor]:
+        """Read only small alignment gaps when an experiment substitutes weights."""
+        groups: list[list[TensorEntry]] = []
+        end = -1
+        for entry in sorted(entries, key=lambda item: item.offset):
+            if not groups or entry.offset - end > 4096:
+                groups.append([])
+            groups[-1].append(entry)
+            end = max(end, entry.offset + entry.length)
+        out: dict[str, torch.Tensor] = {}
+        for group in groups:
+            read = self._read_layer_span_bytes(group, timing, split_part=True)
+            if read is None:
+                out.update(self._decode_stream_entries_fallback(group, timing))
+            else:
+                raw, base = read
+                out.update(self._decode_from_layer_raw(raw, base, group, timing))
+        return out
 
     def _read_hybrid_layer_spans_parallel(
         self,
@@ -1397,7 +1508,7 @@ class ManifestWeightProvider(WeightProvider):
 
     def _decode_from_layer_raw(
         self,
-        raw: bytes | memoryview,
+        raw: bytes | bytearray | memoryview,
         base: int,
         stream_entries: list[TensorEntry],
         timing: LayerTiming | None,
@@ -1418,7 +1529,17 @@ class ManifestWeightProvider(WeightProvider):
                 raw, base, stream_entries
             )
         with Timer() as t_stage:
-            if codecs == {"trinity_layer"}:
+            slab = (
+                raw_layer_to_device(raw, base, stream_entries, self._device)
+                if self._raw_accelerator_slab and codecs == {"none"}
+                and (self._raw_accelerator_slab_max_bytes is None
+                     or len(raw) <= self._raw_accelerator_slab_max_bytes)
+                else None
+            )
+            if slab is not None:
+                self._raw_accelerator_slab_layer_loads += 1
+                out = slab
+            elif codecs == {"trinity_layer"}:
                 allow = os.environ.get("RWKV_ALLOW_TRINITY_LAYER", "0").strip().lower()
                 if allow not in ("1", "true", "on", "yes"):
                     raise RuntimeError(
@@ -1427,7 +1548,7 @@ class ManifestWeightProvider(WeightProvider):
                         "RWKV_ALLOW_TRINITY_LAYER=1 for legacy tests only"
                     )
                 rel0 = stream_entries[0].offset - base
-                packed = raw[rel0 : rel0 + stream_entries[0].length]
+                packed = memoryview(raw)[rel0 : rel0 + stream_entries[0].length]
                 out = decode_trinity_layer_span(
                     packed,
                     stream_entries,
@@ -1492,9 +1613,26 @@ class ManifestWeightProvider(WeightProvider):
                 )
             else:
                 out = {}
+                view = memoryview(raw)
+                borrow_cpu = (
+                    self.borrow_stream_weights and self._device.type == "cpu"
+                    and isinstance(raw, bytearray) and codecs == {"none"}
+                )
                 for entry in stream_entries:
                     rel = entry.offset - base
-                    blob = raw[rel : rel + entry.length]
+                    end = rel + entry.length
+                    if borrow_cpu:
+                        out[entry.name] = tensor_from_bytes(
+                            view[rel:end], entry, self._device, borrow_writable=True
+                        )
+                        continue
+                    # Raw weights can go straight from the writable layer
+                    # buffer to the device, with no temporary tensor bytes.
+                    blob = (
+                        view[rel:end]
+                        if (entry.dequant or "none").strip().lower() == "none"
+                        else raw[rel:end]
+                    )
                     if self._is_fused_lut_entry(entry):
                         self._register_fused_lut_blob(entry, blob)
                         if self._skip_fused_materialize() and not force_materialize:
@@ -1508,6 +1646,7 @@ class ManifestWeightProvider(WeightProvider):
                     )
         if timing is not None:
             timing.staging_ms += t_stage.elapsed_ms
+            timing.weight_decode_ms += t_stage.elapsed_ms
         return self._apply_fused_lut_split(
             raw, base, stream_entries, out, force_materialize=force_materialize
         )
@@ -1605,7 +1744,6 @@ class ManifestWeightProvider(WeightProvider):
                         f"fused LUT entry {entry.name!r} requires layer-span decode"
                     )
 
-        h2d_only = 0.0
         with Timer() as t_stage:
             t = decode_weight_to_tensor(
                 raw,
@@ -1614,15 +1752,7 @@ class ManifestWeightProvider(WeightProvider):
                 trinity_layer_cache=self._trinity_layer_cache,
                 decode_device=self._decode_device,
             )
-            # ``decode_weight_to_tensor`` already returns on ``self._device``.
-            # The historical staging block copied CUDA -> CUDA into one shared
-            # slot, synchronized immediately, and returned aliasing views for
-            # every tensor in the layer. Besides preventing overlap, later
-            # tensors could overwrite earlier ones. The event-owned ring is
-            # reserved for slab/immediate-consumer transfers; per-tensor loads
-            # keep their independently owned decoded allocation.
         timing.staging_ms += t_stage.elapsed_ms
-        timing.h2d_ms += h2d_only
 
         if self._stream_layer_cache and self._should_stream(entry):
             with self._cache_lock:
@@ -1712,6 +1842,8 @@ class ManifestWeightProvider(WeightProvider):
     ) -> dict[str, torch.Tensor]:
         """Load streamed tensors; one read when blobs are packed contiguously."""
         layer_id = stream_entries[0].layer_id if stream_entries else -1
+        if layer_id in self._split_read_layers:
+            return self._decode_split_raw_layer(stream_entries, timing)
         resident = self._layer_stream_resident_in_provider(
             layer_id, stream_entries, timing
         )
@@ -1918,10 +2050,12 @@ class ManifestWeightProvider(WeightProvider):
             return None
         with Timer() as t_read:
             raw_by_name = read_layer(stream_entries)
+        payload_bytes = sum(len(blob) for blob in raw_by_name.values())
+        self._metrics.streamed_bytes += payload_bytes
         if timing is not None:
             timing.read_ms += t_read.elapsed_ms
             timing.chunk_reads += 1
-            timing.bytes_read += sum(len(blob) for blob in raw_by_name.values())
+            timing.bytes_read += payload_bytes
 
         out: dict[str, torch.Tensor] = {}
         with Timer() as t_stage:
@@ -2002,11 +2136,7 @@ class ManifestWeightProvider(WeightProvider):
         for entry in all_entries:
             if not self._needs_stream_read(entry):
                 out[entry.name] = self._get_resident_tensor(entry, timing)
-        layer_id = stream_entries[0].layer_id if stream_entries else -1
-        hit = self._try_cached_layer(layer_id, stream_entries, timing)
-        if hit is not None:
-            out.update(hit)
-            return out
+        # The caller already checked the prepared/prefetched caches.
         if self._layer_uses_shadow(stream_entries):
             out.update(self._decode_stream_entries(stream_entries, timing))
             return out
@@ -2061,6 +2191,23 @@ class ManifestWeightProvider(WeightProvider):
 
         return filter_tensors_for_fused_inject(self, out)
 
+    def open_native_packed_embedding(self, entry: TensorEntry):
+        """Open row lookup only for unsharded CPU packs with a bounded range reader."""
+        from rwkv_ssd.runtime.packed_embedding import PackedEmbedding
+
+        if (self._device.type != "cpu" or not self._native_layer_streaming
+                or not self._needs_stream_read(entry)
+                or type(self._store).read_range is WeightStore.read_range):
+            return None
+
+        def read(offset: int, length: int) -> bytearray:
+            data = bytearray(length)
+            self._store.read_range(entry, offset, length, memoryview(data))
+            self._metrics.streamed_bytes += length
+            return data
+
+        return PackedEmbedding.open(read, entry)
+
     def load_layer_tensors_materialized(
         self, entries: list[TensorEntry]
     ) -> dict[str, torch.Tensor]:
@@ -2096,8 +2243,26 @@ class ManifestWeightProvider(WeightProvider):
             )
             if striped is not None:
                 out.update(striped)
+            elif layer_id in self._split_read_layers:
+                out.update(self._decode_split_raw_layer(stream_entries, timing))
             else:
-                span_read = self._read_layer_span_bytes(stream_entries, timing)
+                # Raw I/O prefetch publishes a span, not entries in _pending.
+                # Consume it here too, otherwise a dense materialization
+                # re-reads the layer and leaves the prefetched slab in RAM.
+                prefetched = self._prefetch_raw.pop(layer_id, None)
+                span_read = prefetched.weights if prefetched is not None else None
+                if span_read is not None:
+                    raw, base = span_read
+                    if (
+                        prefetched.shadow is not None
+                        or any(e.offset < base or e.offset + e.length > base + len(raw)
+                               for e in stream_entries)
+                    ):
+                        span_read = None
+                    else:
+                        timing.prefetch_hits += 1
+                if span_read is None:
+                    span_read = self._read_layer_span_bytes(stream_entries, timing)
                 if span_read is not None:
                     raw, base = span_read
                     out.update(
@@ -2366,7 +2531,10 @@ class ManifestWeightProvider(WeightProvider):
         out = self.load_layer_tensors_materialized(entries)
         if self._stream_layer_cache and 0 <= layer_id < 9000:
             with self._cache_lock:
-                self._dense_layer_views[layer_id] = out
+                # Materialization may already have evicted an oversized
+                # layer. Do not resurrect it outside the provider cap.
+                if all(self._cache.get(name) is tensor for name, tensor in out.items()):
+                    self._dense_layer_views[layer_id] = out
         return out
 
     def hint_prefetch_layer(self, entries: list[TensorEntry]) -> None:
@@ -2647,7 +2815,8 @@ class ManifestWeightProvider(WeightProvider):
             # Keep an unfinished future registered so a subsequent
             # prefetch_entries call does not queue another stale job. A ready
             # future is consumed below and can be replaced on the next call.
-            if fut is not None and fut.done():
+            ready_to_drain = fut is not None and fut.done()
+            if ready_to_drain:
                 self._prefetch_future = None
         if fut is not None:
             # Non-blocking drain: if the prefetch worker is still mid-I/O
@@ -2659,7 +2828,7 @@ class ManifestWeightProvider(WeightProvider):
             # like F5 / F2 with light I/O) we still get the zero-wait fast
             # path. ``prefetch_entries`` no longer blocks on the previous
             # future either, so submission is also non-blocking.
-            if fut.done():
+            if ready_to_drain:
                 try:
                     with Timer() as t_wait:
                         ready = fut.result()
@@ -3127,6 +3296,7 @@ class ManifestWeightProvider(WeightProvider):
     def close(self) -> None:
         from rwkv_ssd.runtime.lut_gemm_fused import clear_lut2_packed_cache
 
+        self._host_span = None
         self._fused_lut_blobs.clear()
         self._fused_tmix_blobs.clear()
         with self._cache_lock:

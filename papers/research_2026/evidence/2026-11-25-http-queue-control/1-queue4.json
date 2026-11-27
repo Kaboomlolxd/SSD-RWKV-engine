@@ -1,0 +1,397 @@
+{
+  "replicate": 1,
+  "mode": "queue4",
+  "server_pid": 21004,
+  "server_args": [
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "62030",
+    "--model",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack",
+    "--checkpoint",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+    "--backend",
+    "chatrwkv",
+    "--mode",
+    "streaming",
+    "--workers",
+    "1",
+    "--max-queue",
+    "16",
+    "--request-timeout",
+    "220",
+    "--max-tokens",
+    "8",
+    "--greedy",
+    "--no-prefetch",
+    "--shared-batch-size",
+    "4",
+    "--shared-batch-wait-ms",
+    "0"
+  ],
+  "environment": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "2",
+    "RWKV_CPU_THREADS": "2",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKV_STREAM_LAYER_CACHE": "0",
+    "RWKV_PROMOTE_FULL_Z": "0"
+  },
+  "startup_s": 8.544297599990387,
+  "initial_health": {
+    "status": "ok",
+    "ready": true,
+    "backend": "chatrwkv",
+    "mode": "streaming",
+    "device": "cpu",
+    "shared_batch": {
+      "max_batch_size": 4,
+      "max_queue": 16,
+      "queued": 0
+    },
+    "authenticated": false,
+    "max_body_bytes": 4194304,
+    "scheduler": {
+      "active": 0,
+      "waiting": 0,
+      "max_concurrent": 1,
+      "max_queue": 16
+    },
+    "workers": {
+      "worker_count": 1,
+      "healthy_workers": 1,
+      "degraded": false,
+      "active_generations": 0,
+      "workers": []
+    },
+    "counters": {
+      "requests_total": 0,
+      "requests_failed": 0,
+      "requests_rejected": 0,
+      "tokens_generated_total": 0,
+      "requests_cancelled": 0,
+      "worker_failures": 0,
+      "queue_wait_ms_p50": 0.0,
+      "queue_wait_ms_p95": 0.0,
+      "generation_latency_ms_p50": 0.0,
+      "generation_latency_ms_p95": 0.0,
+      "ttft_ms_p50": 0.0,
+      "ttft_ms_p95": 0.0
+    }
+  },
+  "requests": [
+    {
+      "index": 0,
+      "scheduled_s": 0,
+      "issued_s": 0.0005358000053092837,
+      "expected_tokens": 8,
+      "text": "\n\nAssistant:\n\"I'm",
+      "usage": {
+        "prompt_tokens": 8,
+        "completion_tokens": 8,
+        "total_tokens": 16
+      },
+      "metrics": {
+        "queue_wait_s": 0.00013070000568404794,
+        "total_wall_s": 5.676922400016338,
+        "shared_batch_size": 1,
+        "shared_batch_id": 5,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 5.684139500022866,
+      "latency_s": 5.6836037000175565
+    },
+    {
+      "index": 1,
+      "scheduled_s": 0.08,
+      "issued_s": 0.08034699998097494,
+      "expected_tokens": 8,
+      "text": "\n- Explain why a recurrent model",
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 8,
+        "total_tokens": 19
+      },
+      "metrics": {
+        "queue_wait_s": 5.599997500015888,
+        "total_wall_s": 6.586103999987245,
+        "shared_batch_size": 1,
+        "shared_batch_id": 6,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 12.270210599992424,
+      "latency_s": 12.18986360001145
+    },
+    {
+      "index": 2,
+      "scheduled_s": 0.37,
+      "issued_s": 0.37027209997177124,
+      "expected_tokens": 5,
+      "text": "\n- **Clarify",
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 5,
+        "total_tokens": 15
+      },
+      "metrics": {
+        "queue_wait_s": 11.891890299972147,
+        "total_wall_s": 5.665721800003666,
+        "shared_batch_size": 2,
+        "shared_batch_id": 7,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 17.936881200002972,
+      "latency_s": 17.5666091000312
+    },
+    {
+      "index": 3,
+      "scheduled_s": 0.44,
+      "issued_s": 0.4403176999767311,
+      "expected_tokens": 5,
+      "text": "\n- Describe",
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 5,
+        "total_tokens": 16
+      },
+      "metrics": {
+        "queue_wait_s": 11.825691899983212,
+        "total_wall_s": 5.665721800003666,
+        "shared_batch_size": 2,
+        "shared_batch_id": 7,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 17.936676600016654,
+      "latency_s": 17.496358900039922
+    },
+    {
+      "index": 4,
+      "scheduled_s": 2.0,
+      "issued_s": 2.0006044000037946,
+      "expected_tokens": 8,
+      "text": "\n\n**Answer:** Lower memory use can",
+      "usage": {
+        "prompt_tokens": 12,
+        "completion_tokens": 8,
+        "total_tokens": 20
+      },
+      "metrics": {
+        "queue_wait_s": 15.931086399999913,
+        "total_wall_s": 6.4977059999946505,
+        "shared_batch_size": 1,
+        "shared_batch_id": 8,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 24.43363559996942,
+      "latency_s": 22.433031199965626
+    },
+    {
+      "index": 5,
+      "scheduled_s": 2.15,
+      "issued_s": 2.1507775000063702,
+      "expected_tokens": 5,
+      "text": "\n\nAssistant: A",
+      "usage": {
+        "prompt_tokens": 9,
+        "completion_tokens": 5,
+        "total_tokens": 14
+      },
+      "metrics": {
+        "queue_wait_s": 22.272209300019313,
+        "total_wall_s": 4.849416599958204,
+        "shared_batch_size": 2,
+        "shared_batch_id": 9,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 29.284223499998916,
+      "latency_s": 27.133445999992546
+    },
+    {
+      "index": 6,
+      "scheduled_s": 2.21,
+      "issued_s": 2.2102016999851912,
+      "expected_tokens": 5,
+      "text": "\n- The software experiment",
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 5,
+        "total_tokens": 16
+      },
+      "metrics": {
+        "queue_wait_s": 22.21831910003675,
+        "total_wall_s": 4.849416599958204,
+        "shared_batch_size": 2,
+        "shared_batch_id": 9,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 29.284509699966293,
+      "latency_s": 27.0743079999811
+    },
+    {
+      "index": 7,
+      "scheduled_s": 6.0,
+      "issued_s": 6.000720800017007,
+      "expected_tokens": 8,
+      "text": "\n\n**Answer:** A server process might",
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 8,
+        "total_tokens": 18
+      },
+      "metrics": {
+        "queue_wait_s": 23.272835100011434,
+        "total_wall_s": 7.4000739000039175,
+        "shared_batch_size": 2,
+        "shared_batch_id": 10,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 36.68354050000198,
+      "latency_s": 30.682819699984975
+    },
+    {
+      "index": 8,
+      "scheduled_s": 6.1,
+      "issued_s": 6.100363500008825,
+      "expected_tokens": 8,
+      "text": "\nAnswer: Measurements can be inaccurate",
+      "usage": {
+        "prompt_tokens": 11,
+        "completion_tokens": 8,
+        "total_tokens": 19
+      },
+      "metrics": {
+        "queue_wait_s": 23.174224699963816,
+        "total_wall_s": 7.4000739000039175,
+        "shared_batch_size": 2,
+        "shared_batch_id": 10,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 36.68371680000564,
+      "latency_s": 30.583353299996816
+    },
+    {
+      "index": 9,
+      "scheduled_s": 8.0,
+      "issued_s": 8.00009049999062,
+      "expected_tokens": 5,
+      "text": "\n\nAnswer: The train",
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 5,
+        "total_tokens": 15
+      },
+      "metrics": {
+        "queue_wait_s": 28.678756200009957,
+        "total_wall_s": 4.666582699981518,
+        "shared_batch_size": 2,
+        "shared_batch_id": 11,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 41.35121569997864,
+      "latency_s": 33.35112519998802
+    },
+    {
+      "index": 10,
+      "scheduled_s": 8.08,
+      "issued_s": 8.081277300021611,
+      "expected_tokens": 5,
+      "text": "\nAnswer: To preserve",
+      "usage": {
+        "prompt_tokens": 13,
+        "completion_tokens": 5,
+        "total_tokens": 18
+      },
+      "metrics": {
+        "queue_wait_s": 28.597283800016157,
+        "total_wall_s": 4.666582699981518,
+        "shared_batch_size": 2,
+        "shared_batch_id": 11,
+        "shared_batch_provider_bytes": 1088385024
+      },
+      "complete_s": 41.35110249998979,
+      "latency_s": 33.26982519996818
+    },
+    {
+      "index": 11,
+      "scheduled_s": 12.5,
+      "issued_s": 12.500626799999736,
+      "expected_tokens": 8,
+      "text": " to compare the results of the experimental group",
+      "usage": {
+        "prompt_tokens": 10,
+        "completion_tokens": 8,
+        "total_tokens": 18
+      },
+      "metrics": {
+        "queue_wait_s": 28.843659100006334,
+        "total_wall_s": 6.671410100010689,
+        "shared_batch_size": 1,
+        "shared_batch_id": 12,
+        "shared_batch_provider_bytes": 1632577536
+      },
+      "complete_s": 48.02122860000236,
+      "latency_s": 35.52060180000262
+    }
+  ],
+  "final_health": {
+    "status": "ok",
+    "ready": true,
+    "backend": "chatrwkv",
+    "mode": "streaming",
+    "device": "cpu",
+    "shared_batch": {
+      "max_batch_size": 4,
+      "max_queue": 16,
+      "queued": 0
+    },
+    "authenticated": false,
+    "max_body_bytes": 4194304,
+    "scheduler": {
+      "active": 0,
+      "waiting": 0,
+      "max_concurrent": 1,
+      "max_queue": 16
+    },
+    "workers": {
+      "worker_count": 1,
+      "healthy_workers": 1,
+      "degraded": false,
+      "active_generations": 0,
+      "workers": []
+    },
+    "counters": {
+      "requests_total": 16,
+      "requests_failed": 0,
+      "requests_rejected": 0,
+      "tokens_generated_total": 86,
+      "requests_cancelled": 0,
+      "worker_failures": 0,
+      "queue_wait_ms_p50": 13911.48834998603,
+      "queue_wait_ms_p95": 28719.98192500905,
+      "generation_latency_ms_p50": 19993.720849975944,
+      "generation_latency_ms_p95": 33888.24217500223,
+      "ttft_ms_p50": 0.0,
+      "ttft_ms_p95": 0.0
+    }
+  },
+  "job_limit_bytes": 6442450944,
+  "job_peak_commit_bytes": 1094541312,
+  "process_peak_commit_bytes": 1092345856,
+  "job_messages": [
+    {
+      "code": 6,
+      "pid": 21004
+    },
+    {
+      "code": 6,
+      "pid": 13428
+    },
+    {
+      "code": 6,
+      "pid": 37104
+    }
+  ]
+}

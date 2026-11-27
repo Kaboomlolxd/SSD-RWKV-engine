@@ -5,6 +5,12 @@ for the RWKV SSD inference engine. It complements
 [`SSD_EXPLOITATION.md`](SSD_EXPLOITATION.md) (performance knobs) with
 **health-first** guidance.
 
+When free space is the limiting factor, use
+[the one-pack development setup](MODEL_IMPORT.md#local-development-with-one-pack)
+and set `--decode-disk-cache 0`. The cache recipes below trade extra disk space
+for fewer repeated decode operations. A decoded cache can be larger than
+the compact pack it came from.
+
 ## TL;DR
 
 | Goal | Best approach | Trade-off |

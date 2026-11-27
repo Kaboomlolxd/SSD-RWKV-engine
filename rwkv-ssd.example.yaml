@@ -1,13 +1,14 @@
-# Copy this file to rwkv-ssd.yaml and edit the paths for your machine.
-# Relative paths are resolved from this YAML file.
-pack_dir: ../models/my-model.pack
-checkpoint_path: ../models/my-model.pth
+# Copy this file to rwkv-ssd.yaml in the repository root after building the
+# 0.01B pack in README.md. Paths are relative to this YAML file.
+pack_dir: ./rwkv7-0.01b.pack
+checkpoint_path: ./test_model/rwkv7-g1d-0.01b-bench.pth
 
-# Choose explicitly. rwkvcpp is the faster native CPU path when a matching
-# GGML model and native library are installed. ChatRWKV is the reference path.
-backend: rwkvcpp
+# ChatRWKV uses the .pth checkpoint and the initialized ChatRWKV submodule.
+# Choose rwkvcpp only after preparing its matching GGML model and library.
+backend: chatrwkv
 mode: streaming
 device: cpu
+decode_disk_cache: "0"
 max_tokens: 128
 temperature: 0.8
 top_p: 1.0

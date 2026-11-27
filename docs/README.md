@@ -12,6 +12,7 @@ full remediation record is [`ENGINE_EVALUATION_REPORT.md`](ENGINE_EVALUATION_REP
 |---|---|
  | What should I use now? | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) |
 | How do I import and prepare a model? | [`MODEL_IMPORT.md`](MODEL_IMPORT.md) |
+| Which local checkpoint should I use and how do I avoid disk caches? | [Local development with one pack](MODEL_IMPORT.md#local-development-with-one-pack) |
 | What is implemented, tested, and production-fit by path? | [`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md) |
 | Which backend is supported? | [`BACKENDS.md`](BACKENDS.md) |
 | Which RAM/speed tier should I choose? | [`PRESETS.md`](PRESETS.md) |
@@ -22,6 +23,7 @@ full remediation record is [`ENGINE_EVALUATION_REPORT.md`](ENGINE_EVALUATION_REP
 | What bugs were fixed? | [`BASELINE_BUGS.md`](BASELINE_BUGS.md) and [`../CHANGELOG.md`](../CHANGELOG.md) |
 | What remains open? | [`GOALS_AND_MILESTONES.md`](GOALS_AND_MILESTONES.md) and [`IDEAS.md`](IDEAS.md) |
 | What SSD deployment ideas are active? | [`SSD_EXPLOITATION.md`](SSD_EXPLOITATION.md), [`SSD_HEALTH.md`](SSD_HEALTH.md), and [`OPPORTUNITY_ATLAS.md`](OPPORTUNITY_ATLAS.md) |
+| Can sub-bit compression transfer to RWKV? | [Compression research and on-demand expansion](RWKV_COMPRESSION_FRONTIER.md), [local sub-bit experiments](RWKV_SUBBIT.md) |
 | What architecture claims are validated? | [`RESEARCH_AND_ARCHITECTURE.md`](RESEARCH_AND_ARCHITECTURE.md) |
 
 ## Document roles

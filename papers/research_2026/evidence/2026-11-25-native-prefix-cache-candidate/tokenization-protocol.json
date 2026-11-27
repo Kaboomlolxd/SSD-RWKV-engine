@@ -1,0 +1,46 @@
+{
+  "scope": "Hand-picked structural cases using the real bundled World tokenizer. This is a regression probe, not an estimate of how often token boundaries merge.",
+  "identity": {
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_world_tokenizer.py": "2448f9e25b93a770e9e90d832cca353d4dd32f65ee458efd124614c2ba51bc02",
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_vocab_v20230424.txt": "8324476023347dec2964625ccb2075c864d250a9c6d9a74f36daba628de8c008",
+    "rwkv_ssd/runtime/token_prefix.py": "fb916155a5105b13ab7bb4da2abc8d8a210eb4ee44e738b7d1c43fdafdb0612a",
+    "papers/research_2026/experiments/review_prefix_tokenization.py": "f11299e61f15cd77a6107e6cf3368adf57edb8719b5c27d4c947a562ddfc32eb"
+  },
+  "cases": [
+    [
+      "merge_no_common_prefix",
+      "hel",
+      "lo, world!"
+    ],
+    [
+      "merge_trailing_space",
+      "Hello ",
+      "world!"
+    ],
+    [
+      "merge_newlines",
+      "Context:\n",
+      "\nExplain the result."
+    ],
+    [
+      "preserved_prefix",
+      "You are a careful assistant.\n\n",
+      "User: Summarize the result."
+    ],
+    [
+      "merge_normal_instruction",
+      "Answers must be concise. ",
+      "Explain the result."
+    ],
+    [
+      "empty_suffix",
+      "Instruction: summarize.",
+      ""
+    ],
+    [
+      "one_token",
+      "a",
+      ""
+    ]
+  ]
+}

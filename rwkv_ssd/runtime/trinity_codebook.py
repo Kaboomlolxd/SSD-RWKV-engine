@@ -117,6 +117,29 @@ def codebook_kmeans(
         probs = sq_dist / total
         centers[i] = sample[rng.choice(sample.size, p=probs)]
 
+    if flat.size >= 1_000_000 and np.isfinite(flat).all():
+        # One-dimensional assignments are contiguous intervals in sorted
+        # weight order. Compute the counts and sums by prefix differences
+        # rather than allocating an N x k FP64 distance array on every pass.
+        ordered = np.sort(flat)
+        sums = np.empty(ordered.size + 1, dtype=np.float64)
+        sums[0] = 0
+        np.cumsum(ordered, dtype=np.float64, out=sums[1:])
+        centers.sort()
+        edges = np.empty(k + 1, dtype=np.intp)
+        edges[0], edges[-1] = 0, ordered.size
+        for _ in range(iters):
+            edges[1:-1] = np.searchsorted(ordered, (centers[:-1] + centers[1:]) * 0.5, side="right")
+            counts = np.diff(edges)
+            candidate = centers.copy()
+            np.divide(np.diff(sums[edges]), counts, out=candidate, where=counts != 0)
+            candidate.sort()
+            delta = np.max(np.abs(candidate - centers))
+            centers = candidate
+            if delta < 1e-7:
+                break
+        return centers.astype(np.float32)
+
     flat64 = flat.astype(np.float64, copy=False)
     for _ in range(iters):
         d = np.abs(flat64[:, None] - centers[None, :])

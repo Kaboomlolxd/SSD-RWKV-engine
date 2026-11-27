@@ -1,0 +1,678 @@
+{
+  "scope": "warm mmap reads of temporary layer frames plus synchronized decode, layout and FFN; not full generation or cold SSD",
+  "device": "xpu",
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "blocks": [
+    4,
+    5
+  ],
+  "dense_source_bytes": 209715200,
+  "scratch_file_peak_bytes": 51371865,
+  "exact_ffn_parity": true,
+  "packed_bytes": {
+    "raw": 26214496,
+    "zlib": 25157369
+  },
+  "runs": [
+    {
+      "bundle": "raw",
+      "read_ahead": false,
+      "decoder": "cpu",
+      "median": {
+        "wall_ms": 132.21129996236414,
+        "read_wait_ms": 4.7746001509949565,
+        "read_worker_ms": 4.768800106830895,
+        "stage_ms": 122.43909994140267,
+        "ffn_ms": 3.0895000090822577,
+        "host_slots_bytes": 13107248
+      },
+      "samples": [
+        {
+          "wall_ms": 100.5928999511525,
+          "read_wait_ms": 1.5947000356391072,
+          "read_worker_ms": 1.5917000127956271,
+          "stage_ms": 95.87399999145418,
+          "ffn_ms": 3.0895000090822577,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 101.24190000351518,
+          "read_wait_ms": 1.3741999864578247,
+          "read_worker_ms": 1.371100079268217,
+          "stage_ms": 96.64250002242625,
+          "ffn_ms": 3.176200087182224,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 223.2338999165222,
+          "read_wait_ms": 4.7746001509949565,
+          "read_worker_ms": 4.768800106830895,
+          "stage_ms": 214.8731000488624,
+          "ffn_ms": 3.4352000802755356,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 132.21129996236414,
+          "read_wait_ms": 6.6917999647557735,
+          "read_worker_ms": 6.6833001328632236,
+          "stage_ms": 122.43909994140267,
+          "ffn_ms": 3.0314000323414803,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 162.66530007123947,
+          "read_wait_ms": 7.199100102297962,
+          "read_worker_ms": 7.191600045189261,
+          "stage_ms": 152.69680006895214,
+          "ffn_ms": 2.735799993388355,
+          "host_slots_bytes": 13107248
+        }
+      ]
+    },
+    {
+      "bundle": "raw",
+      "read_ahead": false,
+      "decoder": "legacy",
+      "median": {
+        "wall_ms": 240.73740001767874,
+        "read_wait_ms": 1.852500019595027,
+        "read_worker_ms": 1.8464000895619392,
+        "stage_ms": 229.78729999158531,
+        "ffn_ms": 3.1687000300735235,
+        "host_slots_bytes": 13107248
+      },
+      "samples": [
+        {
+          "wall_ms": 184.89260005299002,
+          "read_wait_ms": 1.4440000522881746,
+          "read_worker_ms": 1.4396000187844038,
+          "stage_ms": 180.37769990041852,
+          "ffn_ms": 3.0480000423267484,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 428.05430002044886,
+          "read_wait_ms": 1.852500019595027,
+          "read_worker_ms": 1.8464000895619392,
+          "stage_ms": 422.9977000504732,
+          "ffn_ms": 3.1687000300735235,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 240.73740001767874,
+          "read_wait_ms": 1.6916000749915838,
+          "read_worker_ms": 1.6883001662790775,
+          "stage_ms": 235.9502000035718,
+          "ffn_ms": 3.070599981583655,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 242.74929997045547,
+          "read_wait_ms": 8.897799998521805,
+          "read_worker_ms": 8.890300057828426,
+          "stage_ms": 229.78729999158531,
+          "ffn_ms": 4.006799892522395,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 232.85520006902516,
+          "read_wait_ms": 2.0230000372976065,
+          "read_worker_ms": 2.0175999961793423,
+          "stage_ms": 227.5258000008762,
+          "ffn_ms": 3.1816998962312937,
+          "host_slots_bytes": 13107248
+        }
+      ]
+    },
+    {
+      "bundle": "raw",
+      "read_ahead": false,
+      "decoder": "byte",
+      "median": {
+        "wall_ms": 43.29919989686459,
+        "read_wait_ms": 1.6243000281974673,
+        "read_worker_ms": 1.6197001095861197,
+        "stage_ms": 38.38789998553693,
+        "ffn_ms": 3.2549999887123704,
+        "host_slots_bytes": 13107248
+      },
+      "samples": [
+        {
+          "wall_ms": 42.55520005244762,
+          "read_wait_ms": 1.4144000597298145,
+          "read_worker_ms": 1.4109000330790877,
+          "stage_ms": 38.29960012808442,
+          "ffn_ms": 2.816799911670387,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 75.46510000247508,
+          "read_wait_ms": 1.995400059968233,
+          "read_worker_ms": 1.9864001078531146,
+          "stage_ms": 65.87059993762523,
+          "ffn_ms": 7.54140003118664,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 39.79860001709312,
+          "read_wait_ms": 1.3493000296875834,
+          "read_worker_ms": 1.346200006082654,
+          "stage_ms": 35.75049992650747,
+          "ffn_ms": 2.680600038729608,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 50.68069999106228,
+          "read_wait_ms": 3.021199954673648,
+          "read_worker_ms": 3.011799999512732,
+          "stage_ms": 43.444500071927905,
+          "ffn_ms": 4.145100014284253,
+          "host_slots_bytes": 13107248
+        },
+        {
+          "wall_ms": 43.29919989686459,
+          "read_wait_ms": 1.6243000281974673,
+          "read_worker_ms": 1.6197001095861197,
+          "stage_ms": 38.38789998553693,
+          "ffn_ms": 3.2549999887123704,
+          "host_slots_bytes": 13107248
+        }
+      ]
+    },
+    {
+      "bundle": "raw",
+      "read_ahead": true,
+      "decoder": "cpu",
+      "median": {
+        "wall_ms": 111.33630003314465,
+        "read_wait_ms": 0.01610000617802143,
+        "read_worker_ms": 1.646599848754704,
+        "stage_ms": 106.11490008886904,
+        "ffn_ms": 3.0460000270977616,
+        "host_slots_bytes": 26214496
+      },
+      "samples": [
+        {
+          "wall_ms": 103.97030005697161,
+          "read_wait_ms": 0.018300139345228672,
+          "read_worker_ms": 1.646599848754704,
+          "stage_ms": 99.35130004305393,
+          "ffn_ms": 2.9877000488340855,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 111.33630003314465,
+          "read_wait_ms": 0.014899997040629387,
+          "read_worker_ms": 1.9944999366998672,
+          "stage_ms": 106.11490008886904,
+          "ffn_ms": 3.3026000019162893,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 153.9403999922797,
+          "read_wait_ms": 0.01610000617802143,
+          "read_worker_ms": 1.477799960412085,
+          "stage_ms": 149.49280000291765,
+          "ffn_ms": 2.990799956023693,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 109.60750002413988,
+          "read_wait_ms": 0.014699879102408886,
+          "read_worker_ms": 2.5904999347403646,
+          "stage_ms": 101.89459996763617,
+          "ffn_ms": 3.0460000270977616,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 246.58569996245205,
+          "read_wait_ms": 0.0171000137925148,
+          "read_worker_ms": 1.3564999680966139,
+          "stage_ms": 240.76589988544583,
+          "ffn_ms": 4.54110000282526,
+          "host_slots_bytes": 26214496
+        }
+      ]
+    },
+    {
+      "bundle": "raw",
+      "read_ahead": true,
+      "decoder": "legacy",
+      "median": {
+        "wall_ms": 268.8334999838844,
+        "read_wait_ms": 0.02319994382560253,
+        "read_worker_ms": 1.7960999393835664,
+        "stage_ms": 264.13950009737164,
+        "ffn_ms": 3.139000036753714,
+        "host_slots_bytes": 26214496
+      },
+      "samples": [
+        {
+          "wall_ms": 196.4004000183195,
+          "read_wait_ms": 0.024799956008791924,
+          "read_worker_ms": 1.7218999564647675,
+          "stage_ms": 189.7707999451086,
+          "ffn_ms": 4.3833000818267465,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 193.73479997739196,
+          "read_wait_ms": 0.02319994382560253,
+          "read_worker_ms": 1.5354000497609377,
+          "stage_ms": 188.77510004676878,
+          "ffn_ms": 3.139000036753714,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 268.8334999838844,
+          "read_wait_ms": 0.017299898900091648,
+          "read_worker_ms": 1.7960999393835664,
+          "stage_ms": 264.13950009737164,
+          "ffn_ms": 3.010600106790662,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 590.6534999376163,
+          "read_wait_ms": 0.03409991040825844,
+          "read_worker_ms": 3.2382000936195254,
+          "stage_ms": 546.6125000966713,
+          "ffn_ms": 23.644899833016098,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 284.4985999399796,
+          "read_wait_ms": 0.0168998958542943,
+          "read_worker_ms": 4.7067999839782715,
+          "stage_ms": 274.28910008165985,
+          "ffn_ms": 2.845599898137152,
+          "host_slots_bytes": 26214496
+        }
+      ]
+    },
+    {
+      "bundle": "raw",
+      "read_ahead": true,
+      "decoder": "byte",
+      "median": {
+        "wall_ms": 57.615099940449,
+        "read_wait_ms": 0.015200115740299225,
+        "read_worker_ms": 1.6310999635607004,
+        "stage_ms": 50.754599971696734,
+        "ffn_ms": 3.248700057156384,
+        "host_slots_bytes": 26214496
+      },
+      "samples": [
+        {
+          "wall_ms": 49.50750002171844,
+          "read_wait_ms": 0.015200115740299225,
+          "read_worker_ms": 1.3617000076919794,
+          "stage_ms": 43.096300098113716,
+          "ffn_ms": 4.810799960978329,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 43.11289999168366,
+          "read_wait_ms": 0.015400000847876072,
+          "read_worker_ms": 1.6310999635607004,
+          "stage_ms": 38.3111999835819,
+          "ffn_ms": 3.248700057156384,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 57.615099940449,
+          "read_wait_ms": 0.014299992471933365,
+          "read_worker_ms": 9.722799994051456,
+          "stage_ms": 50.754599971696734,
+          "ffn_ms": 2.9964999994263053,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 93.09229999780655,
+          "read_wait_ms": 0.034100026823580265,
+          "read_worker_ms": 2.001799992285669,
+          "stage_ms": 60.1995000615716,
+          "ffn_ms": 7.878199918195605,
+          "host_slots_bytes": 26214496
+        },
+        {
+          "wall_ms": 64.01960004586726,
+          "read_wait_ms": 0.01100008375942707,
+          "read_worker_ms": 1.4312000712379813,
+          "stage_ms": 59.09670004621148,
+          "ffn_ms": 3.1323001021519303,
+          "host_slots_bytes": 26214496
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": false,
+      "decoder": "cpu",
+      "median": {
+        "wall_ms": 408.777300035581,
+        "read_wait_ms": 2.0297999726608396,
+        "read_worker_ms": 2.020800020545721,
+        "stage_ms": 393.5829000547528,
+        "ffn_ms": 3.783100051805377,
+        "host_slots_bytes": 12584594
+      },
+      "samples": [
+        {
+          "wall_ms": 312.8195999888703,
+          "read_wait_ms": 1.6350001096725464,
+          "read_worker_ms": 1.6102000372484326,
+          "stage_ms": 307.35969985835254,
+          "ffn_ms": 3.783100051805377,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 290.28180008754134,
+          "read_wait_ms": 1.3497001491487026,
+          "read_worker_ms": 1.3461001217365265,
+          "stage_ms": 286.03540000040084,
+          "ffn_ms": 2.8737999964505434,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 440.80189999658614,
+          "read_wait_ms": 4.574700025841594,
+          "read_worker_ms": 4.570499993860722,
+          "stage_ms": 433.1986999604851,
+          "ffn_ms": 3.007099963724613,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 408.777300035581,
+          "read_wait_ms": 2.16599996201694,
+          "read_worker_ms": 2.1600000327453017,
+          "stage_ms": 393.5829000547528,
+          "ffn_ms": 12.97729997895658,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 618.4652999509126,
+          "read_wait_ms": 2.0297999726608396,
+          "read_worker_ms": 2.020800020545721,
+          "stage_ms": 610.8111999928951,
+          "ffn_ms": 5.5705999257043,
+          "host_slots_bytes": 12584594
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": false,
+      "decoder": "legacy",
+      "median": {
+        "wall_ms": 438.4628999978304,
+        "read_wait_ms": 1.7744998913258314,
+        "read_worker_ms": 1.7671999521553516,
+        "stage_ms": 430.07729994133115,
+        "ffn_ms": 5.801900057122111,
+        "host_slots_bytes": 12584594
+      },
+      "samples": [
+        {
+          "wall_ms": 351.73170000780374,
+          "read_wait_ms": 1.4856999041512609,
+          "read_worker_ms": 1.4798000920563936,
+          "stage_ms": 347.16210002079606,
+          "ffn_ms": 3.0071999644860625,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 385.95919997897,
+          "read_wait_ms": 1.7744998913258314,
+          "read_worker_ms": 1.7671999521553516,
+          "stage_ms": 379.9705000128597,
+          "ffn_ms": 4.162700031884015,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 438.4628999978304,
+          "read_wait_ms": 1.6988998977467418,
+          "read_worker_ms": 1.6912998398765922,
+          "stage_ms": 430.07729994133115,
+          "ffn_ms": 6.6463000839576125,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 504.6174000017345,
+          "read_wait_ms": 10.787199949845672,
+          "read_worker_ms": 10.776200098916888,
+          "stage_ms": 485.2425999706611,
+          "ffn_ms": 8.374799974262714,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 503.531499998644,
+          "read_wait_ms": 2.2219999227672815,
+          "read_worker_ms": 2.215099986642599,
+          "stage_ms": 495.4749000025913,
+          "ffn_ms": 5.801900057122111,
+          "host_slots_bytes": 12584594
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": false,
+      "decoder": "byte",
+      "median": {
+        "wall_ms": 304.0002000052482,
+        "read_wait_ms": 1.6400000313296914,
+        "read_worker_ms": 1.6361000016331673,
+        "stage_ms": 298.23680000845343,
+        "ffn_ms": 3.2236998667940497,
+        "host_slots_bytes": 12584594
+      },
+      "samples": [
+        {
+          "wall_ms": 205.4517000215128,
+          "read_wait_ms": 1.6400000313296914,
+          "read_worker_ms": 1.6361000016331673,
+          "stage_ms": 200.67359996028244,
+          "ffn_ms": 3.1044998904690146,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 304.0002000052482,
+          "read_wait_ms": 2.0131999626755714,
+          "read_worker_ms": 2.0012001041322947,
+          "stage_ms": 298.23680000845343,
+          "ffn_ms": 3.6665000952780247,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 325.743000023067,
+          "read_wait_ms": 1.245299936272204,
+          "read_worker_ms": 1.2423000298440456,
+          "stage_ms": 321.2358000455424,
+          "ffn_ms": 3.2236998667940497,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 311.11330003477633,
+          "read_wait_ms": 1.501200022175908,
+          "read_worker_ms": 1.4968999894335866,
+          "stage_ms": 306.8401999771595,
+          "ffn_ms": 2.7454999508336186,
+          "host_slots_bytes": 12584594
+        },
+        {
+          "wall_ms": 277.4784000357613,
+          "read_wait_ms": 1.91730004735291,
+          "read_worker_ms": 1.9114000024273992,
+          "stage_ms": 272.0442999852821,
+          "ffn_ms": 3.4649999579414725,
+          "host_slots_bytes": 12584594
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": true,
+      "decoder": "cpu",
+      "median": {
+        "wall_ms": 419.51020003762096,
+        "read_wait_ms": 0.017700018361210823,
+        "read_worker_ms": 2.173100016079843,
+        "stage_ms": 413.06429996620864,
+        "ffn_ms": 3.5929000005126,
+        "host_slots_bytes": 25169188
+      },
+      "samples": [
+        {
+          "wall_ms": 288.5568999918178,
+          "read_wait_ms": 0.016300007700920105,
+          "read_worker_ms": 2.9833000153303146,
+          "stage_ms": 281.7960000829771,
+          "ffn_ms": 3.527000080794096,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 760.91150008142,
+          "read_wait_ms": 0.019799917936325073,
+          "read_worker_ms": 1.4029000885784626,
+          "stage_ms": 753.9777000201866,
+          "ffn_ms": 4.4813998974859715,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 542.7224000450224,
+          "read_wait_ms": 0.017700018361210823,
+          "read_worker_ms": 2.2134999744594097,
+          "stage_ms": 495.562499971129,
+          "ffn_ms": 2.9730000533163548,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 406.44220006652176,
+          "read_wait_ms": 0.011699972674250603,
+          "read_worker_ms": 1.644900068640709,
+          "stage_ms": 401.30769996903837,
+          "ffn_ms": 3.5929000005126,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 419.51020003762096,
+          "read_wait_ms": 0.02999987918883562,
+          "read_worker_ms": 2.173100016079843,
+          "stage_ms": 413.06429996620864,
+          "ffn_ms": 3.896099980920553,
+          "host_slots_bytes": 25169188
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": true,
+      "decoder": "legacy",
+      "median": {
+        "wall_ms": 429.63430006057024,
+        "read_wait_ms": 0.015700003132224083,
+        "read_worker_ms": 1.4251000247895718,
+        "stage_ms": 423.3812999445945,
+        "ffn_ms": 5.035200039856136,
+        "host_slots_bytes": 25169188
+      },
+      "samples": [
+        {
+          "wall_ms": 388.0911000305787,
+          "read_wait_ms": 0.015700003132224083,
+          "read_worker_ms": 1.3584999833256006,
+          "stage_ms": 381.67930010240525,
+          "ffn_ms": 4.823200055398047,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 638.3591999765486,
+          "read_wait_ms": 0.01279998105019331,
+          "read_worker_ms": 1.5781000256538391,
+          "stage_ms": 615.5993998982012,
+          "ffn_ms": 19.864700036123395,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 443.89390002470464,
+          "read_wait_ms": 0.022300053387880325,
+          "read_worker_ms": 1.4251000247895718,
+          "stage_ms": 435.55960000958294,
+          "ffn_ms": 6.731200031936169,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 429.63430006057024,
+          "read_wait_ms": 0.014699879102408886,
+          "read_worker_ms": 1.3376999413594604,
+          "stage_ms": 423.3812999445945,
+          "ffn_ms": 5.035200039856136,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 421.8170000240207,
+          "read_wait_ms": 0.016400008462369442,
+          "read_worker_ms": 2.039200160652399,
+          "stage_ms": 416.2200001301244,
+          "ffn_ms": 3.337699919939041,
+          "host_slots_bytes": 25169188
+        }
+      ]
+    },
+    {
+      "bundle": "zlib",
+      "read_ahead": true,
+      "decoder": "byte",
+      "median": {
+        "wall_ms": 296.9908000668511,
+        "read_wait_ms": 0.01370010431855917,
+        "read_worker_ms": 1.9791999366134405,
+        "stage_ms": 286.44339996390045,
+        "ffn_ms": 3.0567001085728407,
+        "host_slots_bytes": 25169188
+      },
+      "samples": [
+        {
+          "wall_ms": 196.30359997972846,
+          "read_wait_ms": 0.014699879102408886,
+          "read_worker_ms": 2.726899925619364,
+          "stage_ms": 190.6286000739783,
+          "ffn_ms": 2.886999980546534,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 396.71100000850856,
+          "read_wait_ms": 0.015300000086426735,
+          "read_worker_ms": 14.655600069090724,
+          "stage_ms": 366.28710001241416,
+          "ffn_ms": 3.0567001085728407,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 296.9908000668511,
+          "read_wait_ms": 0.012299977242946625,
+          "read_worker_ms": 1.7767000244930387,
+          "stage_ms": 286.44339996390045,
+          "ffn_ms": 8.960500010289252,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 214.12009990308434,
+          "read_wait_ms": 0.01370010431855917,
+          "read_worker_ms": 1.9791999366134405,
+          "stage_ms": 209.09280003979802,
+          "ffn_ms": 2.8719999827444553,
+          "host_slots_bytes": 25169188
+        },
+        {
+          "wall_ms": 349.664100096561,
+          "read_wait_ms": 0.011900090612471104,
+          "read_worker_ms": 1.5211999416351318,
+          "stage_ms": 344.7916000150144,
+          "ffn_ms": 3.441699896939099,
+          "host_slots_bytes": 25169188
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "stage": "complete 0.1B result; 2.9B equal-budget replay is not part of this manuscript build",
+  "primary": "NLL(norm)-NLL(control) at 256 context tokens",
+  "highest_small_pack_prefix_replay_logit_error": 3.0517578125e-05,
+  "budget_weight_file_bytes": 240226312,
+  "compile": "two passes of pdflatex; 17 pages rendered; inspected abstract and main result table",
+  "files_sha256": {
+    "papers/research_2026/evidence/2026-11-24-matched-budget/small_fp16.json": "9e53b8a056446b476b07314170e6f56f8710d7cf56fe9c493edb986a930fd946",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/small_uniform.json": "54294b0921dc256379fd692275b1188aeb4f639c0d738160eebeb71617b6ef79",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/small_norm.json": "dffdf4f1958e3716a8fce1d0b285271e41352c3b496f7938096a2714d6175bdf",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/small_control.json": "af5cbdf60b0dadbf4825bc3f70644f5371f4bc214f11064931b02edb49695533",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/protocol.json": "cd36f86d8c0900bc11463bab973c7cda54c56ece18f0545d6e70b3dc0801deee",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/windows.json": "87c1ccf3185e09604c49ee546df7537600b6121e071f02a3a8d1cbb79abccbe8",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/small_results.md": "3616d28f57163f740b70b518421e8e7de6a4338650ec412db70f7ae371f3c90a",
+    "papers/research_2026/evidence/2026-11-24-matched-budget/engine_source_overlay.zip": "a7ede3e8f6db6a2a833bcd645fa0e8bb3a06e7d36926425742816893cfa592ea",
+    "papers/research_2026/main_technical_report.pdf": "5acf863f45df122af2c44e7d265f4236ce60109006694130f9180b4d1948840a",
+    "papers/research_2026/sources/main_technical_report.md": "c0bac9f9f0e7ec45c309c6f2a0bc541584e3a015a57c0e435528b8f129e8df94"
+  }
+}

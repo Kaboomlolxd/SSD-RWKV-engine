@@ -1,0 +1,11 @@
+{
+  "system": "fedora",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.42",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "numpy": "2.5.5",
+  "torch": "2.15.0+cpu",
+  "library_sha256": "62e97b74f2fe679c212dd6c5ac31d147c574a3d33213ac7232875a2896b20bb9",
+  "source_identity_sha256": "c1128b5c235486cfb19acfd8cd29e0e9366678aed2b12645f02e91ab90da2345",
+  "protocol_sha256": "cca8cb17c4142c5dd7f70c096a5f6ced2f7d2d341e2584d584a820f0e0a18e15",
+  "raw_sha256": "352b1b1459c5889021371fdc9b065b7d294a523f40e6ea68b744f7b027081632"
+}

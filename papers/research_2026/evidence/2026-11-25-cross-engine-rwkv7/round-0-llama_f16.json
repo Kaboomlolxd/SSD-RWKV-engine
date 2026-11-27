@@ -1,0 +1,28 @@
+{
+  "round": 0,
+  "arm": "llama_f16",
+  "prompt_index": 0,
+  "prompt_tokens": [
+    23950,
+    22638,
+    63471,
+    51035,
+    63919,
+    21265,
+    56922,
+    47
+  ],
+  "prompt_token_count": 8,
+  "tokens": [
+    11,
+    46,
+    63233,
+    59
+  ],
+  "process_wall_s": 0.713382999994792,
+  "prompt_eval_s": 0.02259,
+  "prompt_eval_tokens": 8,
+  "generation_s": 0.02259,
+  "generation_tokens": 8,
+  "elapsed_s": 0.7154785000020638
+}

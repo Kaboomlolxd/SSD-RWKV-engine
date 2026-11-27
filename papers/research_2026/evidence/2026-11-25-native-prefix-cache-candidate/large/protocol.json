@@ -1,0 +1,106 @@
+{
+  "model": "large",
+  "stage": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "checkpoint_plan": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan",
+  "pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality",
+  "weights_sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+  "library": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-commit-build\\bin\\librwkv.dll",
+  "inputs_sha256": {
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\native_prefix_replay.py": "16f987039a1afe3faf2fe30faecb45437a6949ff3b41f4b088a5aaa25a9622f0",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\experiments\\native_row_embedding.py": "98c4b97fe2544eba9f888956bd3343a90816fba1d059bef71eb0f04e0817dac7",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_world_tokenizer.py": "2448f9e25b93a770e9e90d832cca353d4dd32f65ee458efd124614c2ba51bc02",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\backends\\rwkvcpp_ref\\python\\rwkv_cpp\\rwkv_vocab_v20230424.txt": "8324476023347dec2964625ccb2075c864d250a9c6d9a74f36daba628de8c008",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-commit-build\\bin\\librwkv.dll": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\manifest.json": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\meta.json": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\runtime_pack_2.9b_grouped_quality\\quality_certificate.json": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\backends\\rwkvcpp.py": "2781c76854c31f4b1017a99df649d7d18f7ee595ca0347c9f0468ea2a794ff63",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\runtime\\token_prefix.py": "fb916155a5105b13ab7bb4da2abc8d8a210eb4ee44e738b7d1c43fdafdb0612a",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\runtime\\engine.py": "495b4d6ce3b461a25878cff1dcc1ed9c16209f699e62d4bc16770cc0ad2564ee",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\runtime\\state_cache.py": "f35d1be47dddb16189f332634b96831b4594014c95fc8b241c2875ce0fc30aae",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\runtime\\state_disk_cache.py": "468cc8e971e78a8e890421ddb949153dd3ce3e68f74e3fb36193120fdfa179b3",
+    "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\tmp\\native-prefix-candidate\\rwkv_ssd\\runtime\\weight_provider.py": "6955aa03e62e6ebae0a8a2365d4cf03e0f7e14f8341c19d5403a1bcbe70c105a"
+  },
+  "prompts": {
+    "repeated_context": [
+      "The following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nQuestion: ",
+      "Explain the purpose of the control."
+    ],
+    "second_question": [
+      "The following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nThe following records describe a controlled experiment. Identify the fixed conditions, summarize the observed effects, and distinguish measurements from hypotheses.\nQuestion: ",
+      "Describe why the result could differ on another host."
+    ],
+    "empty_suffix": [
+      "Summarize the evidence in clear language.",
+      ""
+    ],
+    "no_common_ids": [
+      "hel",
+      "lo, world!"
+    ]
+  },
+  "schedule": [
+    [
+      "warmup",
+      "empty_suffix"
+    ],
+    [
+      "plain",
+      "repeated_context"
+    ],
+    [
+      "cold",
+      "second_question"
+    ],
+    [
+      "warm",
+      "repeated_context"
+    ],
+    [
+      "warm",
+      "second_question"
+    ],
+    [
+      "plain",
+      "second_question"
+    ],
+    [
+      "plain",
+      "empty_suffix"
+    ],
+    [
+      "cold",
+      "empty_suffix"
+    ],
+    [
+      "warm",
+      "empty_suffix"
+    ],
+    [
+      "plain",
+      "no_common_ids"
+    ],
+    [
+      "warm",
+      "no_common_ids"
+    ]
+  ],
+  "settings": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "RWKV_CPU_THREADS": "4",
+    "RWKVCPP_NATIVE_U8": "auto",
+    "RWKVCPP_NATIVE_U8_PACKED_ONLY": "auto",
+    "RWKVCPP_LAYER_CACHE_BYTES": "0",
+    "RWKV_PROMOTE_FULL_Z": "0",
+    "RWKVCPP_GPU_LAYERS": "0",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKV_STREAM_LAYER_CACHE": "0"
+  },
+  "scope": "A warmed native process, one model, in-memory prefix states, three greedy generated tokens. The same engine source and pack are used for cache disabled, cold and warm requests. Times from fixed-order mechanism replay are descriptive."
+}

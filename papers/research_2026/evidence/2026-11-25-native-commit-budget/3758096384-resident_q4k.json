@@ -1,0 +1,64 @@
+{
+  "configuration": "resident_q4k",
+  "limit_bytes": 3758096384,
+  "job_peak_commit_bytes": 3772637184,
+  "process_peak_commit_bytes": 3770363904,
+  "elapsed_with_startup_s": 27.08306190004805,
+  "returncode": 1,
+  "job_messages": [
+    {
+      "code": 6,
+      "process_id": 20412
+    },
+    {
+      "code": 6,
+      "process_id": 568
+    },
+    {
+      "code": 6,
+      "process_id": 46056
+    },
+    {
+      "code": 10,
+      "process_id": 46056
+    },
+    {
+      "code": 7,
+      "process_id": 46056
+    },
+    {
+      "code": 7,
+      "process_id": 20412
+    }
+  ],
+  "complete": false,
+  "events": [
+    {
+      "event": "loading",
+      "memory": {
+        "rss": 216080384,
+        "peak_rss": 216080384,
+        "commit": 297701376,
+        "peak_commit": 297701376,
+        "private": 297701376
+      }
+    },
+    {
+      "event": "loaded",
+      "seconds": 18.657842400018126,
+      "memory": {
+        "rss": 2818834432,
+        "peak_rss": 2839465984,
+        "commit": 3005034496,
+        "peak_commit": 3005034496,
+        "private": 3005034496
+      }
+    },
+    {
+      "event": "request_start",
+      "index": 0,
+      "issued_s": 0.0008358000195585191,
+      "service_start_s": 0.0009017999982461333
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "identity": {
+    "test_model/rwkv7-g1d-0.1b-20260129-ctx8192-FP16.bin": "f4d9f86ead5af46e3b5e348f8655096f18351ed8a80e014c6305c4a611b047f5",
+    "test_model/runtime_pack/manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "test_model/runtime_pack/meta.json": "f180d872d37bb44cd3ca45f9c80282c7228041414dcdc0818a340b7c1f75586d",
+    "test_model/runtime_pack/weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+    "tmp/native-commit-build/bin/librwkv.dll": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "papers/research_2026/evidence/2026-11-25-native-plan-small/rwkv7-g1d-0.1b.plan": "3a6b301e195efc17c1a4f141e5983c8cb08c1fa167df3ff7619a948fca8e517d",
+    "rwkv_ssd/runtime/native_plan.py": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84",
+    "papers/research_2026/experiments/native_plan_parity.py": "16944d7288e9201108fad88d490d6af6ca8d482b4829fa89997d7a88dac41565",
+    "papers/research_2026/experiments/native_plan_small.py": "710a69823a2457592ab151ffe9964961715ef5e88a2d19da8c4c7232b3ab0d21"
+  },
+  "plan_metadata": {
+    "vocab_size": 65536,
+    "embedding_width": 768,
+    "layers": 12,
+    "tensor_records": 339,
+    "plan_bytes": 13264
+  },
+  "prompts": [
+    "Name two differences between temperature and pressure.",
+    "The laboratory recorded an unusual reading at dawn. To check it, the team",
+    "Describe a practical way to make a scientific result easier to reproduce."
+  ],
+  "tokens_per_prompt": 4,
+  "configuration": "CPU native layer streaming, 4 threads, BF16 pack",
+  "test": "Exact token, final logit and final state equality per prompt; no time comparison."
+}

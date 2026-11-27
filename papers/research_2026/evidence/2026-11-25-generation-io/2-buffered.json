@@ -1,0 +1,13 @@
+{
+  "replicate": 2,
+  "mode": "buffered",
+  "returncode": 1,
+  "timed_out": false,
+  "events": [
+    {
+      "event": "loading",
+      "mode": "buffered"
+    }
+  ],
+  "log_sha256": "f0132cf14d845657a4d234762e67335ee9c6911a65841ab2dfdca29aed80ba51"
+}

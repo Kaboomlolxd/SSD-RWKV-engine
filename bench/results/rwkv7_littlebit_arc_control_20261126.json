@@ -1,0 +1,134 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "version": 1,
+    "block": 5,
+    "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+    "fit_and_prepare_s": 43.98047539999243,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "source_sha256": "acc5c9316922f057edb3f179ab5f462d0360d2793f112c82b168e5b44c2cf7be",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.828355294479791,
+        "ranks": [
+          192,
+          128
+        ]
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "source_sha256": "69035b3a60080fc02a95ba6d63d3a89577e0263d182ad7709d1b05e156c89477",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.828276511234283,
+        "ranks": [
+          192,
+          128
+        ]
+      }
+    ],
+    "calibration_prompt_count": 0
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_littlebit": 0.9376691579818726,
+    "top10_overlap": 0.3,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_littlebit": 0.9376691579818726,
+      "top10_overlap": 0.3,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_littlebit": 1.1560145616531372,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_littlebit": 0.9991441965103149,
+      "top10_overlap": 0.6,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_littlebit": 0.3861025273799896,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 1.5380787592032341,
+    "littlebit": 1.3498087696708623
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 3.675701200030744,
+        "prefill_s": 1.2916746999835595,
+        "decode_s": 2.3670015999814495,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 2.3826977000571787,
+        "prefill_s": 0.7106484000105411,
+        "decode_s": 1.6586212000111118,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "littlebit": [
+      {
+        "ids": [
+          332,
+          21365,
+          65037
+        ],
+        "wall_s": 3.1554131999146193,
+        "prefill_s": 1.2946760000195354,
+        "decode_s": 1.8477328999433666,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          65037
+        ],
+        "wall_s": 3.515752400038764,
+        "prefill_s": 0.7193024000152946,
+        "decode_s": 2.7880879000294954,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  }
+}

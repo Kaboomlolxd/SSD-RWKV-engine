@@ -1,0 +1,135 @@
+{
+  "question": "Does grouped-U8 embedding row lookup lower native private commit while preserving request outputs?",
+  "identity": {
+    "papers/research_2026/experiments/native_row_embedding.py": {
+      "bytes": 14232,
+      "sha256": "98c4b97fe2544eba9f888956bd3343a90816fba1d059bef71eb0f04e0817dac7"
+    },
+    "tmp/native-commit-build/bin/librwkv.dll": {
+      "bytes": 1414976,
+      "sha256": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5"
+    },
+    "papers/research_2026/evidence/2026-11-25-native-plan/rwkv7-g1g-2.9b.plan": {
+      "bytes": 35504,
+      "sha256": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941"
+    },
+    "rwkv_ssd/runtime/engine.py": {
+      "bytes": 117607,
+      "sha256": "495b4d6ce3b461a25878cff1dcc1ed9c16209f699e62d4bc16770cc0ad2564ee"
+    },
+    "rwkv_ssd/backends/rwkvcpp.py": {
+      "bytes": 97020,
+      "sha256": "77da8321d26762e7fde3d5e690e27406fa1918024bd461391589da1363a533cd"
+    },
+    "rwkv_ssd/runtime/native_plan.py": {
+      "bytes": 9528,
+      "sha256": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84"
+    },
+    "rwkv_ssd/runtime/packed_embedding.py": {
+      "bytes": 2892,
+      "sha256": "7c450297887a338f1d38d84fbe4f8e5b71b3080d3b1740732928936394f8d768"
+    },
+    "rwkv_ssd/runtime/pack_codec.py": {
+      "bytes": 11784,
+      "sha256": "74f979e7e741796308ab646dc884655b6ae844c351fc4579a6273533935ded88"
+    },
+    "rwkv_ssd/runtime/weight_provider.py": {
+      "bytes": 141682,
+      "sha256": "6955aa03e62e6ebae0a8a2365d4cf03e0f7e14f8341c19d5403a1bcbe70c105a"
+    },
+    "rwkv_ssd/runtime/weight_store.py": {
+      "bytes": 7948,
+      "sha256": "064b716d6089978ee280413e183731de2bf6bb222631c0c98dbbabfdfc8a54c4"
+    },
+    "papers/research_2026/experiments/practical_deployment.py": {
+      "bytes": 22943,
+      "sha256": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82"
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/manifest.json": {
+      "bytes": 321390,
+      "sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774"
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/meta.json": {
+      "bytes": 277,
+      "sha256": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732"
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/weights.bin": {
+      "bytes": 3689844744,
+      "sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4"
+    },
+    "test_model/runtime_pack_2.9b_grouped_quality/quality_certificate.json": {
+      "bytes": 1356,
+      "sha256": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b"
+    }
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "rows": [
+    [
+      0,
+      "Write a short explanation of why recurrent models can be useful for local applications."
+    ],
+    [
+      2,
+      "Describe a practical way to make a scientific result easier to reproduce."
+    ],
+    [
+      4,
+      "List two factors that affect response time when several people share a computer."
+    ]
+  ],
+  "max_tokens": 12,
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "RWKV_CPU_THREADS": "4",
+    "RWKVCPP_NATIVE_U8": "auto",
+    "RWKVCPP_NATIVE_U8_PACKED_ONLY": "auto",
+    "RWKVCPP_LAYER_CACHE_BYTES": "0",
+    "RWKV_PROMOTE_FULL_Z": "0",
+    "RWKVCPP_GPU_LAYERS": "0",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKV_STREAM_LAYER_CACHE": "0"
+  },
+  "cells": [
+    [
+      3758096384,
+      "dense"
+    ],
+    [
+      3758096384,
+      "rows"
+    ],
+    [
+      5368709120,
+      "rows"
+    ],
+    [
+      5368709120,
+      "dense"
+    ],
+    [
+      3758096384,
+      "rows"
+    ],
+    [
+      3758096384,
+      "dense"
+    ],
+    [
+      5368709120,
+      "dense"
+    ],
+    [
+      5368709120,
+      "rows"
+    ]
+  ],
+  "method": "Identical packed-head native model, guarded DLL, single-file mmap pack and fixed FIFO trace. One environment flag changes embedding materialization. Two repetitions per cap and condition; reverse paired order. Fresh process under a Windows Job before loading. Uncontrolled OS cache. Output token, final logit and state digests checked after each completed request. Timings descriptive.",
+  "outcome": "Completion and Job peak private commit. Capture per-request provider bytes, exact parity, process working set, error status and cap notifications. A private commit cap does not constrain mapped pages or report minimum physical RAM."
+}

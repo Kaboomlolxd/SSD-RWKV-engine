@@ -10,6 +10,8 @@ from rwkv_ssd.runtime.manifest import TensorEntry
 
 def pread_at(fd: int, buf: memoryview, file_offset: int) -> int:
     """Read ``len(buf)`` bytes at ``file_offset`` (``os.pread`` or seek+read fallback)."""
+    if hasattr(os, "preadv"):
+        return os.preadv(fd, [buf], file_offset)
     if hasattr(os, "pread"):
         # Python's os.pread signature is (fd, byte_count, offset); unlike
         # os.readv/preadv it does not accept a destination buffer.
@@ -41,12 +43,8 @@ def read_mmap_range(
     # Indexing an mmap is thread-safe for independent slices.  The old
     # seek()+readinto() implementation shared the mmap cursor, so concurrent
     # threaded/chunked reads could race and copy bytes from the wrong offset.
-    chunk = mm[start:end]
-    if len(chunk) != length:
-        raise OSError(
-            f"short mmap read for {entry.name}: wanted {length}, got {len(chunk)}"
-        )
-    dest[:length] = chunk
+    with memoryview(mm) as source:
+        dest[:length] = source[start:end]
 
 
 def read_entry_range(

@@ -1,9 +1,12 @@
 # Trinity evaluation packs
 
-These artifacts all use the same RWKV-7 0.1B checkpoint:
-`rwkv7-g1d-0.1b-20260129-ctx8192.pth`.
+These runs all used the same RWKV-7 0.1B checkpoint:
+`../rwkv7-g1d-0.1b-20260129-ctx8192.pth`. The generated weight files
+were removed from the workspace. The directories and records here describe
+past runs; [prepare a new pack](../../docs/MODEL_IMPORT.md#local-development-with-one-pack)
+before attempting to run inference.
 
-## Active default
+## Recorded pack profiles
 
 `trinity_grouped_0.1b` is the compact default for automatic resolution of a
 historical `trinity_lut2_*` request. It contains 326 large tensors as
@@ -12,15 +15,17 @@ control/normalization vectors remain dense BF16 for recurrent quality.
 
 | Pack | Weight payload | Status |
 | --- | ---: | --- |
-| `trinity_grouped_0.1b` | 198,250,504 bytes (about 189 MiB) | Active compact default |
-| `trinity_safe_0.1b` | 382,763,008 bytes (about 365 MiB) | Dense correctness fallback |
+| `trinity_grouped_0.1b` | 198,250,504 bytes (about 189 MiB) | Measured compact profile; payload removed |
+| `trinity_safe_0.1b` | 382,763,008 bytes (about 365 MiB) | Dense correctness fallback; payload removed |
 | `trinity_lut2_*` | removed | Deprecated legacy/intermediate payloads; historical results remain in `archive/` |
 
 The grouped pack is the best current compact CPU candidate. The corrected
-mixed policy passes the current 32-token real-model resident-vs-streaming
-greedy parity test with fused decode disabled and enabled. Use
-`trinity_safe_0.1b` for broader reference comparisons, and do not use the
-archived LUT2 artifacts for production quality claims.
+mixed policy passed the 32-token real-model resident-vs-streaming greedy
+parity test with fused decode disabled and enabled. For reference comparisons,
+build a dense pack. For compact profiling, build with `--pack-codec
+scale_u8_grouped --scale-group-size 256 --trinity-quality-preset native_safe
+--pack-layout layer_grouped` and qualify the resulting artifact before relying
+on it.
 
 The grouped weight-file SHA-256 is:
 
@@ -28,10 +33,9 @@ The grouped weight-file SHA-256 is:
 
 ## Resolution and reproducibility
 
-With the default `RWKV_PACK_PROFILE=auto`, an application pointed at
-Historical `trinity_lut2_*` names resolve to the sibling
-`trinity_grouped_0.1b`. If that pack is absent, automatic resolution falls
-back to `trinity_safe_0.1b`.
+With the default `RWKV_PACK_PROFILE=auto`, historical `trinity_lut2_*`
+selectors may resolve to a qualified sibling grouped pack or dense fallback
+if available. Select an explicitly prepared pack for new runs.
 
 Historical LUT2 experiments are represented by the checked-in benchmark
 results and archive documentation. The deprecated weight payloads are not

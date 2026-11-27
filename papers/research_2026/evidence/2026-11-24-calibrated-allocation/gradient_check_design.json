@@ -1,0 +1,10 @@
+{
+  "registered_utc": "2026-11-24T21:39:04.978028+00:00",
+  "protocol_sha256": "7f37b5585b12ec9f568671f3364f6d757710670ec6ccc9d8ecc12394044b0195",
+  "script_sha256": "4bba2b0c2c20470d04e67bb692f931584e3b64a28c2a1f069a837f3594a5b3b5",
+  "steps": [
+    0.5,
+    0.125
+  ],
+  "design": "Post-selection audit, before its own forward differences. At each checkpoint use all eight original calibration snippets. For normalization and its full eligible complement separately, perturb all vectors in their genuine source-to-BF16-rounded g32 direction at both signed step sizes. Compute forward-only central differences of full-vocabulary observed loss. Compare all eight to the sum of archived per-vector derivatives. Report both step sizes, all groups, max absolute error, relative L2 and sign matches without reselection or any significance threshold; not a probe of native end-to-end losses."
+}

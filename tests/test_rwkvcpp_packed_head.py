@@ -5,6 +5,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 import numpy as np
+import pytest
 import torch
 
 from rwkv_ssd.backends.rwkvcpp import (
@@ -41,10 +42,12 @@ def test_native_layer_packed_head_uses_fused_projection_without_dense_head() -> 
     assert "head.weight" not in backend._layer_global_weights
 
 
-def test_native_layer_packed_head_skips_materialization_and_provider_alias(
-    monkeypatch,
+@pytest.mark.parametrize("row_lookup", [False, True])
+def test_native_layer_packed_globals_skip_materialization_and_provider_alias(
+    monkeypatch, row_lookup,
 ) -> None:
     monkeypatch.setenv("RWKVCPP_NATIVE_LAYER_PACKED_HEAD", "1")
+    monkeypatch.setenv("RWKVCPP_NATIVE_ROW_EMBEDDING", str(int(row_lookup)))
     backend = RWKVCppBackend()
     names = {
         "emb.weight": [4, 3],
@@ -57,7 +60,7 @@ def test_native_layer_packed_head_skips_materialization_and_provider_alias(
     tensors = {
         name: torch.ones(shape, dtype=torch.float32)
         for name, shape in names.items()
-        if name != "head.weight"
+        if name != "head.weight" and not (row_lookup and name == "emb.weight")
     }
     entries = [
         TensorEntry(
@@ -91,6 +94,13 @@ def test_native_layer_packed_head_skips_materialization_and_provider_alias(
         def load_layer_tensors_materialized(self, requested):
             return {entry.name: tensors[entry.name] for entry in requested}
 
+        def open_native_packed_embedding(self, entry):
+            assert row_lookup and entry.name == "emb.weight"
+            return self
+
+        def rows(self, ids):
+            return np.full((len(ids), 3), 2, dtype=np.float32)
+
         def release_native_global_cache(self, requested) -> None:
             self.released.append(set(requested))
 
@@ -98,10 +108,9 @@ def test_native_layer_packed_head_skips_materialization_and_provider_alias(
     backend._load_layer_global_weights(provider, {9999: entries})
 
     assert provider.primed is True
-    assert set(backend._layer_global_weights) == backend._LAYER_GLOBAL_NAMES - {
-        "head.weight"
-    }
+    assert set(backend._layer_global_weights) == set(tensors)
     assert backend._layer_packed_head == (b"SG8\x01head", 5, 3)
-    assert provider.released == [
-        backend._LAYER_GLOBAL_NAMES - {"head.weight"}
-    ]
+    assert provider.released == [backend._LAYER_GLOBAL_NAMES]
+    assert (backend._layer_packed_embedding is provider) == row_lookup
+    np.testing.assert_array_equal(backend._layer_embedding_rows([0, 2]),
+                                  np.full((2, 3), 2 if row_lookup else 1, dtype=np.float32))

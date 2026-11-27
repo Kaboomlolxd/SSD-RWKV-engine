@@ -1,0 +1,232 @@
+{
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "block": 16,
+  "device": "xpu:0",
+  "steps": 12,
+  "scope": "one modified FFN pair; existing pack; resident replacement quality only",
+  "manifest_sha256": "e75c6464d057adc0927517e0e8e6b01324782e17355b8a85ff7ca21722e559d6",
+  "calibration": [
+    "The city was quiet before dawn, with only delivery trucks passing the bakery.",
+    "For each item in the array, look up its key, compare the value, and record the result.",
+    "The natural history museum opened a new exhibit on butterflies and tropical plants."
+  ],
+  "probes": [
+    {
+      "text": "The weather today is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The capital of Canada is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The river was already high when the first warning arrived. The bridge keeper called the town hall, then walked the length of",
+      "next_id": 22590,
+      "prefix_tokens": 24
+    }
+  ],
+  "results": [
+    {
+      "method": "nano:0.55",
+      "fit_s": 61.157951499917544,
+      "projections": [
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 0.8088718557824928
+        },
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 0.8196024775858854
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.049260906875133514,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.008840532973408699,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.047788359224796295,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.09413942694664001,
+          "downstream_state_error": 0.10780741830913547
+        }
+      ]
+    },
+    {
+      "method": "shaman:0.55",
+      "fit_s": 104.32015899999533,
+      "projections": [
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 0.8103099711943976
+        },
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 0.8217590745269086
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.03930526226758957,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.01007913425564766,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.03209193795919418,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.11306990683078766,
+          "downstream_state_error": 0.09718473648541004
+        }
+      ]
+    },
+    {
+      "method": "shaman_diag:0.55",
+      "fit_s": 14.734074800042436,
+      "projections": [
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 1.027985677626028
+        },
+        {
+          "bits_per_weight": 0.5498046875,
+          "packed_bytes": 1801600,
+          "resident_bytes": 28416000,
+          "rank": 1110,
+          "relative_weight_error": 0.8215188561993149
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.0471668615937233,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.010465494357049465,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.048465993255376816,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.12614697217941284,
+          "downstream_state_error": 0.11148802057002631
+        }
+      ]
+    },
+    {
+      "method": "shaman:0.67",
+      "fit_s": 27.27750109997578,
+      "projections": [
+        {
+          "bits_per_weight": 0.669921875,
+          "packed_bytes": 2195200,
+          "resident_bytes": 34713600,
+          "rank": 1356,
+          "relative_weight_error": 0.7778486765891329
+        },
+        {
+          "bits_per_weight": 0.669921875,
+          "packed_bytes": 2195200,
+          "resident_bytes": 34713600,
+          "rank": 1356,
+          "relative_weight_error": 0.7908566194508672
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.05246477574110031,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.010281216353178024,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.02500423789024353,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.12107404321432114,
+          "downstream_state_error": 0.0904530883411402
+        }
+      ]
+    },
+    {
+      "method": "shaman_diag:0.67",
+      "fit_s": 17.10587620001752,
+      "projections": [
+        {
+          "bits_per_weight": 0.669921875,
+          "packed_bytes": 2195200,
+          "resident_bytes": 34713600,
+          "rank": 1356,
+          "relative_weight_error": 1.0323064347276438
+        },
+        {
+          "bits_per_weight": 0.669921875,
+          "packed_bytes": 2195200,
+          "resident_bytes": 34713600,
+          "rank": 1356,
+          "relative_weight_error": 0.7909867936283901
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.057736705988645554,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.010115918703377247,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.03669210895895958,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.1389499306678772,
+          "downstream_state_error": 0.10761199125023097
+        }
+      ]
+    }
+  ]
+}

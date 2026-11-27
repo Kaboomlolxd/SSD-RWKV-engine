@@ -1,0 +1,116 @@
+{
+  "scope": "one real projection for raw/LUT2; synthetic same-shape factor payload; in-RAM inputs, no SSD or fit timing",
+  "device": "xpu",
+  "cpu_lut_kernel": null,
+  "tensor": "blocks.5.ffn.key.weight",
+  "shape": [
+    10240,
+    2560
+  ],
+  "bytes": {
+    "raw": 52428800,
+    "lut2": 6553620,
+    "grouped": 7372808,
+    "factors": 1801600
+  },
+  "factor_rank": 1110,
+  "exact_outputs": {
+    "lut2_layout": true,
+    "grouped_layout": true,
+    "factors": true,
+    "grouped_int32": true
+  },
+  "cases": {
+    "raw_tiled": {
+      "wall": {
+        "wall_ms": 9.168999968096614
+      },
+      "synchronized_stages": {
+        "upload_raw": 8.215100038796663,
+        "layout": 3.004699945449829,
+        "dense_matvec": 1.3532000593841076,
+        "wall_ms": 13.916300027631223
+      }
+    },
+    "lut2_tiled": {
+      "wall": {
+        "wall_ms": 10.631299926899374
+      },
+      "synchronized_stages": {
+        "upload_lut2": 3.491200041025877,
+        "expand_lut2": 2.434500027447939,
+        "layout": 2.784100011922419,
+        "dense_matvec": 1.1524999281391501,
+        "wall_ms": 10.825000004842877
+      }
+    },
+    "lut2_view": {
+      "wall": {
+        "wall_ms": 7.434999919496477
+      },
+      "synchronized_stages": {
+        "upload_lut2": 5.316099966876209,
+        "expand_lut2": 2.513699932023883,
+        "layout": 0.3331999760121107,
+        "dense_matvec": 0.9998000459745526,
+        "wall_ms": 9.68949997331947
+      }
+    },
+    "grouped_old_layout": {
+      "wall": {
+        "wall_ms": 67.48710002284497
+      },
+      "synchronized_stages": {
+        "grouped_decode": 63.24930000118911,
+        "old_extra_contiguous": 3.291300032287836,
+        "layout": 2.751799998804927,
+        "dense_matvec": 1.4513999922201037,
+        "wall_ms": 70.59159991331398
+      }
+    },
+    "grouped": {
+      "wall": {
+        "wall_ms": 61.63509993348271
+      },
+      "synchronized_stages": {
+        "grouped_decode": 63.1187999388203,
+        "layout": 0.27730001602321863,
+        "dense_matvec": 0.8697999874129891,
+        "wall_ms": 65.05990005098283
+      }
+    },
+    "grouped_int32": {
+      "wall": {
+        "wall_ms": 27.952500036917627
+      },
+      "synchronized_stages": {
+        "grouped_decode": 25.085499975830317,
+        "layout": 0.1303000608459115,
+        "dense_matvec": 0.8407999994233251,
+        "wall_ms": 26.54620003886521
+      }
+    },
+    "factor_cpu": {
+      "wall": {
+        "wall_ms": 123.78769996576011
+      },
+      "synchronized_stages": {
+        "expand_factors_cpu": 93.83060003165156,
+        "upload_expanded_factors": 4.198099952191114,
+        "factor_matvecs": 1.137400045990944,
+        "wall_ms": 99.8385000275448
+      }
+    },
+    "factor_device": {
+      "wall": {
+        "wall_ms": 7.9416000517085195
+      },
+      "synchronized_stages": {
+        "upload_factor_bits": 1.9600000232458115,
+        "expand_factors_device": 5.834400071762502,
+        "factor_matvecs": 1.2746999273076653,
+        "wall_ms": 9.282500017434359
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "study": "Exploratory shared-layer inference on RWKV-7a",
+  "frozen_on": "2026-11-25",
+  "status": "Exploratory cross-variant replication following an unrecorded two-session smoke run; does not estimate family-wide scaling.",
+  "question": "Does the existing ChatRWKV shared-generation path preserve exact output text and reduce provider work for the available RWKV-7a deep-embedding pack?",
+  "model": {
+    "variant": "rwkv7a_v1 deep embedding",
+    "checkpoint": "test_model\\rwkv7a-g1d-0.1b-20260212-ctx8192.pth",
+    "pack": "test_model\\runtime_pack_rwkv7a_v1",
+    "backend": "ChatRWKV CPU",
+    "mode": "streaming"
+  },
+  "workload": {
+    "session_counts": [
+      1,
+      2,
+      4
+    ],
+    "prompts": [
+      "Hello. Reply in one short sentence.",
+      "Explain why a recurrent model keeps state between tokens.",
+      "Give one practical use for a small language model.",
+      "Describe a careful scientific measurement in plain language."
+    ],
+    "max_new_tokens_per_session": 4,
+    "warmups_per_condition": "one independent and one shared run",
+    "measured_pairs_per_condition": 2,
+    "pair_order": "alternates independent-first/shared-first",
+    "primary_outcome": "paired independent-generation time divided by shared-generation time",
+    "parity": "exact decoded text and generated token counts per session",
+    "provider_work": "logical streamed-byte counters; not device reads"
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "identity": {
+    "runner_sha256": "150699a220d6edf41b0a16f590ac007e16fba6109a297feb3355039923b6197f",
+    "checkpoint_sha256": "eb30b7a9396c7605747b408c0ba462223b8f9af30c382b5ffb7101fba3046d1d",
+    "manifest_sha256": "0f424a1ff4fca90e6e67de549f743c7cfe584293bc459792068b1833b25e2553",
+    "weights_sha256": "38e5e9cc70274a302217979fe72bc4ec71c256f4dad61bc8b04188fd36229021"
+  },
+  "limits": [
+    "one Windows CPU host",
+    "two timing pairs at each of three session counts",
+    "one RWKV-7a pack and one available checkpoint",
+    "four-token outputs",
+    "warm host cache",
+    "no independent host or model-size generality estimate",
+    "no physical SSD measurements"
+  ]
+}

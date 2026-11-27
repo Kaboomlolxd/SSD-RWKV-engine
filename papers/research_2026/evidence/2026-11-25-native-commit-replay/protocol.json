@@ -1,0 +1,40 @@
+{
+  "question": "Does reducing grouped U8 temporary allocations improve feasibility, and does a native buffer guard convert a load crash into an allocation error?",
+  "cells": [
+    {
+      "limit_bytes": 3758096384,
+      "configuration": "stream_dense_head"
+    },
+    {
+      "limit_bytes": 3758096384,
+      "configuration": "resident_fp16"
+    },
+    {
+      "limit_bytes": 3758096384,
+      "configuration": "stream_packed_head"
+    },
+    {
+      "limit_bytes": 5368709120,
+      "configuration": "stream_packed_head"
+    },
+    {
+      "limit_bytes": 5368709120,
+      "configuration": "stream_dense_head"
+    }
+  ],
+  "baseline_protocol_sha256": "cddb8c4e3222d796b5714784f27ed8f33c5a3ff286de6bc18f188f74164bb02c",
+  "dll": "tmp\\native-commit-build\\bin\\librwkv.dll",
+  "identity": {
+    "tmp\\native-commit-build\\bin\\librwkv.dll": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "papers\\research_2026\\experiments\\native_commit_replay.py": "360b6817db2faf6bd2d96306e4ba428715fd4306f2ecf9b3b4a162e52c4b8c79",
+    "papers\\research_2026\\experiments\\native_commit_budget.py": "bc093d55716e0175d925d666ff7096c236b2337201e655a1711259cbbc5f833b",
+    "rwkv_ssd\\runtime\\pack_codec.py": "74f979e7e741796308ab646dc884655b6ae844c351fc4579a6273533935ded88",
+    "backends\\rwkvcpp_ref\\rwkv.cpp": "1b37eda09cf6ce57712c2748c0583b445cab46f3da001de8f6c6fdd103327fce",
+    "backends\\rwkvcpp_ref\\rwkv_model_loading.inc": "04222a2ab3f43dbfabdd180d65a92be16d1868e705f71fca2a182947dc7bcd97"
+  },
+  "changes": [
+    "grouped U8 decodes the UInt8 values into the destination buffer before the same Float32 multiply/add",
+    "native resident loader guards a failed allocation and releases the model on initializer failure"
+  ],
+  "scope": "Fresh processes, same trace, one replay per cell, same host, uncontrolled cache state; use successes for feasibility and timing as descriptive."
+}

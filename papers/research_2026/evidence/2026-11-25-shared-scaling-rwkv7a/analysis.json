@@ -1,0 +1,107 @@
+{
+  "derived_from": "results.json; raw outputs unchanged",
+  "summaries": [
+    {
+      "sessions": 1,
+      "pairs": 2,
+      "speedup_ratio_median": 1.2867251851936787,
+      "speedup_ratios": [
+        1.2624506625844685,
+        1.310999707802889
+      ],
+      "logical_provider_bytes_independent": 9069660160,
+      "logical_provider_bytes_shared": 7255728128,
+      "logical_byte_reduction_fraction": 0.19999999999999996,
+      "exact_decoded_text_parity": true,
+      "per_session_token_counts": [
+        [
+          4
+        ],
+        [
+          4
+        ],
+        [
+          4
+        ],
+        [
+          4
+        ]
+      ],
+      "all_sessions_generated_four": true
+    },
+    {
+      "sessions": 2,
+      "pairs": 2,
+      "speedup_ratio_median": 1.9571816795615253,
+      "speedup_ratios": [
+        1.927797053505452,
+        1.9865663056175986
+      ],
+      "logical_provider_bytes_independent": 18139320320,
+      "logical_provider_bytes_shared": 9069660160,
+      "logical_byte_reduction_fraction": 0.5,
+      "exact_decoded_text_parity": true,
+      "per_session_token_counts": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "all_sessions_generated_four": true
+    },
+    {
+      "sessions": 4,
+      "pairs": 2,
+      "speedup_ratio_median": 2.629725515493626,
+      "speedup_ratios": [
+        2.6098630435077665,
+        2.649587987479486
+      ],
+      "logical_provider_bytes_independent": 36278640640,
+      "logical_provider_bytes_shared": 12697524224,
+      "logical_byte_reduction_fraction": 0.65,
+      "exact_decoded_text_parity": true,
+      "per_session_token_counts": [
+        [
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4
+        ],
+        [
+          4,
+          4,
+          4,
+          4
+        ]
+      ],
+      "all_sessions_generated_four": true
+    }
+  ],
+  "deviation": "The results.json convenience field outputs_all_fully_used_four_token_budget is false because the runner compared the length of a per-session token-count list to the total batch token budget. It is a derived-field bug. Exact raw per-session counts in every pair are [4] repeated by session, as the recomputed checks here verify. Use this analysis for that secondary token-budget assertion.",
+  "interpretation": "Exploratory same-host cross-variant replication with two pairs per size; not inferential evidence about the model family."
+}

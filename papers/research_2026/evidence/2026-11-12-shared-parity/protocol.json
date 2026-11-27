@@ -1,0 +1,41 @@
+{
+  "status": "Frozen before the new parity experiment; October timing results already known",
+  "runner_sha256": "74979cfe1a921a2601fa85da911faad81b66524f72e66956ed3a7f2328ae9fc7",
+  "inputs": {
+    "test_model/rwkv7-g1d-0.1b-20260129-ctx8192-FP16.bin": "f4d9f86ead5af46e3b5e348f8655096f18351ed8a80e014c6305c4a611b047f5",
+    "test_model/runtime_pack/manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "test_model/runtime_pack/weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+    "backends/rwkvcpp_ref/build/bin/librwkv.dll": "c0ea0bdcd747a412a555f443dd4232d833171adb1d3d2fda8d99b33cf3dd5213",
+    "rwkv_ssd/backends/rwkvcpp.py": "f588280b95842af4b9af4c948fc97bb90ca7367e45173547ed6ffadd26ef0e68",
+    "rwkv_ssd/runtime/engine.py": "798077d5c46dfe989cd0998312db687ba0de7ad813da0552160439896734115b",
+    "rwkv_ssd/runtime/weight_provider.py": "a394573dbf82a7124e5d582750c0e433ac517bc1cda8c0fca0f5d33a7f8c80e2",
+    "rwkv_ssd/runtime/pack_codec.py": "5d88225ed497fe38a11b7db3c05b8c2ea65f45a35d6ce488e963d606141a6235"
+  },
+  "prompts": [
+    "Hello",
+    "Explain why recurrent state is independent of context length.",
+    "A storage system moves weights through a bounded cache. Describe the tradeoff between retaining decoded weights and reading packed data again.",
+    "The cat sat on the mat."
+  ],
+  "batch_sizes": [
+    1,
+    2,
+    4
+  ],
+  "output_tokens": 16,
+  "comparator": "Four singleton generate_batch calls versus generate_batch at sizes one, two and four, fresh state per call",
+  "capture": "Wrap existing _layer_advance_batch_sequences and _layer_advance_batch to copy every returned session state and logit array. Wrap generate_greedy_batch_streaming to retain token IDs. Do not change arithmetic or outputs.",
+  "checks": "Every predicted-token position: token equality, state byte equality, logit byte equality, finite values, maximum absolute and relative L2 logit error. Diagnostic allclose uses atol=rtol=1e-5. Publish failures too.",
+  "positions": "Prefill endpoint plus 15 consumed generated tokens, before the final pending output token. Seven session comparisons, 112 positions.",
+  "scope": "Deterministic correctness diagnostic on one 0.1B model and four fixed prompts. No new timing or service-throughput claim.",
+  "environment": {
+    "OMP_NUM_THREADS": "4",
+    "MKL_NUM_THREADS": "4",
+    "OPENBLAS_NUM_THREADS": "4",
+    "RWKV_CPU_THREADS": "1",
+    "RWKVCPP_LAYER_CACHE_BYTES": "0",
+    "RWKV_WARM_DISK_CACHE": "0",
+    "RWKV_DECODE_DISK_CACHE": "0",
+    "RWKVCPP_NATIVE_LAYER_PACKED_HEAD": "0"
+  }
+}

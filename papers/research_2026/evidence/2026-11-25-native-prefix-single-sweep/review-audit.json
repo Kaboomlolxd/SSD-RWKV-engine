@@ -1,0 +1,55 @@
+{
+  "comparisons": {
+    "small": {
+      "cross_candidate_exact": true,
+      "cold_contrasts": [
+        {
+          "label": "second_question",
+          "two_pass_extra_provider_bytes": 181397504,
+          "single_sweep_extra_provider_bytes": 0,
+          "plain_provider_bytes": 725590016,
+          "single_sweep_plain_first_token_s": 9.248473199957516,
+          "single_sweep_cold_first_token_s": 7.526875699986704
+        },
+        {
+          "label": "empty_suffix",
+          "two_pass_extra_provider_bytes": 181397504,
+          "single_sweep_extra_provider_bytes": 0,
+          "plain_provider_bytes": 725590016,
+          "single_sweep_plain_first_token_s": 1.5989003999857232,
+          "single_sweep_cold_first_token_s": 1.3837698000133969
+        }
+      ],
+      "raw_sha256_by_candidate": {
+        "two_pass": "7efa19fdbbb1bfea039d813ff9bbd90bcdc62cbdf657af279e69222413475471",
+        "one_sweep": "4b1464bd7e013cbb27938702f34d07b8c0f4828ca2cfe1287307f4693a61f053"
+      }
+    },
+    "large": {
+      "cross_candidate_exact": true,
+      "cold_contrasts": [
+        {
+          "label": "second_question",
+          "two_pass_extra_provider_bytes": 3270301952,
+          "single_sweep_extra_provider_bytes": 0,
+          "plain_provider_bytes": 13081303808,
+          "single_sweep_plain_first_token_s": 46.09334049996687,
+          "single_sweep_cold_first_token_s": 40.29736480000429
+        },
+        {
+          "label": "empty_suffix",
+          "two_pass_extra_provider_bytes": 3270295552,
+          "single_sweep_extra_provider_bytes": 0,
+          "plain_provider_bytes": 13081220608,
+          "single_sweep_plain_first_token_s": 4.113185600028373,
+          "single_sweep_cold_first_token_s": 3.8622841000324115
+        }
+      ],
+      "raw_sha256_by_candidate": {
+        "two_pass": "909c8af1a6e63a87897374e5be6fe39a55737dcc777217a0aaa1d7eccec4e137",
+        "one_sweep": "0b4ba80550c0fd51655f20bfe51d363d0204bd4542f5b58e482c10003240a247"
+      }
+    }
+  },
+  "scope": "Descriptive fixed-order Windows native trace. Checks exact output and logical provider work; does not measure physical I/O or estimate latency effects."
+}

@@ -1,0 +1,2574 @@
+{
+  "pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\arc_xpu_0.1b.pack",
+  "backend": "chatrwkv",
+  "requested_device": "cpu",
+  "mode": "streaming",
+  "prompt": "The weather today is",
+  "tokens_requested": 1,
+  "warmup_requests_requested": 1,
+  "baseline_runs_requested": 4,
+  "strategy": "cpu bf16",
+  "effective_io_backend": "mmap",
+  "scope": "one loopback POST from body read through response write; server request-line/header parsing and worker child internals are outside this capture",
+  "physical_disk_instance": null,
+  "physical_disk_counter_scope": "system-wide cumulative counters sampled immediately around the profiled request",
+  "torch": "2.13.0+cpu",
+  "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+  "engine_startup_s": 7.460576699930243,
+  "startup_python_top": [
+    {
+      "location": "profile_system.py:221:load_engine",
+      "calls": 1,
+      "self_ms": 0.0527,
+      "inclusive_ms": 7460.3666
+    },
+    {
+      "location": "engine.py:386:load",
+      "calls": 1,
+      "self_ms": 8.118400000000001,
+      "inclusive_ms": 7459.5856
+    },
+    {
+      "location": "chatrwkv.py:90:load",
+      "calls": 1,
+      "self_ms": 6.0187,
+      "inclusive_ms": 7329.922500000001
+    },
+    {
+      "location": "utils.py:23:__init__",
+      "calls": 1,
+      "self_ms": 1.9655000000000002,
+      "inclusive_ms": 5330.2246000000005
+    },
+    {
+      "location": "rwkv_tokenizer.py:50:__init__",
+      "calls": 1,
+      "self_ms": 568.2958,
+      "inclusive_ms": 5321.6153
+    },
+    {
+      "location": "rwkv_tokenizer.py:24:add",
+      "calls": 438887,
+      "self_ms": 870.0014,
+      "inclusive_ms": 2778.9046000000003
+    },
+    {
+      "location": "~:0:<built-in method builtins.eval>",
+      "calls": 65529,
+      "self_ms": 1752.8904,
+      "inclusive_ms": 1784.5364000000002
+    },
+    {
+      "location": "rwkv_tokenizer.py:9:__init__",
+      "calls": 116079,
+      "self_ms": 1780.4734000000003,
+      "inclusive_ms": 1780.4734000000003
+    },
+    {
+      "location": "rwkv7_skeleton.py:151:build_rwkv7_skeleton_from_pack",
+      "calls": 1,
+      "self_ms": 37.96790000000001,
+      "inclusive_ms": 1453.6652000000001
+    },
+    {
+      "location": "<frozen importlib._bootstrap>:1360:_find_and_load",
+      "calls": 8,
+      "self_ms": 0.1413,
+      "inclusive_ms": 597.2202000000001
+    },
+    {
+      "location": "<frozen importlib._bootstrap>:1308:_find_and_load_unlocked",
+      "calls": 8,
+      "self_ms": 0.12230000000000002,
+      "inclusive_ms": 596.5243
+    },
+    {
+      "location": "<frozen importlib._bootstrap>:914:_load_unlocked",
+      "calls": 8,
+      "self_ms": 0.08280000000000001,
+      "inclusive_ms": 591.5459000000001
+    },
+    {
+      "location": "<frozen importlib._bootstrap_external>:753:exec_module",
+      "calls": 8,
+      "self_ms": 0.09630000000000001,
+      "inclusive_ms": 590.811
+    },
+    {
+      "location": "<frozen importlib._bootstrap>:483:_call_with_frames_removed",
+      "calls": 17,
+      "self_ms": 0.038,
+      "inclusive_ms": 547.9719000000001
+    },
+    {
+      "location": "~:0:<built-in method builtins.exec>",
+      "calls": 8,
+      "self_ms": 0.1446,
+      "inclusive_ms": 544.9344000000001
+    },
+    {
+      "location": "model.py:1:<module>",
+      "calls": 1,
+      "self_ms": 2.621,
+      "inclusive_ms": 520.4038
+    },
+    {
+      "location": "weight_store.py:39:read_bytes",
+      "calls": 6,
+      "self_ms": 0.055700000000000006,
+      "inclusive_ms": 418.92510000000004
+    },
+    {
+      "location": "io_mmap.py:81:read_bytes",
+      "calls": 6,
+      "self_ms": 418.8619,
+      "inclusive_ms": 418.8694
+    },
+    {
+      "location": "rwkv7_weights.py:40:prepare_rwkv7_tensor_for_z",
+      "calls": 6,
+      "self_ms": 0.19910000000000003,
+      "inclusive_ms": 395.1443
+    },
+    {
+      "location": "~:0:<method 'contiguous' of 'torch._C.TensorBase' objects>",
+      "calls": 6,
+      "self_ms": 394.6093000000001,
+      "inclusive_ms": 394.6093000000001
+    },
+    {
+      "location": "frontend.py:324:get_jit_def",
+      "calls": 22,
+      "self_ms": 10.9709,
+      "inclusive_ms": 364.1231
+    },
+    {
+      "location": "rwkv7_skeleton.py:74:merge_emb_ln0",
+      "calls": 1,
+      "self_ms": 4.5333000000000006,
+      "inclusive_ms": 325.2368
+    },
+    {
+      "location": "functional.py:2966:layer_norm",
+      "calls": 1,
+      "self_ms": 0.11810000000000001,
+      "inclusive_ms": 320.70120000000003
+    },
+    {
+      "location": "~:0:<built-in method torch.layer_norm>",
+      "calls": 1,
+      "self_ms": 320.57800000000003,
+      "inclusive_ms": 320.57800000000003
+    },
+    {
+      "location": "~:0:<built-in method builtins.__build_class__>",
+      "calls": 33,
+      "self_ms": 1.2386000000000001,
+      "inclusive_ms": 287.93760000000003
+    },
+    {
+      "location": "_script.py:357:script_method",
+      "calls": 15,
+      "self_ms": 1.6153,
+      "inclusive_ms": 286.6685
+    },
+    {
+      "location": "model.py:612:RWKV",
+      "calls": 1,
+      "self_ms": 0.09040000000000001,
+      "inclusive_ms": 247.70750000000004
+    },
+    {
+      "location": "_script.py:1273:script",
+      "calls": 9,
+      "self_ms": 0.7818,
+      "inclusive_ms": 230.0379
+    },
+    {
+      "location": "_script.py:1134:_script_impl",
+      "calls": 9,
+      "self_ms": 0.8768,
+      "inclusive_ms": 229.04380000000003
+    },
+    {
+      "location": "frontend.py:426:build_def",
+      "calls": 22,
+      "self_ms": 7.9988,
+      "inclusive_ms": 204.127
+    }
+  ],
+  "effective_device": "cpu",
+  "device_name": null,
+  "warmup_requests": [
+    {
+      "http_status": 200,
+      "roundtrip_s": 0.9590867999941111,
+      "response_bytes": 6861,
+      "tokens_generated": 1
+    }
+  ],
+  "unprofiled_baseline_requests": [
+    {
+      "http_status": 200,
+      "roundtrip_s": 0.4591204999014735,
+      "response_bytes": 6856,
+      "response_text": " very",
+      "request_tokens_per_s": 2.1780774332982262,
+      "engine_metrics": {
+        "prompt_tokens": 4,
+        "tokens_generated": 1,
+        "total_wall_s": 0.4518,
+        "prefill_wall_s": 0.2455,
+        "decode_wall_s": 0.2037,
+        "ttft_s": 0.2465,
+        "tok_s": 2.21,
+        "streamed_bytes": 362795008,
+        "native_upload_bytes": 0,
+        "process_rss_bytes": 1008332800,
+        "process_rss_peak_bytes": 1008332800,
+        "engine_stages_ms": {
+          "residency_boundary": 0.002,
+          "setup": 0.127,
+          "prompt_tokenize": 0.049,
+          "backend_execution": 451.666,
+          "finalization": 0.056
+        },
+        "layer_rows": 12,
+        "host_stage_totals_ms": {
+          "read_ms": 48.703,
+          "staging_ms": 8.82,
+          "h2d_ms": 0.0,
+          "decode_device_ms": 0.0,
+          "d2h_ms": 0.0,
+          "compute_ms": 84.048,
+          "bubble_ms": 0.0,
+          "prefetch_wait_ms": 0.0
+        },
+        "logical_layer_bytes": 181397504,
+        "layers": [
+          {
+            "layer_id": 0,
+            "read_ms": 5.144,
+            "bytes_read": 15123968,
+            "staging_ms": 0.612,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 5.728,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 1,
+            "read_ms": 5.192,
+            "bytes_read": 15115776,
+            "staging_ms": 0.479,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.041,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 2,
+            "read_ms": 3.68,
+            "bytes_read": 15115776,
+            "staging_ms": 1.157,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.354,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 3,
+            "read_ms": 3.119,
+            "bytes_read": 15115776,
+            "staging_ms": 0.813,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.053,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 4,
+            "read_ms": 3.037,
+            "bytes_read": 15115776,
+            "staging_ms": 0.827,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.666,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 5,
+            "read_ms": 4.227,
+            "bytes_read": 15115776,
+            "staging_ms": 0.528,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 5.584,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 6,
+            "read_ms": 3.548,
+            "bytes_read": 15115776,
+            "staging_ms": 0.707,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.576,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 7,
+            "read_ms": 3.954,
+            "bytes_read": 15115776,
+            "staging_ms": 0.726,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.43,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 8,
+            "read_ms": 3.18,
+            "bytes_read": 15115776,
+            "staging_ms": 0.751,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.278,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 9,
+            "read_ms": 5.442,
+            "bytes_read": 15115776,
+            "staging_ms": 0.724,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.133,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 10,
+            "read_ms": 4.909,
+            "bytes_read": 15115776,
+            "staging_ms": 0.73,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.721,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 11,
+            "read_ms": 3.271,
+            "bytes_read": 15115776,
+            "staging_ms": 0.766,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.484,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          }
+        ]
+      }
+    },
+    {
+      "http_status": 200,
+      "roundtrip_s": 0.5295777000719681,
+      "response_bytes": 6852,
+      "response_text": " very",
+      "request_tokens_per_s": 1.8882970333986926,
+      "engine_metrics": {
+        "prompt_tokens": 4,
+        "tokens_generated": 1,
+        "total_wall_s": 0.4989,
+        "prefill_wall_s": 0.2995,
+        "decode_wall_s": 0.1955,
+        "ttft_s": 0.301,
+        "tok_s": 2.0,
+        "streamed_bytes": 362795008,
+        "native_upload_bytes": 0,
+        "process_rss_bytes": 1008459776,
+        "process_rss_peak_bytes": 1008459776,
+        "engine_stages_ms": {
+          "residency_boundary": 0.001,
+          "setup": 0.127,
+          "prompt_tokenize": 0.044,
+          "backend_execution": 498.725,
+          "finalization": 0.052
+        },
+        "layer_rows": 12,
+        "host_stage_totals_ms": {
+          "read_ms": 44.994,
+          "staging_ms": 9.259,
+          "h2d_ms": 0.0,
+          "decode_device_ms": 0.0,
+          "d2h_ms": 0.0,
+          "compute_ms": 81.794,
+          "bubble_ms": 0.0,
+          "prefetch_wait_ms": 0.0
+        },
+        "logical_layer_bytes": 181397504,
+        "layers": [
+          {
+            "layer_id": 0,
+            "read_ms": 3.382,
+            "bytes_read": 15123968,
+            "staging_ms": 1.044,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.645,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 1,
+            "read_ms": 2.73,
+            "bytes_read": 15115776,
+            "staging_ms": 0.651,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.805,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 2,
+            "read_ms": 5.131,
+            "bytes_read": 15115776,
+            "staging_ms": 0.784,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.7,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 3,
+            "read_ms": 2.864,
+            "bytes_read": 15115776,
+            "staging_ms": 0.681,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.061,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 4,
+            "read_ms": 3.467,
+            "bytes_read": 15115776,
+            "staging_ms": 0.781,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.532,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 5,
+            "read_ms": 3.403,
+            "bytes_read": 15115776,
+            "staging_ms": 0.792,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.359,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 6,
+            "read_ms": 4.114,
+            "bytes_read": 15115776,
+            "staging_ms": 0.74,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.634,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 7,
+            "read_ms": 2.78,
+            "bytes_read": 15115776,
+            "staging_ms": 0.634,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.753,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 8,
+            "read_ms": 3.783,
+            "bytes_read": 15115776,
+            "staging_ms": 0.744,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.746,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 9,
+            "read_ms": 3.902,
+            "bytes_read": 15115776,
+            "staging_ms": 0.761,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 5.959,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 10,
+            "read_ms": 5.072,
+            "bytes_read": 15115776,
+            "staging_ms": 1.048,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.476,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 11,
+            "read_ms": 4.366,
+            "bytes_read": 15115776,
+            "staging_ms": 0.599,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.124,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          }
+        ]
+      }
+    },
+    {
+      "http_status": 200,
+      "roundtrip_s": 0.4884018999291584,
+      "response_bytes": 6860,
+      "response_text": " very",
+      "request_tokens_per_s": 2.0474940825272134,
+      "engine_metrics": {
+        "prompt_tokens": 4,
+        "tokens_generated": 1,
+        "total_wall_s": 0.461,
+        "prefill_wall_s": 0.2434,
+        "decode_wall_s": 0.2151,
+        "ttft_s": 0.2447,
+        "tok_s": 2.17,
+        "streamed_bytes": 362795008,
+        "native_upload_bytes": 0,
+        "process_rss_bytes": 1008463872,
+        "process_rss_peak_bytes": 1008467968,
+        "engine_stages_ms": {
+          "residency_boundary": 0.001,
+          "setup": 0.119,
+          "prompt_tokenize": 0.042,
+          "backend_execution": 460.859,
+          "finalization": 0.065
+        },
+        "layer_rows": 12,
+        "host_stage_totals_ms": {
+          "read_ms": 43.254,
+          "staging_ms": 12.097999999999999,
+          "h2d_ms": 0.0,
+          "decode_device_ms": 0.0,
+          "d2h_ms": 0.0,
+          "compute_ms": 92.171,
+          "bubble_ms": 0.0,
+          "prefetch_wait_ms": 0.0
+        },
+        "logical_layer_bytes": 181397504,
+        "layers": [
+          {
+            "layer_id": 0,
+            "read_ms": 2.955,
+            "bytes_read": 15123968,
+            "staging_ms": 0.572,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.24,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 1,
+            "read_ms": 2.475,
+            "bytes_read": 15115776,
+            "staging_ms": 0.473,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 5.524,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 2,
+            "read_ms": 4.279,
+            "bytes_read": 15115776,
+            "staging_ms": 0.727,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.302,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 3,
+            "read_ms": 3.192,
+            "bytes_read": 15115776,
+            "staging_ms": 3.303,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.285,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 4,
+            "read_ms": 3.283,
+            "bytes_read": 15115776,
+            "staging_ms": 1.228,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 11.316,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 5,
+            "read_ms": 4.281,
+            "bytes_read": 15115776,
+            "staging_ms": 0.919,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.908,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 6,
+            "read_ms": 2.923,
+            "bytes_read": 15115776,
+            "staging_ms": 0.809,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.977,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 7,
+            "read_ms": 3.585,
+            "bytes_read": 15115776,
+            "staging_ms": 0.659,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.38,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 8,
+            "read_ms": 4.092,
+            "bytes_read": 15115776,
+            "staging_ms": 0.761,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.508,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 9,
+            "read_ms": 4.697,
+            "bytes_read": 15115776,
+            "staging_ms": 0.717,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.424,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 10,
+            "read_ms": 3.559,
+            "bytes_read": 15115776,
+            "staging_ms": 0.833,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 10.185,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 11,
+            "read_ms": 3.933,
+            "bytes_read": 15115776,
+            "staging_ms": 1.097,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.122,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          }
+        ]
+      }
+    },
+    {
+      "http_status": 200,
+      "roundtrip_s": 0.5134551000082865,
+      "response_bytes": 6861,
+      "response_text": " very",
+      "request_tokens_per_s": 1.9475899645049026,
+      "engine_metrics": {
+        "prompt_tokens": 4,
+        "tokens_generated": 1,
+        "total_wall_s": 0.4925,
+        "prefill_wall_s": 0.2694,
+        "decode_wall_s": 0.2204,
+        "ttft_s": 0.2705,
+        "tok_s": 2.03,
+        "streamed_bytes": 362795008,
+        "native_upload_bytes": 0,
+        "process_rss_bytes": 1008934912,
+        "process_rss_peak_bytes": 1008934912,
+        "engine_stages_ms": {
+          "residency_boundary": 0.001,
+          "setup": 0.088,
+          "prompt_tokenize": 0.036,
+          "backend_execution": 492.358,
+          "finalization": 0.071
+        },
+        "layer_rows": 12,
+        "host_stage_totals_ms": {
+          "read_ms": 46.902,
+          "staging_ms": 11.344,
+          "h2d_ms": 0.0,
+          "decode_device_ms": 0.0,
+          "d2h_ms": 0.0,
+          "compute_ms": 92.622,
+          "bubble_ms": 0.0,
+          "prefetch_wait_ms": 0.0
+        },
+        "logical_layer_bytes": 181397504,
+        "layers": [
+          {
+            "layer_id": 0,
+            "read_ms": 4.695,
+            "bytes_read": 15123968,
+            "staging_ms": 0.95,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.447,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 1,
+            "read_ms": 4.256,
+            "bytes_read": 15115776,
+            "staging_ms": 0.651,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.765,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 2,
+            "read_ms": 3.148,
+            "bytes_read": 15115776,
+            "staging_ms": 0.762,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.077,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 3,
+            "read_ms": 3.709,
+            "bytes_read": 15115776,
+            "staging_ms": 0.544,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 10.856,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 4,
+            "read_ms": 4.036,
+            "bytes_read": 15115776,
+            "staging_ms": 0.657,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 8.625,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 5,
+            "read_ms": 3.444,
+            "bytes_read": 15115776,
+            "staging_ms": 0.851,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.173,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 6,
+            "read_ms": 3.918,
+            "bytes_read": 15115776,
+            "staging_ms": 0.738,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.795,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 7,
+            "read_ms": 5.183,
+            "bytes_read": 15115776,
+            "staging_ms": 0.762,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 5.98,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 8,
+            "read_ms": 3.22,
+            "bytes_read": 15115776,
+            "staging_ms": 2.074,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.645,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 9,
+            "read_ms": 3.753,
+            "bytes_read": 15115776,
+            "staging_ms": 1.164,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 7.835,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 10,
+            "read_ms": 3.847,
+            "bytes_read": 15115776,
+            "staging_ms": 1.068,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 10.076,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          },
+          {
+            "layer_id": 11,
+            "read_ms": 3.693,
+            "bytes_read": 15115776,
+            "staging_ms": 1.123,
+            "h2d_ms": 0.0,
+            "decode_device_ms": 0.0,
+            "d2h_ms": 0.0,
+            "compute_ms": 6.348,
+            "bubble_ms": 0.0,
+            "prefetch_wait_ms": 0.0,
+            "prefetch_hits": 0,
+            "chunk_reads": 1,
+            "layer_cache_hits": 0,
+            "ngram_hits": 0,
+            "shadow_hits": 0,
+            "disk_cache_hits": 0
+          }
+        ]
+      }
+    }
+  ],
+  "unprofiled_baseline_median_roundtrip_s": 0.5009284999687225,
+  "torch_cpu_threads": 1,
+  "torch_cpu_interop_threads": 1,
+  "http_status": 200,
+  "response_bytes": 6863,
+  "response_text": " very",
+  "output_matches_all_unprofiled_baselines": true,
+  "tokens_generated": 1,
+  "prompt_tokens": 4,
+  "handler_wall_s": 0.7163303999695927,
+  "http_roundtrip_with_profiler_s": 7.995042499969713,
+  "torch_trace_finalization_s": 4.548090000054799,
+  "torch_trace_analysis_s": 2.7273957000579685,
+  "output_process_cpu_s": 0.640625,
+  "service_spans": [
+    {
+      "stage": "service.generation_dispatch",
+      "calls": 1,
+      "inclusive_ms": 713.0524000385776,
+      "exclusive_ms": 713.0524000385776
+    },
+    {
+      "stage": "http.response_format",
+      "calls": 1,
+      "inclusive_ms": 1.5568999806419015,
+      "exclusive_ms": 0.17389992717653513
+    },
+    {
+      "stage": "http.response_write",
+      "calls": 1,
+      "inclusive_ms": 1.3830000534653664,
+      "exclusive_ms": 1.3830000534653664
+    },
+    {
+      "stage": "http.handler_unattributed",
+      "calls": 1,
+      "inclusive_ms": 0.7602998521178961,
+      "exclusive_ms": 0.7602998521178961
+    },
+    {
+      "stage": "http.auth",
+      "calls": 1,
+      "inclusive_ms": 0.32620003912597895,
+      "exclusive_ms": 0.32620003912597895
+    },
+    {
+      "stage": "service.admission",
+      "calls": 1,
+      "inclusive_ms": 0.30049995984882116,
+      "exclusive_ms": 0.30049995984882116
+    },
+    {
+      "stage": "http.json_parse",
+      "calls": 1,
+      "inclusive_ms": 0.15089998487383127,
+      "exclusive_ms": 0.15089998487383127
+    },
+    {
+      "stage": "service.scheduler_wait",
+      "calls": 1,
+      "inclusive_ms": 0.11160003487020731,
+      "exclusive_ms": 0.11160003487020731
+    },
+    {
+      "stage": "http.body_read",
+      "calls": 1,
+      "inclusive_ms": 0.07160007953643799,
+      "exclusive_ms": 0.07160007953643799
+    }
+  ],
+  "python_hotspots": [
+    {
+      "location": "serve.py:269:wrapped",
+      "calls": 5,
+      "self_ms": 0.2333,
+      "inclusive_ms": 716.1277
+    },
+    {
+      "location": "profile_system.py:81:wrapped",
+      "calls": 7,
+      "self_ms": 0.156,
+      "inclusive_ms": 715.5677000000001
+    },
+    {
+      "location": "serve.py:928:_run_generate",
+      "calls": 1,
+      "self_ms": 0.0417,
+      "inclusive_ms": 712.9141
+    },
+    {
+      "location": "engine.py:1267:generate",
+      "calls": 1,
+      "self_ms": 0.020300000000000002,
+      "inclusive_ms": 712.5152
+    },
+    {
+      "location": "engine.py:1292:_generate_impl",
+      "calls": 1,
+      "self_ms": 0.08280000000000001,
+      "inclusive_ms": 712.1177000000001
+    },
+    {
+      "location": "engine.py:2557:_generate_chatrwkv_streaming",
+      "calls": 1,
+      "self_ms": 0.055600000000000004,
+      "inclusive_ms": 711.6405
+    },
+    {
+      "location": "chatrwkv.py:434:generate_greedy_pack_streaming",
+      "calls": 1,
+      "self_ms": 0.058800000000000005,
+      "inclusive_ms": 711.2635
+    },
+    {
+      "location": "rwkv7_forward.py:1305:greedy_token_ids_streaming",
+      "calls": 1,
+      "self_ms": 0.2659,
+      "inclusive_ms": 711.2047
+    },
+    {
+      "location": "profile_inference.py:100:wrapped",
+      "calls": 934,
+      "self_ms": 10.7307,
+      "inclusive_ms": 709.6164
+    },
+    {
+      "location": "rwkv7_forward.py:1078:_prefill_streaming_tokens",
+      "calls": 1,
+      "self_ms": 2.039,
+      "inclusive_ms": 369.14040000000006
+    },
+    {
+      "location": "rwkv7_batch.py:94:forward_sequence_one_dense",
+      "calls": 1,
+      "self_ms": 233.04780000000002,
+      "inclusive_ms": 366.48760000000004
+    },
+    {
+      "location": "rwkv7_forward.py:836:forward_one",
+      "calls": 1,
+      "self_ms": 0.014000000000000002,
+      "inclusive_ms": 334.20860000000005
+    },
+    {
+      "location": "rwkv7_forward.py:296:forward_one_streaming",
+      "calls": 1,
+      "self_ms": 140.0467,
+      "inclusive_ms": 331.4534
+    },
+    {
+      "location": "weight_provider.py:1332:_read_layer_span_bytes",
+      "calls": 24,
+      "self_ms": 1.8006,
+      "inclusive_ms": 105.3155
+    },
+    {
+      "location": "weight_provider.py:2149:load_layer_tensors",
+      "calls": 12,
+      "self_ms": 0.3998,
+      "inclusive_ms": 104.1903
+    },
+    {
+      "location": "weight_provider.py:2127:_load_layer_contiguous",
+      "calls": 12,
+      "self_ms": 0.30700000000000005,
+      "inclusive_ms": 102.4247
+    },
+    {
+      "location": "weight_provider.py:1836:_decode_stream_entries",
+      "calls": 12,
+      "self_ms": 0.45210000000000006,
+      "inclusive_ms": 100.8889
+    },
+    {
+      "location": "weight_store.py:50:read_bytearray_span",
+      "calls": 24,
+      "self_ms": 0.09240000000000001,
+      "inclusive_ms": 100.61980000000001
+    },
+    {
+      "location": "io_mmap.py:100:read_bytearray_span",
+      "calls": 24,
+      "self_ms": 100.2093,
+      "inclusive_ms": 100.50650000000002
+    },
+    {
+      "location": "weight_provider.py:2209:load_layer_tensors_materialized",
+      "calls": 12,
+      "self_ms": 0.6733,
+      "inclusive_ms": 100.09320000000001
+    },
+    {
+      "location": "weight_provider.py:1507:_decode_from_layer_raw",
+      "calls": 24,
+      "self_ms": 4.0464,
+      "inclusive_ms": 83.35549999999999
+    },
+    {
+      "location": "rwkv7_linear.py:22:matvec_z_or_lut",
+      "calls": 1,
+      "self_ms": 39.6496,
+      "inclusive_ms": 39.68
+    },
+    {
+      "location": "profiler.py:918:__enter__",
+      "calls": 941,
+      "self_ms": 9.975600000000002,
+      "inclusive_ms": 36.010400000000004
+    },
+    {
+      "location": "tensor_loader.py:71:tensor_from_bytes",
+      "calls": 796,
+      "self_ms": 7.302200000000001,
+      "inclusive_ms": 34.387600000000006
+    },
+    {
+      "location": "profiler.py:932:__exit__",
+      "calls": 941,
+      "self_ms": 6.9611,
+      "inclusive_ms": 26.2882
+    },
+    {
+      "location": "weight_provider.py:985:prepare_layer_for_z",
+      "calls": 24,
+      "self_ms": 2.3356000000000003,
+      "inclusive_ms": 24.8517
+    },
+    {
+      "location": "_ops.py:1267:__call__",
+      "calls": 941,
+      "self_ms": 0.7148,
+      "inclusive_ms": 24.7776
+    },
+    {
+      "location": "~:0:<built-in method torch._ops.profiler._record_function_enter_new>",
+      "calls": 941,
+      "self_ms": 24.062800000000003,
+      "inclusive_ms": 24.062800000000003
+    },
+    {
+      "location": "~:0:<method 'reshape' of 'torch._C.TensorBase' objects>",
+      "calls": 798,
+      "self_ms": 20.8409,
+      "inclusive_ms": 20.8409
+    },
+    {
+      "location": "rwkv7_weights.py:40:prepare_rwkv7_tensor_for_z",
+      "calls": 802,
+      "self_ms": 3.408,
+      "inclusive_ms": 19.2884
+    }
+  ],
+  "torch_profile": {
+    "request_marker_ms": 719.4250999999999,
+    "device_events": 0,
+    "device_active_union_ms": null,
+    "device_busy_union_by_category_ms": {},
+    "top_device_events": [],
+    "top_device_attributions": [],
+    "top_host_ops": [
+      {
+        "name": "aten::mm",
+        "calls": 334,
+        "self_cpu_ms": 221.2542000000014,
+        "inclusive_cpu_ms": 221.49470000000036
+      },
+      {
+        "name": "rwkv_ssd::read_layer_span",
+        "calls": 24,
+        "self_cpu_ms": 108.72510000000021,
+        "inclusive_cpu_ms": 108.72510000000021
+      },
+      {
+        "name": "rwkv_ssd::upload_or_view_tensor",
+        "calls": 796,
+        "self_cpu_ms": 53.31679999999947,
+        "inclusive_cpu_ms": 60.708899999999836
+      },
+      {
+        "name": "rwkv_ssd::single_token_forward",
+        "calls": 1,
+        "self_cpu_ms": 45.77199999999901,
+        "inclusive_cpu_ms": 334.1179
+      },
+      {
+        "name": "aten::bmm",
+        "calls": 240,
+        "self_cpu_ms": 40.533999999999764,
+        "inclusive_cpu_ms": 40.63729999999978
+      },
+      {
+        "name": "rwkv_ssd::prefill_prompt",
+        "calls": 1,
+        "self_cpu_ms": 30.841699999999953,
+        "inclusive_cpu_ms": 369.313
+      },
+      {
+        "name": "rwkv_ssd::decode_or_stage_layer",
+        "calls": 24,
+        "self_cpu_ms": 24.127500000000065,
+        "inclusive_cpu_ms": 84.8363999999999
+      },
+      {
+        "name": "rwkv_ssd::prepare_layout",
+        "calls": 24,
+        "self_cpu_ms": 17.78400000000086,
+        "inclusive_cpu_ms": 26.38000000000015
+      },
+      {
+        "name": "aten::matmul",
+        "calls": 574,
+        "self_cpu_ms": 16.652099999999123,
+        "inclusive_cpu_ms": 292.4169
+      },
+      {
+        "name": "RWKV_x070_TMix_seq",
+        "calls": 12,
+        "self_cpu_ms": 11.844899999999503,
+        "inclusive_cpu_ms": 127.25299999999997
+      },
+      {
+        "name": "aten::add",
+        "calls": 476,
+        "self_cpu_ms": 10.155100000000111,
+        "inclusive_cpu_ms": 10.45380000000016
+      },
+      {
+        "name": "aten::view",
+        "calls": 1979,
+        "self_cpu_ms": 9.047800000001024,
+        "inclusive_cpu_ms": 9.047800000001024
+      },
+      {
+        "name": "aten::copy_",
+        "calls": 399,
+        "self_cpu_ms": 8.737699999999935,
+        "inclusive_cpu_ms": 8.737699999999935
+      },
+      {
+        "name": "rwkv_ssd::attach_weights",
+        "calls": 24,
+        "self_cpu_ms": 8.140499999999298,
+        "inclusive_cpu_ms": 12.099699999999892
+      },
+      {
+        "name": "aten::mul",
+        "calls": 502,
+        "self_cpu_ms": 7.382899999999576,
+        "inclusive_cpu_ms": 7.95889999999967
+      },
+      {
+        "name": "rwkv_ssd::load_decode_layer",
+        "calls": 12,
+        "self_cpu_ms": 6.89010000000021,
+        "inclusive_cpu_ms": 104.59700000000024
+      },
+      {
+        "name": "rwkv_ssd::load_prefill_layer",
+        "calls": 12,
+        "self_cpu_ms": 6.788299999999897,
+        "inclusive_cpu_ms": 102.6429
+      },
+      {
+        "name": "aten::native_layer_norm",
+        "calls": 50,
+        "self_cpu_ms": 6.69600000000048,
+        "inclusive_cpu_ms": 8.036099999999813
+      }
+    ],
+    "engine_markers": [
+      {
+        "name": "rwkv_ssd::request",
+        "calls": 1,
+        "self_cpu_ms": 4.302999999999884,
+        "inclusive_cpu_ms": 719.4250999999999
+      },
+      {
+        "name": "rwkv_ssd::http::http.auth",
+        "calls": 1,
+        "self_cpu_ms": 0.17319999999999983,
+        "inclusive_cpu_ms": 0.17319999999999983
+      },
+      {
+        "name": "rwkv_ssd::http::http.json_parse",
+        "calls": 1,
+        "self_cpu_ms": 0.10069999999999982,
+        "inclusive_cpu_ms": 0.10069999999999982
+      },
+      {
+        "name": "rwkv_ssd::http::service.admission",
+        "calls": 1,
+        "self_cpu_ms": 0.2625,
+        "inclusive_cpu_ms": 0.2625
+      },
+      {
+        "name": "rwkv_ssd::http::service.scheduler_wait",
+        "calls": 1,
+        "self_cpu_ms": 0.07320000000000072,
+        "inclusive_cpu_ms": 0.07320000000000072
+      },
+      {
+        "name": "rwkv_ssd::http::service.generation_dispatch",
+        "calls": 1,
+        "self_cpu_ms": 3.04970000000007,
+        "inclusive_cpu_ms": 713.0093
+      },
+      {
+        "name": "rwkv_ssd::prefill_prompt",
+        "calls": 1,
+        "self_cpu_ms": 30.841699999999953,
+        "inclusive_cpu_ms": 369.313
+      },
+      {
+        "name": "rwkv_ssd::load_prefill_layer",
+        "calls": 12,
+        "self_cpu_ms": 6.788299999999897,
+        "inclusive_cpu_ms": 102.6429
+      },
+      {
+        "name": "rwkv_ssd::read_layer_span",
+        "calls": 24,
+        "self_cpu_ms": 108.72510000000021,
+        "inclusive_cpu_ms": 108.72510000000021
+      },
+      {
+        "name": "rwkv_ssd::decode_or_stage_layer",
+        "calls": 24,
+        "self_cpu_ms": 24.127500000000065,
+        "inclusive_cpu_ms": 84.8363999999999
+      },
+      {
+        "name": "rwkv_ssd::upload_or_view_tensor",
+        "calls": 796,
+        "self_cpu_ms": 53.31679999999947,
+        "inclusive_cpu_ms": 60.708899999999836
+      },
+      {
+        "name": "rwkv_ssd::prepare_layout",
+        "calls": 24,
+        "self_cpu_ms": 17.78400000000086,
+        "inclusive_cpu_ms": 26.38000000000015
+      },
+      {
+        "name": "rwkv_ssd::attach_weights",
+        "calls": 24,
+        "self_cpu_ms": 8.140499999999298,
+        "inclusive_cpu_ms": 12.099699999999892
+      },
+      {
+        "name": "rwkv_ssd::sample_token",
+        "calls": 1,
+        "self_cpu_ms": 0.4514999999999418,
+        "inclusive_cpu_ms": 1.485399999999965
+      },
+      {
+        "name": "rwkv_ssd::publish_state",
+        "calls": 2,
+        "self_cpu_ms": 1.409899999999965,
+        "inclusive_cpu_ms": 4.322700000000012
+      },
+      {
+        "name": "rwkv_ssd::single_token_forward",
+        "calls": 1,
+        "self_cpu_ms": 45.77199999999901,
+        "inclusive_cpu_ms": 334.1179
+      },
+      {
+        "name": "rwkv_ssd::load_decode_layer",
+        "calls": 12,
+        "self_cpu_ms": 6.89010000000021,
+        "inclusive_cpu_ms": 104.59700000000024
+      },
+      {
+        "name": "rwkv_ssd::release_weights",
+        "calls": 12,
+        "self_cpu_ms": 4.212700000000186,
+        "inclusive_cpu_ms": 4.212700000000186
+      },
+      {
+        "name": "rwkv_ssd::projection",
+        "calls": 1,
+        "self_cpu_ms": 0.20659999999997672,
+        "inclusive_cpu_ms": 39.82170000000007
+      },
+      {
+        "name": "rwkv_ssd::http::http.response_format",
+        "calls": 1,
+        "self_cpu_ms": 0.1595,
+        "inclusive_cpu_ms": 1.5032000000000698
+      },
+      {
+        "name": "rwkv_ssd::http::http.response_write",
+        "calls": 1,
+        "self_cpu_ms": 1.3437000000000698,
+        "inclusive_cpu_ms": 1.3437000000000698
+      }
+    ],
+    "host_wait_ops": [
+      {
+        "name": "aten::item",
+        "calls": 1,
+        "self_cpu_ms": 0.014100000000034925,
+        "inclusive_cpu_ms": 0.02129999999998836
+      }
+    ],
+    "top_host_ops_by_engine_stage": [
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "calls": 167,
+        "self_cpu_ms": 116.0141999999998
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "calls": 166,
+        "self_cpu_ms": 65.75020000000153
+      },
+      {
+        "stage": "rwkv_ssd::projection",
+        "name": "aten::mm",
+        "calls": 1,
+        "self_cpu_ms": 39.489800000000045
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::bmm",
+        "calls": 192,
+        "self_cpu_ms": 29.299600000000034
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "RWKV_x070_TMix_seq",
+        "calls": 12,
+        "self_cpu_ms": 11.844899999999503
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::bmm",
+        "calls": 48,
+        "self_cpu_ms": 11.234399999999733
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::matmul",
+        "calls": 359,
+        "self_cpu_ms": 10.311300000000822
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::add",
+        "calls": 274,
+        "self_cpu_ms": 6.89180000000024
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::matmul",
+        "calls": 214,
+        "self_cpu_ms": 6.270999999998254
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::copy_",
+        "calls": 241,
+        "self_cpu_ms": 5.70119999999976
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "RWKV_x070_TMix_one",
+        "calls": 12,
+        "self_cpu_ms": 5.18010000000184
+      },
+      {
+        "stage": "rwkv_ssd::prepare_layout",
+        "name": "aten::squeeze",
+        "calls": 802,
+        "self_cpu_ms": 4.994799999999079
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mul",
+        "calls": 287,
+        "self_cpu_ms": 4.905800000000065
+      },
+      {
+        "stage": "rwkv_ssd::upload_or_view_tensor",
+        "name": "aten::reshape",
+        "calls": 796,
+        "self_cpu_ms": 3.7089000000001104
+      },
+      {
+        "stage": "rwkv_ssd::upload_or_view_tensor",
+        "name": "aten::view",
+        "calls": 796,
+        "self_cpu_ms": 3.683200000000261
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::sub",
+        "calls": 47,
+        "self_cpu_ms": 3.580799999999697
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::native_layer_norm",
+        "calls": 25,
+        "self_cpu_ms": 3.5765999999998748
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::_to_copy",
+        "calls": 84,
+        "self_cpu_ms": 3.4077999999996975
+      }
+    ],
+    "hot_input_shapes": [
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            768
+          ],
+          [
+            768,
+            65536
+          ]
+        ],
+        "calls": 1,
+        "time_kind": "host_self",
+        "sum_ms": 40.79029999999999
+      },
+      {
+        "stage": "rwkv_ssd::projection",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            768
+          ],
+          [
+            768,
+            65536
+          ]
+        ],
+        "calls": 1,
+        "time_kind": "host_self",
+        "sum_ms": 39.489800000000045
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            4,
+            768
+          ],
+          [
+            768,
+            768
+          ]
+        ],
+        "calls": 48,
+        "time_kind": "host_self",
+        "sum_ms": 23.319300000000055
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            4,
+            768
+          ],
+          [
+            768,
+            3072
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 19.20879999999988
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            4,
+            3072
+          ],
+          [
+            3072,
+            768
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 18.07150000000014
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            768
+          ],
+          [
+            768,
+            768
+          ]
+        ],
+        "calls": 48,
+        "time_kind": "host_self",
+        "sum_ms": 16.439100000000444
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            768
+          ],
+          [
+            768,
+            3072
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 15.783899999999848
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            3072
+          ],
+          [
+            3072,
+            768
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 14.49940000000078
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::bmm",
+        "input_shapes": [
+          [
+            12,
+            64,
+            64
+          ],
+          [
+            12,
+            64,
+            64
+          ]
+        ],
+        "calls": 48,
+        "time_kind": "host_self",
+        "sum_ms": 11.555600000000119
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::bmm",
+        "input_shapes": [
+          [
+            12,
+            64,
+            1
+          ],
+          [
+            12,
+            1,
+            64
+          ]
+        ],
+        "calls": 96,
+        "time_kind": "host_self",
+        "sum_ms": 10.107699999999706
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::bmm",
+        "input_shapes": [
+          [
+            12,
+            64,
+            64
+          ],
+          [
+            12,
+            64,
+            1
+          ]
+        ],
+        "calls": 48,
+        "time_kind": "host_self",
+        "sum_ms": 7.63630000000021
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            768
+          ],
+          [
+            768,
+            64
+          ]
+        ],
+        "calls": 24,
+        "time_kind": "host_self",
+        "sum_ms": 7.159899999999965
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::bmm",
+        "input_shapes": [
+          [
+            12,
+            64,
+            1
+          ],
+          [
+            12,
+            1,
+            64
+          ]
+        ],
+        "calls": 24,
+        "time_kind": "host_self",
+        "sum_ms": 6.767699999999721
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            4,
+            768
+          ],
+          [
+            768,
+            128
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 5.123700000000099
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::copy_",
+        "input_shapes": [
+          [
+            12,
+            64,
+            64
+          ],
+          [
+            12,
+            64,
+            64
+          ],
+          []
+        ],
+        "calls": 144,
+        "time_kind": "host_self",
+        "sum_ms": 4.5150999999999115
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            128
+          ],
+          [
+            128,
+            768
+          ]
+        ],
+        "calls": 12,
+        "time_kind": "host_self",
+        "sum_ms": 4.015800000000104
+      },
+      {
+        "stage": "rwkv_ssd::prefill_prompt",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            4,
+            768
+          ],
+          [
+            768,
+            64
+          ]
+        ],
+        "calls": 24,
+        "time_kind": "host_self",
+        "sum_ms": 3.3834000000000706
+      },
+      {
+        "stage": "rwkv_ssd::single_token_forward",
+        "name": "aten::mm",
+        "input_shapes": [
+          [
+            1,
+            64
+          ],
+          [
+            64,
+            768
+          ]
+        ],
+        "calls": 24,
+        "time_kind": "host_self",
+        "sum_ms": 2.7295000000004657
+      }
+    ],
+    "device_event_counts": {},
+    "device_no_recorded_activity_ms": null
+  },
+  "torch_profile_analysis_error": null,
+  "timeline_events": 0,
+  "engine_metrics": {
+    "prompt_tokens": 4,
+    "tokens_generated": 1,
+    "total_wall_s": 0.712,
+    "prefill_wall_s": 0.3694,
+    "decode_wall_s": 0.3382,
+    "ttft_s": 0.3723,
+    "tok_s": 1.4,
+    "streamed_bytes": 362795008,
+    "native_upload_bytes": 0,
+    "process_rss_bytes": 1103179776,
+    "process_rss_peak_bytes": 1103179776,
+    "engine_stages_ms": {
+      "residency_boundary": 0.006,
+      "setup": 0.285,
+      "prompt_tokenize": 0.115,
+      "backend_execution": 711.682,
+      "finalization": 0.074
+    },
+    "layer_rows": 12,
+    "host_stage_totals_ms": {
+      "read_ms": 56.985,
+      "staging_ms": 49.648,
+      "h2d_ms": 0.0,
+      "decode_device_ms": 0.0,
+      "d2h_ms": 0.0,
+      "compute_ms": 135.509,
+      "bubble_ms": 0.0,
+      "prefetch_wait_ms": 0.0
+    },
+    "logical_layer_bytes": 181397504,
+    "layers": [
+      {
+        "layer_id": 0,
+        "read_ms": 7.491,
+        "bytes_read": 15123968,
+        "staging_ms": 3.732,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 11.474,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 1,
+        "read_ms": 3.429,
+        "bytes_read": 15115776,
+        "staging_ms": 3.479,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 7.77,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 2,
+        "read_ms": 8.87,
+        "bytes_read": 15115776,
+        "staging_ms": 3.797,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 14.914,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 3,
+        "read_ms": 4.457,
+        "bytes_read": 15115776,
+        "staging_ms": 4.553,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 9.879,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 4,
+        "read_ms": 4.061,
+        "bytes_read": 15115776,
+        "staging_ms": 2.745,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 11.533,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 5,
+        "read_ms": 3.845,
+        "bytes_read": 15115776,
+        "staging_ms": 6.679,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 8.058,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 6,
+        "read_ms": 5.872,
+        "bytes_read": 15115776,
+        "staging_ms": 2.935,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 15.859,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 7,
+        "read_ms": 4.754,
+        "bytes_read": 15115776,
+        "staging_ms": 5.038,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 16.412,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 8,
+        "read_ms": 3.591,
+        "bytes_read": 15115776,
+        "staging_ms": 5.556,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 9.118,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 9,
+        "read_ms": 3.92,
+        "bytes_read": 15115776,
+        "staging_ms": 3.811,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 8.419,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 10,
+        "read_ms": 3.182,
+        "bytes_read": 15115776,
+        "staging_ms": 3.718,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 9.978,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      },
+      {
+        "layer_id": 11,
+        "read_ms": 3.513,
+        "bytes_read": 15115776,
+        "staging_ms": 3.605,
+        "h2d_ms": 0.0,
+        "decode_device_ms": 0.0,
+        "d2h_ms": 0.0,
+        "compute_ms": 12.095,
+        "bubble_ms": 0.0,
+        "prefetch_wait_ms": 0.0,
+        "prefetch_hits": 0,
+        "chunk_reads": 1,
+        "layer_cache_hits": 0,
+        "ngram_hits": 0,
+        "shadow_hits": 0,
+        "disk_cache_hits": 0
+      }
+    ]
+  },
+  "unprofiled_baseline_median_request_tokens_per_s": 1.9975420235160581,
+  "device_memory": {
+    "allocated_before_bytes": null,
+    "allocated_after_bytes": null,
+    "peak_allocated_bytes": null,
+    "reserved_after_bytes": null,
+    "peak_reserved_bytes": null
+  },
+  "server_stats": {
+    "requests_total": 1,
+    "requests_failed": 0,
+    "requests_rejected": 0,
+    "tokens_generated_total": 1,
+    "requests_cancelled": 0,
+    "worker_failures": 0,
+    "queue_wait_ms_p50": 0.0,
+    "queue_wait_ms_p95": 0.0,
+    "generation_latency_ms_p50": 0.0,
+    "generation_latency_ms_p95": 0.0,
+    "ttft_ms_p50": 0.0,
+    "ttft_ms_p95": 0.0,
+    "service_stage_ms": {
+      "http.auth": {
+        "count": 1,
+        "p50": 0.3994000144302845,
+        "p95": 0.3994000144302845,
+        "mean": 0.3994000144302845
+      },
+      "http.body_read": {
+        "count": 1,
+        "p50": 0.10349997319281101,
+        "p95": 0.10349997319281101,
+        "mean": 0.10349997319281101
+      },
+      "http.body_decode": {
+        "count": 1,
+        "p50": 0.004600035026669502,
+        "p95": 0.004600035026669502,
+        "mean": 0.004600035026669502
+      },
+      "http.json_parse": {
+        "count": 1,
+        "p50": 0.1729000359773636,
+        "p95": 0.1729000359773636,
+        "mean": 0.1729000359773636
+      },
+      "http.prompt_extract": {
+        "count": 1,
+        "p50": 0.00809994526207447,
+        "p95": 0.00809994526207447,
+        "mean": 0.00809994526207447
+      },
+      "service.admission": {
+        "count": 1,
+        "p50": 0.3247000277042389,
+        "p95": 0.3247000277042389,
+        "mean": 0.3247000277042389
+      },
+      "service.scheduler_wait": {
+        "count": 1,
+        "p50": 0.13419997412711382,
+        "p95": 0.13419997412711382,
+        "mean": 0.13419997412711382
+      },
+      "engine.residency_boundary": {
+        "count": 1,
+        "p50": 0.006,
+        "p95": 0.006,
+        "mean": 0.006
+      },
+      "engine.setup": {
+        "count": 1,
+        "p50": 0.285,
+        "p95": 0.285,
+        "mean": 0.285
+      },
+      "engine.prompt_tokenize": {
+        "count": 1,
+        "p50": 0.115,
+        "p95": 0.115,
+        "mean": 0.115
+      },
+      "engine.backend_execution": {
+        "count": 1,
+        "p50": 711.682,
+        "p95": 711.682,
+        "mean": 711.682
+      },
+      "engine.finalization": {
+        "count": 1,
+        "p50": 0.074,
+        "p95": 0.074,
+        "mean": 0.074
+      },
+      "engine.total": {
+        "count": 1,
+        "p50": 712.0,
+        "p95": 712.0,
+        "mean": 712.0
+      },
+      "engine.prefill": {
+        "count": 1,
+        "p50": 369.40000000000003,
+        "p95": 369.40000000000003,
+        "mean": 369.40000000000003
+      },
+      "engine.decode": {
+        "count": 1,
+        "p50": 338.2,
+        "p95": 338.2,
+        "mean": 338.2
+      },
+      "engine.ttft": {
+        "count": 1,
+        "p50": 372.3,
+        "p95": 372.3,
+        "mean": 372.3
+      },
+      "service.engine_dispatch": {
+        "count": 1,
+        "p50": 712.9280000226572,
+        "p95": 712.9280000226572,
+        "mean": 712.9280000226572
+      },
+      "http.response_encode_write": {
+        "count": 1,
+        "p50": 1.244800048880279,
+        "p95": 1.244800048880279,
+        "mean": 1.244800048880279
+      },
+      "http.response_format": {
+        "count": 1,
+        "p50": 1.4314999571070075,
+        "p95": 1.4314999571070075,
+        "mean": 1.4314999571070075
+      },
+      "http.request": {
+        "count": 1,
+        "p50": 716.1514000035822,
+        "p95": 716.1514000035822,
+        "mean": 716.1514000035822
+      }
+    }
+  },
+  "error": null
+}

@@ -1,0 +1,11 @@
+{
+  "analysis.json": "858b31d94e09f72bc69f6453d07487dd8b7e5107801510c6489a52fa784b9214",
+  "gate_legacy.json": "dba343b5e1add50562f676c2c6a9df8da3f5fc5c2b10d2c4d77d59eda78aa305",
+  "gate_preserve_norm.json": "3379b504c07348dc97ef44bfa20d5b0cf013aa575ebc2f87034e82fa9e4aa4e4",
+  "protocol.json": "acc3c86750620dde851b31f6ab9dc8012521be17fe6844d6c36a741fba35247f",
+  "quality_legacy.json": "325f6f852a61bd07a3310f1c41912c78b2e4fcf093301bca54ce6fb43685ee9a",
+  "quality_preserve_norm.json": "3b9f9a7eded421992927a4faf2ffcd965e922ebc415cc77a0256d31f0c7e08ad",
+  "request_preserve_norm_0.json": "f92604f37104e45a7e3566a71fc294d48f3099e0f87328589f50faad8df65955",
+  "request_preserve_norm_1.json": "4bbd0b32a0cc33676dc352971df36ce8f0c5b0d029f567e7eee5fed8ccf9cf4a",
+  "request_preserve_norm_2.json": "a3c19303eaa0e7c1503e66e902ecc3b01151593bf41df724fbd3f2a7ad3c918b"
+}

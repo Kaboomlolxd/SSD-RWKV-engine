@@ -1,0 +1,134 @@
+[
+  {
+    "source": "joss_submitting",
+    "url": "https://raw.githubusercontent.com/openjournals/joss/main/docs/submitting.md",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "874e6db4c0bfc39cf9c34b12a2f0a134dbd520103f12b5cb8e646b22add70438",
+    "excerpts": [
+      {
+        "search_term": "OSI-approved",
+        "excerpt": "# Submitting a paper to JOSS If you've already developed a fully featured research code, released it under an [OSI-approved license](https://opensource.org/licenses), and written good documentation and tests, then we expect that it should take perhaps an hour or two to prepare and submit your paper to JOSS. But please read these instructions carefully for a streamlined submission. ## Submission requirements - The software must be open source as per the [OSI definition](https://opensource.org/osd). - The software must be hosted at a location where users can browse the source code files, open issues, and propose code changes without manual approval of (or payment for"
+      },
+      {
+        "search_term": "six months",
+        "excerpt": "ited_ by other researchers in your domain. Projects developed privately are not eligible until there is a public record of open development: at least six months of public history prior to submission, with evidence of releases, public issues and pull requests. A history of contributions and engagement from individuals beyond the original team, across organizations, is especially welcome, though not essential. We particularly value projects that show evidence of open development practices from early stages, rather than private development followed by public release. In addition, JOSS requires that software should be feature-complete (i.e., no half-baked solutions), packaged appropriately according to co"
+      },
+      {
+        "search_term": "research impact",
+        "excerpt": "earning models and notebooks are not in-scope for JOSS. ### Scope and significance JOSS publishes articles about software that has demonstrated clear research impact. Your software should represent a meaningful contribution to the research community rather than being a one-off tool for a single analysis. Whether or not you use AI assistance in your development, submissions should demonstrate the irreplaceable human contributions: problem framing, key design decisions, thoughtful architectural choices, and practices that make software usable and sustainable for others. Some factors that may be considered by editors and reviewers when evaluating scope and significance include: - **Research impact:** Evidence"
+      }
+    ]
+  },
+  {
+    "source": "joss_review",
+    "url": "https://raw.githubusercontent.com/openjournals/joss/main/docs/review_criteria.md",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "a2755899145c02e5e09e7adafaded07e1ceeb740e8a1a80725eee5e8a4ddcbdb",
+    "excerpts": [
+      {
+        "search_term": "OSI approved",
+        "excerpt": "t been involved in a JOSS review, you can see an example JOSS review checklist [here](review_checklist). ``` ### Software license There should be an [OSI approved](https://opensource.org/licenses/alphabetical) license included in the repository. Common licenses such as those listed on [choosealicense.com](https://choosealicense.com) are preferred. Note there should be an actual license file present in the repository not just a reference to the license. > **Acceptable:** A plain-text LICENSE or COPYING file with the contents of an OSI approved license > **Not acceptable:** A phrase such as 'MIT license' in a README file ### Scope and significance Reviewers should verify that the software demonstrates cle"
+      },
+      {
+        "search_term": "State of the field",
+        "excerpt": "specific about audience or context > **Bad (not acceptable):** Vague about the problem being solved, unclear target audience, or missing context #### State of the field (required) The paper must have a section that: Authors must describe how their software compares to other commonly-used packages in the research area. When related tools exist, authors must provide a clear \"build vs. contribute\" justification explaining: - Their unique scholarly contribution - Why existing alternatives are insufficient for their research needs - What gap their software fills > **Good:** Thorough comparison with existing tools and clear explanation of why a new tool was necessary > **OK:** Identifies related work and explains k"
+      },
+      {
+        "search_term": "Research impact",
+        "excerpt": "nce, e.g. *\"The code has been used in publications X, Y, Z and has been modified and extended in response to those applications.\"* A well-established research impact (such as software that has been in active use in a research community for years) counts here even if the repository lacks external contributors. - The author list itself as evidence of collaborative context. A single developer working closely with a research group — where advisors, collaborators, or domain experts are co-authors — is meaningfully different from a solo project with no broader community. If the author list seems unexpectedly short given the scope of the work, it is appropriate to raise this. #### Good practices The project shoul"
+      }
+    ]
+  },
+  {
+    "source": "tmlr_authors",
+    "url": "https://jmlr.org/tmlr/author-guide.html",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "117ed02f6791f8167c861560a36d6efe3f12811a55ed416b84c4bf4c483055f1",
+    "excerpts": [
+      {
+        "search_term": "double blind",
+        "excerpt": "s are also allowed to upload their submissions to arXiv or other preprint servers at any time, either anonymously or including their identity, though double blind of the TMLR submission itself must be maintained by not linking to another version that includes the authors' names. © TMLR 2026. Mastodon Mastodon Mastodon "
+      },
+      {
+        "search_term": "Broader Impact",
+        "excerpt": "nes , for more information. Broader impact statement If their work carries a significant risk of harm, authors are required to include a Statement of Broader Impact. The statement should include a concise, concrete description of potential positive and negative societal impact, as well as a discussion of possible mitigations. Please read the discussion in the Ethics Guidelines for an in depth discussion of possible risks and mitigating factors. Format Submissions may be any length , but a paper’s length should be justified by its content and papers that are unusually long (not counting any Appendices) are likely to result in reviewing delays. Submissions must be PDF files generated using the TMLR LaTeX st"
+      },
+      {
+        "search_term": "CC BY 4.0",
+        "excerpt": "ing data or code towards this end. Copyright and Licensing All TMLR submissions, from the time of submission to final publication, are licensed under CC BY 4.0 . At all times, copyright is retained by the authors. Authors are also allowed to upload their submissions to arXiv or other preprint servers at any time, either anonymously or including their identity, though double blind of the TMLR submission itself must be maintained by not linking to another version that includes the authors' names. © TMLR 2026. Mastodon Mastodon Mastodon "
+      }
+    ]
+  },
+  {
+    "source": "rwkvquant",
+    "url": "https://arxiv.org/html/2505.03803v1",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "51e994048fbecb9746385b612c797a318240f8680883692c43524508c7c44283",
+    "excerpts": [
+      {
+        "search_term": "coarse-to-fine proxy",
+        "excerpt": ", leading to reduced accuracy. To this end, we propose RWKVQuant, a PTQ framework tailored for RWKV models, consisting of two novel techniques: (1) a coarse-to-fine proxy capable of adaptively selecting different quantization approaches by assessing the uniformity and identifying outliers in the weights, and (2) a codebook optimization algorithm that enhances the performance of cluster-based quantization methods for element-wise multiplication in RWKV. Experiments show that RWKVQuant can quantize RWKV-6-14B into about 3-bit with less than 1% accuracy loss and 2.14 × \\times speed up. Keywords: Machine Learning, ICML † † affiliationnotice: Equal contribution 1 Introduction RWKV ( Peng et al., 2023 ) is a modern s"
+      },
+      {
+        "search_term": "codebook optimization",
+        "excerpt": "roxy capable of adaptively selecting different quantization approaches by assessing the uniformity and identifying outliers in the weights, and (2) a codebook optimization algorithm that enhances the performance of cluster-based quantization methods for element-wise multiplication in RWKV. Experiments show that RWKVQuant can quantize RWKV-6-14B into about 3-bit with less than 1% accuracy loss and 2.14 × \\times speed up. Keywords: Machine Learning, ICML † † affiliationnotice: Equal contribution 1 Introduction RWKV ( Peng et al., 2023 ) is a modern sequence model that integrates the strengths of both Recurrent Neural Networks (RNNs) ( Elman, 1990 ) and Transformer ( Vaswani, 2017 ) . It has a comparable capacity t"
+      },
+      {
+        "search_term": "Non-linear operators",
+        "excerpt": "t degradation of performance when applied to RWKV. This paper investigates and identifies two key constraints inherent in the properties of RWKV: (1) Non-linear operators hinder the parameter-fusion of both smooth- and rotation-based quantization, introducing extra computation overhead. (2) The larger amount of uniformly distributed weights poses challenges for cluster-based quantization, leading to reduced accuracy. To this end, we propose RWKVQuant, a PTQ framework tailored for RWKV models, consisting of two novel techniques: (1) a coarse-to-fine proxy capable of adaptively selecting different quantization approaches by assessing the uniformity and identifying outliers in the weights, and (2) a codebook optim"
+      }
+    ]
+  },
+  {
+    "source": "quamba",
+    "url": "https://arxiv.org/html/2410.13229v1",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "683fcd66f4443aba0e01fca98cb3e01404b86c862c25b6a51aa13b03dd392919",
+    "excerpts": [
+      {
+        "search_term": "Hadamard transform",
+        "excerpt": "ues of the input activations to the selective SSM for finer quantization precision and quantizes the output activations in an outlier-free space with Hadamard transform. Our 8-bit weight-activation quantized Mamba 2.8B SSM benefits from hardware acceleration and achieves a 1.72 × \\times lower generation latency on an Nvidia Orin Nano 8G, with only a 0.9% drop in average accuracy on zero-shot tasks. When quantizing Jamba, a 52B parameter SSM-style language model, we observe only a 1 % 1\\% drop in accuracy, demonstrating that our SSM quantization method is both effective and scalable for large language models, which require appropriate compression techniques for deployment. The experiments demonstrate the effec"
+      },
+      {
+        "search_term": "static 8-bit",
+        "excerpt": "iers in the output activations which are not present in the output of token-mixing in the self-attention modules. To address this issue, we propose a static 8-bit per-tensor SSM quantization method which suppresses the maximum values of the input activations to the selective SSM for finer quantization precision and quantizes the output activations in an outlier-free space with Hadamard transform. Our 8-bit weight-activation quantized Mamba 2.8B SSM benefits from hardware acceleration and achieves a 1.72 × \\times lower generation latency on an Nvidia Orin Nano 8G, with only a 0.9% drop in average accuracy on zero-shot tasks. When quantizing Jamba, a 52B parameter SSM-style language model, we observe only"
+      },
+      {
+        "search_term": "Fused RMSNorm",
+        "excerpt": "},s)\\big),\\quad s=s_{w}s_{x_{\\text{in}}}. The SiLU ( Elfwing et al., 2018 ) σ \\sigma is fused into the convolution, as described by Gu & Dao (2023) . Fused RMSNorm. We implement an operator that fuses the residual addition and static quantization with RMSNorm ( Zhang & Sennrich, 2019 ) . We do not quantize the weights in RMSNorm, so the normalization is performed in half-precision. The fused operator takes as input a half-precision tuple ( x out , x res ) (x_{\\text{out}},\\;x_{\\text{res}}) , where x out x_{\\text{out}} is the output from the Quamba block and x res x_{\\text{res}} is the residual. The operator returns a tuple ( x ¯ in , x res ) (\\overline{x}_{\\text{in}},\\;x_{\\text{res}}) where the 8-bit x ¯ "
+      }
+    ]
+  },
+  {
+    "source": "quamba2",
+    "url": "https://arxiv.org/html/2503.22879v1",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "abb60e336878218dca8e16c4be384b2a42509de8af01985e63a50fd26a0dd2a4",
+    "excerpts": [
+      {
+        "search_term": "W4A8",
+        "excerpt": "l or bit-width for efficiency without sacrificing performance. However, distinct bit-width configurations are essential for different scenarios, like W4A8 for boosting large-batch decoding speed, and W4A16 for enhancing generation speed in short prompt applications for a single user. To this end, we present Quamba2, compatible with W8A8 , W4A8 , and W4A16 for both Mamba1 and Mamba2 backbones, addressing the growing demand for SSM deployment on various platforms. Based on the channel order preserving and activation persistence of SSMs, we propose an offline approach to quantize inputs of a linear recurrence in 8-bit by sorting and clustering for input x x , combined with a per-state-group quantiz"
+      },
+      {
+        "search_term": "per-state-group",
+        "excerpt": " of SSMs, we propose an offline approach to quantize inputs of a linear recurrence in 8-bit by sorting and clustering for input x x , combined with a per-state-group quantization for input-dependent parameters B B and C C . To ensure compute-invariance in the SSM output, we rearrange weights offline according to the clustering sequence. The experiments show that Quamba2-8B outperforms several state-of-the-art SSM quantization methods and delivers 1.3 × \\times and 3 × \\times speed-ups in the pre-filling and generation stages, respectively, while offering 4 × \\times memory reduction with only a 1.6 % 1.6\\% average accuracy drop. The evaluation on MMLU shows the generalizability and robustness of our framewor"
+      }
+    ]
+  },
+  {
+    "source": "mambaquant",
+    "url": "https://arxiv.org/html/2501.13484v1",
+    "retrieved": "2026-11-12",
+    "retrieved_sha256": "a21df9ae1e7632aa1a1fc9292c5bf37864475be9ac140241c941c3d54f6d5b3f",
+    "excerpts": [
+      {
+        "search_term": "Karhunen",
+        "excerpt": "ghts and activations still remains inconsistent. To these ends, we propose MambaQuant, a post-training quantization (PTQ) framework consisting of: 1) Karhunen-Loève Transformation (KLT) enhanced rotation, rendering the rotation matrix adaptable to diverse channel distributions. 2) Smooth-Fused rotation, which equalizes channel variances and can merge additional parameters into model weights. Experiments show that MambaQuant can quantize both weights and activations into 8-bit with less than 1% accuracy loss for Mamba-based vision and language tasks. To the best of our knowledge, MambaQuant is the first comprehensive PTQ design for the Mamba family, paving the way for further advancements in its appl"
+      },
+      {
+        "search_term": "Smooth-Fused",
+        "excerpt": "consisting of: 1) Karhunen-Loève Transformation (KLT) enhanced rotation, rendering the rotation matrix adaptable to diverse channel distributions. 2) Smooth-Fused rotation, which equalizes channel variances and can merge additional parameters into model weights. Experiments show that MambaQuant can quantize both weights and activations into 8-bit with less than 1% accuracy loss for Mamba-based vision and language tasks. To the best of our knowledge, MambaQuant is the first comprehensive PTQ design for the Mamba family, paving the way for further advancements in its application. $\\textrm{{\\char0\\relax}}$ $\\textrm{{\\char0\\relax}}$ footnotetext: Corresponding author $\\ast$ $\\ast$ footnotetext: Equal contri"
+      }
+    ]
+  }
+]

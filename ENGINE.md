@@ -21,7 +21,7 @@ provider bytes, cache hits, and compute are recorded in `MetricsCollector`.
 | Backend | Use | Qualification |
 |---|---|---|
 | `rwkvcpp` | Default real-CPU RWKV backend; native GGML resident and provider bridge | CPU/native validation only; matching GGML model required |
-| `chatrwkv` | RWKV-7 PyTorch compatibility/reference path, including DeepEmbed variants | Best reference for pack parity and F-tier experiments |
+| `chatrwkv` | RWKV-7 PyTorch reference on CPU; experimental pack compute on Intel Arc XPU | Local BF16 Arc results in [Accelerator support](docs/ACCELERATORS.md); DeepEmbed qkv/DEA stays on CPU |
 | `synthetic` | Small deterministic pack and streaming golden tests | CI/reference only |
 | `albatross` | External layer-wise CUDA adapter over the shared pack provider | Hardware-gated; not locally certified |
 
@@ -78,8 +78,9 @@ On the local AVX2 Windows CPU, the 2.9B GGML measurements were approximately
 2.8 tok/s for FP16 and 4.2–4.6 tok/s for Q4_K at their best observed thread
 counts. The compact grouped-U8 provider path is a different compute path and
 measured about 1.36 tok/s warmed end-to-end on the same machine. Neither meets
-the aspirational 15 tok/s target; CUDA is the remaining hardware-gated route
-for a substantially higher ceiling.
+the aspirational 15 tok/s target. The local Arc resident BF16 smoke reached
+10.45 tok/s; strict streaming of that raw pack remained limited by moving
+weight bytes each token. CUDA needs a separate hardware run.
 
 ## Pack contract
 
@@ -100,6 +101,12 @@ python -m rwkv_ssd.tools.preflight --help
 Large checkpoints and generated pack payloads are local artifacts. They are
 ignored by Git so a source checkout stays reviewable; keep their hashes and
 creation commands in benchmark result metadata instead.
+
+For development, [generate just the pack you need](docs/MODEL_IMPORT.md#local-development-with-one-pack).
+The 0.01B checkpoint is enough for a quick real-model run. Tests that use the
+`real_pack` fixture can rebuild the default 0.1B pack automatically when the
+checkpoint is present. Set `RWKV_SSD_TEST_PACK` to choose that fixture's output
+directory and `RWKV_SSD_TEST_CKPT` to choose its checkpoint.
 
 The generic import workflow, supported architecture matrix, and backend-specific
 prerequisites are documented in [`docs/MODEL_IMPORT.md`](docs/MODEL_IMPORT.md).

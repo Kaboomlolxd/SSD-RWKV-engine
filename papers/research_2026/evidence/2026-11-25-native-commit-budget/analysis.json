@@ -1,0 +1,643 @@
+{
+  "scope": "one fixed trace per cell; successful-only latencies; no p95 or physical RAM claim",
+  "protocol_sha256": "cddb8c4e3222d796b5714784f27ed8f33c5a3ff286de6bc18f188f74164bb02c",
+  "rows": [
+    {
+      "configuration": "resident_fp16",
+      "cap_gib": 3.5,
+      "complete": false,
+      "windows_job_memory_limit_message": true,
+      "last_stage": "loading",
+      "exit_code": 1,
+      "job_peak_commit_gib": 5.843345642089844,
+      "reported_job_peak_exceeds_cap": true,
+      "max_observed_working_set_gib": 0.20131683349609375,
+      "startup_s": null,
+      "client_latency_s": [],
+      "queue_s": [],
+      "service_s": [],
+      "output_ids": [],
+      "tokens_per_trace_second": null,
+      "raw_sha256": "5b2ddb1ea45b82bb6fdd267edb413b81dee1fdf16b4b1be6a293ff06a7b7ba80",
+      "log_sha256": "2d05cb75b1134d0458612a5a861f09ebd18872ceb4e9150184ab6574010c4324"
+    },
+    {
+      "configuration": "resident_q4k",
+      "cap_gib": 3.5,
+      "complete": false,
+      "windows_job_memory_limit_message": true,
+      "last_stage": "request_start",
+      "exit_code": 1,
+      "job_peak_commit_gib": 3.5135421752929688,
+      "reported_job_peak_exceeds_cap": true,
+      "max_observed_working_set_gib": 2.644458770751953,
+      "startup_s": 18.657842400018126,
+      "client_latency_s": [],
+      "queue_s": [],
+      "service_s": [],
+      "output_ids": [],
+      "tokens_per_trace_second": null,
+      "raw_sha256": "95fa87d4a4e1884d55e446889abcdd9f0443f90aa4500d6439aeb017e2ba6b2d",
+      "log_sha256": "b8e0259b6d3186c0f1c0f8e73ad7f67467550fded93b89fd8b22184ca79cb936"
+    },
+    {
+      "configuration": "stream_dense_head",
+      "cap_gib": 3.5,
+      "complete": false,
+      "windows_job_memory_limit_message": true,
+      "last_stage": "request_start",
+      "exit_code": 1,
+      "job_peak_commit_gib": 3.8257369995117188,
+      "reported_job_peak_exceeds_cap": true,
+      "max_observed_working_set_gib": 0.5033683776855469,
+      "startup_s": 10.909124300000258,
+      "client_latency_s": [],
+      "queue_s": [],
+      "service_s": [],
+      "output_ids": [],
+      "tokens_per_trace_second": null,
+      "raw_sha256": "8519f9b97f4bd6257a564214dc763406d1e8bacd2505fd44b512d69cdabf998f",
+      "log_sha256": "1d0c018b3fa03dd26c6eae8efcd51b87ef9299080110bcc9baeb129f00f31e43"
+    },
+    {
+      "configuration": "stream_packed_head",
+      "cap_gib": 3.5,
+      "complete": false,
+      "windows_job_memory_limit_message": true,
+      "last_stage": "request_start",
+      "exit_code": 1,
+      "job_peak_commit_gib": 4.021614074707031,
+      "reported_job_peak_exceeds_cap": true,
+      "max_observed_working_set_gib": 0.5036964416503906,
+      "startup_s": 13.712433500040788,
+      "client_latency_s": [],
+      "queue_s": [],
+      "service_s": [],
+      "output_ids": [],
+      "tokens_per_trace_second": null,
+      "raw_sha256": "e3989ccfef0e525e5277912d505434d30958812f480b826efc218cb05d451d8b",
+      "log_sha256": "83e5650fde73aad2004a5e1bd106cbd72f74381fbfb162fb4c3333fd75134e01"
+    },
+    {
+      "configuration": "resident_fp16",
+      "cap_gib": 5.0,
+      "complete": false,
+      "windows_job_memory_limit_message": true,
+      "last_stage": "loading",
+      "exit_code": 1,
+      "job_peak_commit_gib": 5.843112945556641,
+      "reported_job_peak_exceeds_cap": true,
+      "max_observed_working_set_gib": 0.20124435424804688,
+      "startup_s": null,
+      "client_latency_s": [],
+      "queue_s": [],
+      "service_s": [],
+      "output_ids": [],
+      "tokens_per_trace_second": null,
+      "raw_sha256": "72f388ddc50d6e8445b4363f5cee8b41bcaf55a3ae6163bb47e404bfd2e22187",
+      "log_sha256": "3e905e99fb47a96591ac174c6f1277c79bdbc71495621e1784e8931098f76efd"
+    },
+    {
+      "configuration": "resident_q4k",
+      "cap_gib": 5.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.147525787353516,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 2.8017234802246094,
+      "startup_s": 15.050535099988338,
+      "client_latency_s": [
+        6.79498240002431,
+        13.481192199978977,
+        19.308090200007427
+      ],
+      "queue_s": [
+        3.99000127799809e-05,
+        4.796506499988027,
+        11.481562300003134
+      ],
+      "service_s": [
+        6.79494250001153,
+        8.68468569999095,
+        7.826527900004294
+      ],
+      "output_ids": [
+        [
+          11,
+          93,
+          7463,
+          124,
+          25982,
+          7946,
+          126,
+          261,
+          93,
+          34018,
+          124,
+          25982
+        ],
+        [
+          11,
+          46,
+          28759,
+          8605,
+          102,
+          332,
+          60212,
+          22752,
+          4811,
+          31358,
+          332,
+          62531
+        ],
+        [
+          11,
+          46,
+          28851,
+          6957,
+          21835,
+          332,
+          55809,
+          21413,
+          4435,
+          32354,
+          4811,
+          31073
+        ]
+      ],
+      "tokens_per_trace_second": 1.5445064794050025,
+      "raw_sha256": "6dad4074a1fed309913141d7e1e99121eac4d439843528b522be2810862bee6a",
+      "log_sha256": "8fd37a02a4bf5f1b98dbbb9b983e7de806c128db1cf5ccc813b557f200ce96aa"
+    },
+    {
+      "configuration": "stream_dense_head",
+      "cap_gib": 5.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.381656646728516,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 5.944568634033203,
+      "startup_s": 16.06799680000404,
+      "client_latency_s": [
+        26.888222700043116,
+        46.655184699979145,
+        65.38423610001337
+      ],
+      "queue_s": [
+        0.0006849000346846879,
+        24.881899999978486,
+        44.66360460000578
+      ],
+      "service_s": [
+        26.88753780000843,
+        21.77328470000066,
+        20.720631500007585
+      ],
+      "output_ids": [
+        [
+          261,
+          5346,
+          261,
+          5201,
+          3448,
+          24192,
+          287,
+          59,
+          28851,
+          6957,
+          22590,
+          29689
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          50582,
+          55975,
+          45,
+          32115,
+          46,
+          1782,
+          46
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          20996,
+          46685,
+          4706,
+          40084,
+          21265,
+          22590,
+          61720
+        ]
+      ],
+      "tokens_per_trace_second": 0.5188456687547234,
+      "raw_sha256": "42324ff16e0e70013ee0f3a2b30b733d1b020412a2af9e3680d7c60172e6c526",
+      "log_sha256": "617670b76f31c078216bfa306f3e59c3e15ce86574911db8ff5417c44cc6d511"
+    },
+    {
+      "configuration": "stream_packed_head",
+      "cap_gib": 5.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.060527801513672,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 5.2015838623046875,
+      "startup_s": 11.772680399997625,
+      "client_latency_s": [
+        19.216600299987476,
+        32.51476019999245,
+        52.386450099991634
+      ],
+      "queue_s": [
+        9.680003859102726e-05,
+        17.21497420000378,
+        30.5185141999973
+      ],
+      "service_s": [
+        19.216503499948885,
+        15.299785999988671,
+        21.867935899994336
+      ],
+      "output_ids": [
+        [
+          261,
+          5346,
+          261,
+          5201,
+          3448,
+          24192,
+          287,
+          59,
+          28851,
+          6957,
+          22590,
+          29689
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          50582,
+          55975,
+          45,
+          32115,
+          46,
+          1782,
+          46
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          20996,
+          46685,
+          4706,
+          40084,
+          21265,
+          22590,
+          61720
+        ]
+      ],
+      "tokens_per_trace_second": 0.6384447463278611,
+      "raw_sha256": "622b90c32b925b37db1815b40516af43fc305989cf153f6f5d37fbf6eca38ed0",
+      "log_sha256": "8b0e3d6dcdc174a63dd97deaa1e739fe29c3add9b88c3416adcbf8b5ecbe14ae"
+    },
+    {
+      "configuration": "resident_fp16",
+      "cap_gib": 9.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 7.5235443115234375,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 6.171360015869141,
+      "startup_s": 25.751414600003045,
+      "client_latency_s": [
+        11.220558999979403,
+        21.342590100015514,
+        29.84142349998001
+      ],
+      "queue_s": [
+        7.979996735230088e-05,
+        9.224982500018086,
+        19.344484300003387
+      ],
+      "service_s": [
+        11.22047920001205,
+        12.117607599997427,
+        10.496939199976623
+      ],
+      "output_ids": [
+        [
+          261,
+          5346,
+          261,
+          5201,
+          3448,
+          24192,
+          287,
+          59,
+          28851,
+          6957,
+          22590,
+          29689
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          50582,
+          55975,
+          45,
+          32115,
+          46,
+          1782,
+          46
+        ],
+        [
+          11,
+          46,
+          28851,
+          6957,
+          21835,
+          4811,
+          22681,
+          22590,
+          29872,
+          50414,
+          4811,
+          52259
+        ]
+      ],
+      "tokens_per_trace_second": 1.063777365392758,
+      "raw_sha256": "7f3290b811fabe8d4bd2bbdecb59b4cdf6d8586e8b233b5d1ff23ede448ead58",
+      "log_sha256": "cbeee54863f4ac5b32a822b31263550e2412154b1b9f3c0e762e856c531d1761"
+    },
+    {
+      "configuration": "resident_q4k",
+      "cap_gib": 9.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.147609710693359,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 2.802013397216797,
+      "startup_s": 19.032481500005815,
+      "client_latency_s": [
+        8.998835399979725,
+        15.698144499969203,
+        22.225377599999774
+      ],
+      "queue_s": [
+        8.490000618621707e-05,
+        7.000559199950658,
+        13.701728900021408
+      ],
+      "service_s": [
+        8.99875049997354,
+        8.697585300018545,
+        8.523648699978366
+      ],
+      "output_ids": [
+        [
+          11,
+          93,
+          7463,
+          124,
+          25982,
+          7946,
+          126,
+          261,
+          93,
+          34018,
+          124,
+          25982
+        ],
+        [
+          11,
+          46,
+          28759,
+          8605,
+          102,
+          332,
+          60212,
+          22752,
+          4811,
+          31358,
+          332,
+          62531
+        ],
+        [
+          11,
+          46,
+          28851,
+          6957,
+          21835,
+          332,
+          55809,
+          21413,
+          4435,
+          32354,
+          4811,
+          31073
+        ]
+      ],
+      "tokens_per_trace_second": 1.3726960169577898,
+      "raw_sha256": "1efbab29a18536d8d62a5796850e77e8ecb691aed1603ae96aa1829674565a33",
+      "log_sha256": "26330e5581d9f408b287ad2162833f07977e683ad0bd73ffee8d148c6d18f7b2"
+    },
+    {
+      "configuration": "stream_dense_head",
+      "cap_gib": 9.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.381908416748047,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 5.944450378417969,
+      "startup_s": 14.75943490001373,
+      "client_latency_s": [
+        26.866283099981956,
+        47.116045899980236,
+        66.48008730000583
+      ],
+      "queue_s": [
+        5.759997293353081e-05,
+        24.844066499965265,
+        45.14257240004372
+      ],
+      "service_s": [
+        26.866225500009023,
+        22.27197940001497,
+        21.337514899962116
+      ],
+      "output_ids": [
+        [
+          261,
+          5346,
+          261,
+          5201,
+          3448,
+          24192,
+          287,
+          59,
+          28851,
+          6957,
+          22590,
+          29689
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          50582,
+          55975,
+          45,
+          32115,
+          46,
+          1782,
+          46
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          20996,
+          46685,
+          4706,
+          40084,
+          21265,
+          22590,
+          61720
+        ]
+      ],
+      "tokens_per_trace_second": 0.5107745015081863,
+      "raw_sha256": "db2fc9c68d898db44ceabd9500d807b099010b9f6e305785661d3ee14f7c524d",
+      "log_sha256": "66e2fc29fe8bce6d7f19768d4121d2221da6128cb018e616756bbbcca746212a"
+    },
+    {
+      "configuration": "stream_packed_head",
+      "cap_gib": 9.0,
+      "complete": true,
+      "windows_job_memory_limit_message": false,
+      "last_stage": "trace_done",
+      "exit_code": 0,
+      "job_peak_commit_gib": 4.060672760009766,
+      "reported_job_peak_exceeds_cap": false,
+      "max_observed_working_set_gib": 5.201869964599609,
+      "startup_s": 16.54059839999536,
+      "client_latency_s": [
+        26.52342610002961,
+        47.24489360000007,
+        67.95522730000084
+      ],
+      "queue_s": [
+        7.520004874095321e-05,
+        24.529120100021828,
+        45.24468440003693
+      ],
+      "service_s": [
+        26.52335089998087,
+        22.71577349997824,
+        22.71054289996391
+      ],
+      "output_ids": [
+        [
+          261,
+          5346,
+          261,
+          5201,
+          3448,
+          24192,
+          287,
+          59,
+          28851,
+          6957,
+          22590,
+          29689
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          50582,
+          55975,
+          45,
+          32115,
+          46,
+          1782,
+          46
+        ],
+        [
+          11,
+          46,
+          3448,
+          40301,
+          5383,
+          20996,
+          46685,
+          4706,
+          40084,
+          21265,
+          22590,
+          61720
+        ]
+      ],
+      "tokens_per_trace_second": 0.5003050846510978,
+      "raw_sha256": "70072eee502a071fad8478e3465de5856d658b2043c77179bfaea7e949ad679b",
+      "log_sha256": "25444c608bbe7b63a4659212e54c598ba351c03b2c6335187e444a4970106410"
+    }
+  ],
+  "stream_head_token_parity": [
+    {
+      "cap_gib": 5.0,
+      "identical_output_ids_by_request": [
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "cap_gib": 9.0,
+      "identical_output_ids_by_request": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "same_config_output_parity_across_caps": {
+    "resident_fp16": null,
+    "resident_q4k": true,
+    "stream_dense_head": true,
+    "stream_packed_head": true
+  }
+}

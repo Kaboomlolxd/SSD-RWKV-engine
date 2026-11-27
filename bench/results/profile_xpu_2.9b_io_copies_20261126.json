@@ -1,0 +1,338 @@
+{
+  "torch": "2.13.0+xpu",
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "device_name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "prompt": "The weather today is",
+  "decode_tokens": 1,
+  "protocol": "new engine per request; no OS cache reset; mirrored order; no per-engine warmup",
+  "results": [
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 9.622398399980739,
+      "process_cpu_s": 8.46875,
+      "prefill_s": 6.108282000059262,
+      "decode_s": 3.4833932999754325,
+      "reported_decode_tokens_per_s": 0.2870763976054765,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        3483.3870000438765
+      ],
+      "time_to_first_token_s": 6.158355999970809,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 9629593600,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 2531.887800549157,
+        "staging_ms": 523.9447994390503,
+        "weight_decode_ms": 492.7768998313695,
+        "weight_layout_ms": 19.143899902701378,
+        "weight_inject_ms": 12.02399970497936,
+        "h2d_ms": 0.0,
+        "compute_ms": 175.87019980419427,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 6200832,
+        "Disk Reads/sec": 150
+      },
+      "io": "mmap",
+      "slab": false,
+      "borrow": false,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 6.514814499998465,
+      "process_cpu_s": 5.265625,
+      "prefill_s": 3.2165799000067636,
+      "decode_s": 3.2868268999736756,
+      "reported_decode_tokens_per_s": 0.30424480218535666,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        3286.8223999394104
+      ],
+      "time_to_first_token_s": 3.224544800003059,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 5377908736,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 2397.560699377209,
+        "staging_ms": 514.0050994232297,
+        "weight_decode_ms": 496.88559968490154,
+        "weight_layout_ms": 15.97319997381419,
+        "weight_inject_ms": 1.1462997645139694,
+        "h2d_ms": 0.0,
+        "compute_ms": 163.93499972764403,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 21058048,
+        "Disk Reads/sec": 721
+      },
+      "io": "pread",
+      "slab": false,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 9.25589780008886,
+      "process_cpu_s": 6.828125,
+      "prefill_s": 4.742044100072235,
+      "decode_s": 4.503628500038758,
+      "reported_decode_tokens_per_s": 0.22204318140170623,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        4503.6253000143915
+      ],
+      "time_to_first_token_s": 4.749753899988718,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 11285413888,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 3405.5815999163315,
+        "staging_ms": 623.5279984539375,
+        "weight_decode_ms": 607.4860997032374,
+        "weight_layout_ms": 14.928899239748716,
+        "weight_inject_ms": 1.1129995109513402,
+        "h2d_ms": 0.0,
+        "compute_ms": 208.52310012560338,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 22317056,
+        "Disk Reads/sec": 542
+      },
+      "io": "mmap",
+      "slab": true,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 8.505344099947251,
+      "process_cpu_s": 6.921875,
+      "prefill_s": 5.133795000030659,
+      "decode_s": 3.362398899975233,
+      "reported_decode_tokens_per_s": 0.2974067116210887,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        3362.396099953912
+      ],
+      "time_to_first_token_s": 5.139928299933672,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 11286704128,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 2318.7008997192606,
+        "staging_ms": 639.4431004300714,
+        "weight_decode_ms": 623.6189001938328,
+        "weight_layout_ms": 14.472600189037621,
+        "weight_inject_ms": 1.3516000472009182,
+        "h2d_ms": 0.0,
+        "compute_ms": 195.1414996292442,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 13668352,
+        "Disk Reads/sec": 574
+      },
+      "io": "mmap",
+      "slab": false,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 7.492312200018205,
+      "process_cpu_s": 6.234375,
+      "prefill_s": 4.954346799990162,
+      "decode_s": 2.530055099981837,
+      "reported_decode_tokens_per_s": 0.3952483090218782,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        2530.0522999605164
+      ],
+      "time_to_first_token_s": 4.9618375999853015,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 11286638592,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 1646.5278003597632,
+        "staging_ms": 552.1111999405548,
+        "weight_decode_ms": 534.928500186652,
+        "weight_layout_ms": 15.67919971421361,
+        "weight_inject_ms": 1.5035000396892428,
+        "h2d_ms": 0.0,
+        "compute_ms": 140.03859972581267,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 7522816,
+        "Disk Reads/sec": 207
+      },
+      "io": "mmap",
+      "slab": false,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 7.154453900060616,
+      "process_cpu_s": 5.9375,
+      "prefill_s": 4.692493799957447,
+      "decode_s": 2.4503650999395177,
+      "reported_decode_tokens_per_s": 0.40810244972256704,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        2450.3626000368968
+      ],
+      "time_to_first_token_s": 4.701583700021729,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 11286925312,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 1694.4819996133447,
+        "staging_ms": 407.46100014075637,
+        "weight_decode_ms": 391.9990003341809,
+        "weight_layout_ms": 13.83789989631623,
+        "weight_inject_ms": 1.6240999102592468,
+        "h2d_ms": 0.0,
+        "compute_ms": 146.7679003253579,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 5738496,
+        "Disk Reads/sec": 173
+      },
+      "io": "mmap",
+      "slab": true,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 6.756026499904692,
+      "process_cpu_s": 5.5625,
+      "prefill_s": 3.433595999958925,
+      "decode_s": 3.3086499000201,
+      "reported_decode_tokens_per_s": 0.30223808206299646,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        3308.647400001064
+      ],
+      "time_to_first_token_s": 3.4393740000668913,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 6060138496,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 2354.7970997169614,
+        "staging_ms": 579.7611991874874,
+        "weight_decode_ms": 555.5876001017168,
+        "weight_layout_ms": 22.35119929537177,
+        "weight_inject_ms": 1.8223997903987765,
+        "h2d_ms": 0.0,
+        "compute_ms": 157.94319985434413,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 3616768,
+        "Disk Reads/sec": 80
+      },
+      "io": "pread",
+      "slab": false,
+      "borrow": true,
+      "match": true
+    },
+    {
+      "ids": [
+        39854
+      ],
+      "wall_s": 7.333697400055826,
+      "process_cpu_s": 6.203125,
+      "prefill_s": 4.755420399946161,
+      "decode_s": 2.564559099962935,
+      "reported_decode_tokens_per_s": 0.38993057325699876,
+      "logical_provider_bytes": 10453614592,
+      "native_upload_bytes": 0,
+      "cache_writes_submitted": 0,
+      "token_latencies_ms": [
+        2564.555300050415
+      ],
+      "time_to_first_token_s": 4.764533499954268,
+      "decode_layer_bytes": 5226807296,
+      "decode_read_calls": 32,
+      "process_rss_bytes": 11289354240,
+      "model_weight_bytes_in_z": 671098880,
+      "provider_cache_bytes": 0,
+      "timed_layer_rows": 32,
+      "layer_host_ms": {
+        "read_ms": 1732.386599876918,
+        "staging_ms": 503.0914006056264,
+        "weight_decode_ms": 476.14610043819994,
+        "weight_layout_ms": 15.631000162102282,
+        "weight_inject_ms": 11.314300005324185,
+        "h2d_ms": 0.0,
+        "compute_ms": 128.6008998285979,
+        "prefetch_wait_ms": 0.0
+      },
+      "physical_disk_delta": {
+        "Disk Read Bytes/sec": 3276800,
+        "Disk Reads/sec": 69
+      },
+      "io": "mmap",
+      "slab": false,
+      "borrow": false,
+      "match": true
+    }
+  ]
+}

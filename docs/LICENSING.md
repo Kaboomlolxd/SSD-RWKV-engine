@@ -6,6 +6,10 @@ The first-party engine and research software use the
 header describes the changes. The complete license text governs; this page
 is a practical summary.
 
+For a comparison of a possible future GPLv3 or AGPLv3 release, including
+which network obligations would change and what JOSS/MLOSS require, see
+[Choosing a license for the next engine release](COPYLEFT_OPTIONS.md).
+
 ## Commercial use
 
 Commercial use is allowed under the license conditions. You may sell API

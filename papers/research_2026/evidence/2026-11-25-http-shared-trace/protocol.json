@@ -1,0 +1,108 @@
+{
+  "question": "How do serial, shared and independent-worker policies differ on one staggered HTTP workload?",
+  "host": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "cap_bytes": 6442450944,
+  "orders": [
+    [
+      "serial",
+      "shared",
+      "workers4"
+    ],
+    [
+      "workers4",
+      "shared",
+      "serial"
+    ],
+    [
+      "shared",
+      "serial",
+      "workers4"
+    ]
+  ],
+  "rows": [
+    [
+      0,
+      8,
+      "Hello. Reply in one short sentence."
+    ],
+    [
+      0.08,
+      8,
+      "Explain why a recurrent model keeps state between tokens."
+    ],
+    [
+      0.37,
+      5,
+      "Give one practical use for a small language model."
+    ],
+    [
+      0.44,
+      5,
+      "Describe a careful scientific measurement in plain language."
+    ],
+    [
+      2.0,
+      8,
+      "What tradeoff does lower memory use create for inference speed?"
+    ],
+    [
+      2.15,
+      5,
+      "Write a concise note about a rainy afternoon."
+    ],
+    [
+      2.21,
+      5,
+      "Name one way to make a software experiment reproducible."
+    ],
+    [
+      6.0,
+      8,
+      "Why might a server process several independent requests together?"
+    ],
+    [
+      6.1,
+      8,
+      "In a research lab, why do measurements sometimes disagree?"
+    ],
+    [
+      8.0,
+      5,
+      "Write one sentence about a train station after dark."
+    ],
+    [
+      8.08,
+      5,
+      "Explain one reason to preserve an original copy of experimental data."
+    ],
+    [
+      12.5,
+      8,
+      "The purpose of a control group in an experiment is"
+    ]
+  ],
+  "identity": {
+    "papers/research_2026/experiments/http_shared_trace.py": "abbe5c6bb509969ead733de1b24b6ec89fab362dd12fe736907d405da6900c2e",
+    "papers/research_2026/experiments/http_worker_scaling.py": "2131bc31c9ca2064c9b558afe54f6c8053f1f6814b4d4f7a07a428ef4e800f4d",
+    "papers/research_2026/experiments/native_commit_budget.py": "bc093d55716e0175d925d666ff7096c236b2337201e655a1711259cbbc5f833b",
+    "test_model/rwkv7-g1d-0.1b-20260129-ctx8192.pth": "e10d7b1930c2644c5c6b194444774d6d82ec8212a78763493149de09aac7d83f",
+    "test_model/runtime_pack/manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "test_model/runtime_pack/meta.json": "f180d872d37bb44cd3ca45f9c80282c7228041414dcdc0818a340b7c1f75586d",
+    "test_model/runtime_pack/weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+    "app/serve.py": "1718fa9824f20c861f828271605f0fcece6c4af79b35dcca5d703ebb6d9a5864",
+    "app/worker_pool.py": "3e075ad5dc77c81590464a8a3ffa7885800c8a4f78ebac9c1f0d333547a00e8d",
+    "app/shared_queue.py": "1811023148bd578584a1f05b1857c20e92edf4f09860225baa80f1695091080b",
+    "rwkv_ssd/runtime/engine.py": "495b4d6ce3b461a25878cff1dcc1ed9c16209f699e62d4bc16770cc0ad2564ee",
+    "rwkv_ssd/backends/chatrwkv.py": "7f03fb72a1efccc75bea358da16414736e7a2aa1bc133d414c30e0d0e441cd04",
+    "rwkv_ssd/runtime/weight_provider.py": "a394573dbf82a7124e5d582750c0e433ac517bc1cda8c0fca0f5d33a7f8c80e2",
+    "rwkv_ssd/backends/rwkv7_batch.py": "bceed85abda6ed92f66edaba1863ebf3af2553bdafdb353a4ac56f729027d19b"
+  },
+  "policy": {
+    "serial": "one worker",
+    "workers4": "four workers",
+    "shared": "one engine, FIFO adjacent same-token-budget batches of at most four, 120 ms wait"
+  },
+  "scope": "Same endpoint and pack. Two library threads per engine; four workers can use more aggregate CPU parallelism. Fresh service trees, one warmup wave per cell, uncontrolled file cache. Non-streaming completions, no TTFT comparison.",
+  "outcome": "Completed requests, exact decoded text and usage, last completion wall time, per-request latency and Job peak commit. Request percentiles are descriptive for these traces."
+}

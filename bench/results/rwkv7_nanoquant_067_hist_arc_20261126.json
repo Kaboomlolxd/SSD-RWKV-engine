@@ -1,0 +1,207 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "fit_and_prepare_s": 27.45649970008526,
+    "block": 5,
+    "calibration_prompts": [
+      "The city was quiet before dawn, with only delivery trucks passing the bakery.",
+      "For each item in the array, look up its key, compare the value, and record the result.",
+      "The natural history museum opened a new exhibit on butterflies and tropical plants.",
+      "When writing an equation, define the variables before deriving a solution.",
+      "Please draft a polite note about the postponed meeting on Friday.",
+      "In autumn the leaves changed color, and the hill paths became slippery after rain."
+    ],
+    "target_bpw": 0.67,
+    "admm_steps": 40,
+    "residual_share": 0,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "rank": 395,
+        "ranks": [
+          395
+        ],
+        "dense_bytes": 4718592,
+        "packed_bytes": 197280,
+        "bits_per_weight": 0.6689453125,
+        "resident_factor_bytes": 3033600,
+        "relative_frobenius_error": 0.7048258894582575
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "rank": 395,
+        "ranks": [
+          395
+        ],
+        "dense_bytes": 4718592,
+        "packed_bytes": 197280,
+        "bits_per_weight": 0.6689453125,
+        "resident_factor_bytes": 3033600,
+        "relative_frobenius_error": 0.7198756592442942
+      }
+    ]
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_nanoquant": 0.1812519133090973,
+    "top10_overlap": 0.6,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_nanoquant": 0.1812519133090973,
+      "top10_overlap": 0.6,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_nanoquant": 0.28002679347991943,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_nanoquant": 0.4987003207206726,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_nanoquant": 0.10846135020256042,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "After spending a week repairing the telescope, Maya finally turned it toward",
+      "kl_dense_to_nanoquant": 0.16730715334415436,
+      "top10_overlap": 0.8,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "The following JSON object contains the city and population:",
+      "kl_dense_to_nanoquant": 0.6592262387275696,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    }
+  ],
+  "sequence_probe_texts": [
+    "The river was already high when the first warning arrived. The bridge keeper called the town hall, then walked the length of the bridge to check that nobody was still crossing. When she came back, two firefighters were waiting by the old stone steps with a rope and a lantern.",
+    "A logarithm answers a question about an exponent. Given a positive number and a base greater than one, the logarithm tells us which power of the base equals that number. This turns multiplication into addition and gives a useful way to compare quantities that grow at very different rates."
+  ],
+  "fixed_history_probes": [
+    {
+      "prefix_tokens": 8,
+      "next_token": 53315,
+      "dense_nll": 7.468639850616455,
+      "candidate_nll": 6.811435699462891,
+      "kl": 0.4883686900138855,
+      "relative_recurrent_matrix_error": 0.42981255163835774
+    },
+    {
+      "prefix_tokens": 24,
+      "next_token": 22590,
+      "dense_nll": 0.11406645178794861,
+      "candidate_nll": 0.04693031311035156,
+      "kl": 0.08079953491687775,
+      "relative_recurrent_matrix_error": 0.4250536188034189
+    },
+    {
+      "prefix_tokens": 48,
+      "next_token": 32487,
+      "dense_nll": 4.004059791564941,
+      "candidate_nll": 3.9623637199401855,
+      "kl": 0.2216947227716446,
+      "relative_recurrent_matrix_error": 0.41904303189271475
+    },
+    {
+      "prefix_tokens": 8,
+      "next_token": 4419,
+      "dense_nll": 3.751490592956543,
+      "candidate_nll": 4.180915832519531,
+      "kl": 0.08544395864009857,
+      "relative_recurrent_matrix_error": 0.22558867636309254
+    },
+    {
+      "prefix_tokens": 24,
+      "next_token": 33872,
+      "dense_nll": 0.01387157291173935,
+      "candidate_nll": 0.02866314724087715,
+      "kl": 0.005683856084942818,
+      "relative_recurrent_matrix_error": 0.2232480076908344
+    },
+    {
+      "prefix_tokens": 48,
+      "next_token": 51250,
+      "dense_nll": 2.4969115257263184,
+      "candidate_nll": 3.698958158493042,
+      "kl": 0.30669108033180237,
+      "relative_recurrent_matrix_error": 0.23975381624272157
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 2.2367285278877995,
+    "nanoquant": 2.0800476037901428
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.855027300072834,
+        "prefill_s": 0.3659183999989182,
+        "decode_s": 1.48575280001387,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.683546599932015,
+        "prefill_s": 0.4567913000937551,
+        "decode_s": 1.222355099976994,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "nanoquant": [
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 1.786275100079365,
+        "prefill_s": 0.5017982999561355,
+        "decode_s": 1.2826403999933973,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          38019
+        ],
+        "wall_s": 2.356452300096862,
+        "prefill_s": 0.7055865000002086,
+        "decode_s": 1.6472927000140771,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  },
+  "method": "LB-ADMM with activation diagonal and unit output metric"
+}

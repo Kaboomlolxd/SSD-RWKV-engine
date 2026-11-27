@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-26",
+  "scope": "exploratory local resident-mode smoke; not release qualification or an SSD-streaming benchmark",
+  "model": "RWKV-7 2.9B",
+  "backend": "chatrwkv",
+  "mode": "resident",
+  "pack": {
+    "path": "arc_xpu_2.9b_bf16.pack",
+    "codec": "none",
+    "primary_dtype": "bfloat16",
+    "layout": "layer_grouped",
+    "weights_bytes": 5898010624,
+    "weights_sha256": "F0FDA44A4080B0A1F3E71225A5D419193BA5C0F16AA1893C12B31D14EDA5DBD6",
+    "manifest_sha256": "E75C6464D057ADC0927517E0E8E6B01324782E17355B8A85FF7CA21722E559D6",
+    "meta_sha256": "CE7F288A6E8E46976492A427706AD73AAD853508B3C8379AB8684BCA6C662746"
+  },
+  "source_checkpoint": {
+    "path": "test_model/rwkv7-g1g-2.9b-20260526-ctx8192.pth",
+    "sha256": "3D118ED77FE94E63E6FC0A6AFD5A4FAC49FE70DA4E3D9D91B628951BB55DD798"
+  },
+  "host": {
+    "os": "Windows 11 Home 10.0.26200",
+    "cpu": "Intel Core Ultra 7 258V",
+    "cpu_cores": 8,
+    "ram_bytes": 33971167232,
+    "gpu": "Intel Arc 140V GPU (16GB shared/system memory)",
+    "gpu_driver": "32.0.101.8991"
+  },
+  "software": {
+    "xpu_python": "3.12.13",
+    "xpu_torch": "2.13.0+xpu",
+    "cpu_python": "3.14.3",
+    "cpu_torch": "2.13.0+cpu",
+    "torch_threads": 8
+  },
+  "common": {
+    "prompt": "The weather today is",
+    "max_tokens": 16,
+    "sampling": "greedy",
+    "warmup_requests": 1,
+    "measured_requests": 2,
+    "io_backend": "mmap",
+    "device_strategy": {
+      "cpu": "cpu bf16",
+      "xpu": "xpu bf16"
+    },
+    "note": "The CPU arm reads the original checkpoint into its resident model; the XPU arm loads the identical pack weights into GPU-backed model.z. Decode performs no provider layer reads. Physical device traffic and thermal state were not measured."
+  },
+  "greedy_token_ids": [
+    39854,
+    21265,
+    32438,
+    45,
+    52445,
+    21700,
+    332,
+    46816,
+    47,
+    11,
+    6699,
+    53326,
+    39971,
+    4600,
+    39434,
+    21265
+  ],
+  "runs": {
+    "cpu": {
+      "device": "cpu",
+      "load_seconds": 29.01,
+      "process_rss_gib": 11.41,
+      "warmup": {
+        "wall_seconds": 7.364,
+        "prefill_seconds": 1.678,
+        "decode_seconds": 5.62,
+        "decode_tokens_per_second": 2.847,
+        "end_to_end_tokens_per_second": 2.173
+      },
+      "samples": [
+        {
+          "wall_seconds": 5.553,
+          "prefill_seconds": 0.439,
+          "decode_seconds": 5.106,
+          "decode_tokens_per_second": 3.134,
+          "end_to_end_tokens_per_second": 2.882
+        },
+        {
+          "wall_seconds": 5.811,
+          "prefill_seconds": 0.431,
+          "decode_seconds": 5.375,
+          "decode_tokens_per_second": 2.977,
+          "end_to_end_tokens_per_second": 2.753
+        }
+      ],
+      "measured_median_decode_tokens_per_second": 3.0555,
+      "measured_median_end_to_end_tokens_per_second": 2.8175
+    },
+    "xpu": {
+      "device": "xpu:0",
+      "load_seconds": 27.12,
+      "resident_z_bytes_approx": 5896100000,
+      "process_rss_gib": 8.23,
+      "warmup": {
+        "wall_seconds": 4.015,
+        "prefill_seconds": 2.428,
+        "decode_seconds": 1.489,
+        "decode_tokens_per_second": 10.743,
+        "end_to_end_tokens_per_second": 3.985
+      },
+      "samples": [
+        {
+          "wall_seconds": 1.812,
+          "prefill_seconds": 0.085,
+          "decode_seconds": 1.711,
+          "decode_tokens_per_second": 9.35,
+          "end_to_end_tokens_per_second": 8.832
+        },
+        {
+          "wall_seconds": 1.499,
+          "prefill_seconds": 0.107,
+          "decode_seconds": 1.386,
+          "decode_tokens_per_second": 11.542,
+          "end_to_end_tokens_per_second": 10.671
+        }
+      ],
+      "measured_median_decode_tokens_per_second": 10.446,
+      "measured_median_end_to_end_tokens_per_second": 9.7515
+    }
+  },
+  "parity": {
+    "greedy_token_ids_equal": true,
+    "logit_or_recurrent_state_parity": "not measured"
+  },
+  "interpretation": "Two warm 16-token requests show about 3.42x higher decode rate on Arc XPU than the ChatRWKV CPU path for this 2.9B BF16 setup, with identical greedy token IDs. This is a small, single-host diagnostic; it does not establish an application SLO, long-run quality, thermal behavior, or speed while weights are streamed from SSD."
+}

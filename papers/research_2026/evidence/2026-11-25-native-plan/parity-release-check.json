@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "checkpoint_sha256": "08060276f08d508db370adfb220ad8a0b9b7b4c13136d3ddce0c93eff8869c1f",
+  "pack_manifest_sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+  "pack_weights_sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+  "plan_summary": {
+    "vocab_size": 65536,
+    "embedding_width": 2560,
+    "layers": 32,
+    "tensor_records": 899,
+    "plan_bytes": 35504
+  },
+  "prompt": "Write a short explanation of why recurrent models can be useful for local applications.",
+  "max_new_tokens": 4,
+  "configuration": {
+    "backend": "rwkvcpp",
+    "mode": "streaming",
+    "device": "cpu",
+    "threads": 4,
+    "native_u8_packed_only": true,
+    "decode_cache": false,
+    "native_layer_cache_bytes": 0
+  },
+  "conditions": [
+    {
+      "condition": "metadata_plan",
+      "plan_or_checkpoint_bytes": 35504,
+      "load_seconds": 9.569196299999021,
+      "token_ids": [
+        261,
+        5346,
+        261,
+        5201
+      ],
+      "logits_sha256": "6bc9712259bc895f384530027e0bb13522749e6c0be273327da9b8894ade1e5d",
+      "state_shape": [
+        5406720
+      ],
+      "state_sha256": "fa612aead153216aff1da138b1f96ccd67f235513643f4588c04c6fa18f03b03",
+      "native_layer_streaming": true,
+      "reported_rss_peak_bytes": 6359670784,
+      "streamed_provider_bytes": 16770974728
+    },
+    {
+      "condition": "full_checkpoint",
+      "plan_or_checkpoint_bytes": 5898633804,
+      "load_seconds": 10.745325899973977,
+      "token_ids": [
+        261,
+        5346,
+        261,
+        5201
+      ],
+      "logits_sha256": "6bc9712259bc895f384530027e0bb13522749e6c0be273327da9b8894ade1e5d",
+      "state_shape": [
+        5406720
+      ],
+      "state_sha256": "fa612aead153216aff1da138b1f96ccd67f235513643f4588c04c6fa18f03b03",
+      "native_layer_streaming": true,
+      "reported_rss_peak_bytes": 5999304704,
+      "streamed_provider_bytes": 16770974728
+    }
+  ],
+  "exact_token_logit_and_state_parity": true,
+  "scope": "One Windows CPU host, one 2.9B G1G pack and one four-token greedy completion. Startup times are descriptive. The plan is a pack-bound metadata substitute; no RAM, physical-I/O, cold-start, or cross-model claim is tested."
+}

@@ -1,0 +1,12 @@
+{
+  "raw_sha256": "601ed02a839d8e15504f69b907dbc53c4b37b91f6f2fc86b7153d05791a7119d",
+  "exact_plan_vs_checkpoint_on_linux": true,
+  "windows_vs_linux_prompts_matching": {
+    "token_ids": 3,
+    "state_shape": 3,
+    "logits_sha256": 0,
+    "state_sha256": 0
+  },
+  "prompts": 3,
+  "scope": "Clean Linux/WSL filesystem with matching Windows study model inputs, on the same physical computer. No timing comparison."
+}

@@ -1,0 +1,35 @@
+{
+  "round": 4,
+  "arm": "llama_f16",
+  "prompt_index": 1,
+  "prompt_tokens": [
+    6699,
+    62172,
+    57041,
+    4419,
+    53238,
+    52649,
+    4424,
+    30581,
+    47,
+    4255,
+    38008,
+    4601,
+    45,
+    22590,
+    32207
+  ],
+  "prompt_token_count": 15,
+  "tokens": [
+    32354,
+    332,
+    52964,
+    62138
+  ],
+  "process_wall_s": 0.6644292999990284,
+  "prompt_eval_s": 0.020649999999999998,
+  "prompt_eval_tokens": 15,
+  "generation_s": 0.019559999999999998,
+  "generation_tokens": 4,
+  "elapsed_s": 0.6668916000053287
+}

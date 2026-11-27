@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-12",
+  "complete_policies": 9,
+  "targets_per_policy": 3072,
+  "total_scored_targets": 27648,
+  "window_disjointness_verified": true,
+  "bf16_native_target_rows_exact": true,
+  "bias_scale_control_bytes_equal": true,
+  "bias_minus_scale_mean": -0.12487574689623004,
+  "bias_minus_scale_window_bootstrap95": [
+    -0.17083508398088845,
+    -0.08367769164911161
+  ],
+  "bias_lower_loss_windows": 6,
+  "evidence_sha256": "b84839f17937e7193c92b126fa446311b0458e189491642f23b362c7807a7956",
+  "separate_reanalysis_matches": true
+}

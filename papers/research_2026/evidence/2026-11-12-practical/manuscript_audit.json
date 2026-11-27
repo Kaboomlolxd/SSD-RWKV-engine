@@ -1,0 +1,198 @@
+{
+  "time_utc": "2026-11-12T19:06:11Z",
+  "scope": "Practical-claims revision of the two current manuscripts and short software draft. Evidence comes from the identified local CPU engine and selected text windows.",
+  "git_head": "e7153ab61455efcade1e97cd4e2958b19271bfc5",
+  "dirty": true,
+  "manuscripts": [
+    {
+      "manuscript": "main_technical_report",
+      "pages": 19,
+      "compile_passes": 2,
+      "overfull_boxes": 0,
+      "undefined_references": false,
+      "file_sha256": {
+        "papers/research_2026/main_technical_report.pdf": "a5510d3196efcb1da9c0f02377807394d6fea32109aca69834333c7773f88664",
+        "papers/research_2026/main_technical_report.tex": "cae1facacd5197919bb8601ae6be1be1fe74ecb9d244653ea7b2a6cff0e7a46c",
+        "papers/research_2026/main_technical_report.log": "68b27aaa34d16a888a804efa5f91bf4da54b5c9429591c92ba938bcb2818d39d",
+        "papers/research_2026/main_technical_report.build.log": "18ba0b4420900d524049dfbcc14c056ba443dc50f1a8eaddc3ad17e7f30e41d2",
+        "papers/research_2026/sources/main_technical_report.md": "2cb8eb5e81c57465c8ff26dee7b5c4c5426461010a5b84cf88c41ff9bb683d99"
+      },
+      "rendering": "Every final page rendered with Poppler at 110 dpi. All pages reviewed in four-page contact sheets. Deployment and precision-cost tables and the precision figure inspected at full page size.",
+      "visual_review": "No clipping, overlapping text, missing glyphs, missing figures or broken table boundaries observed. The last prose edit changed only main-report pages 7 and 8; both were re-rendered and inspected. Other final page PNGs match the reviewed images.",
+      "rendered_page_sha256": {
+        "page-01.png": "5127e76bb1bfcfd3e20297a719cc98ff2a891e79ab756ccb782009ce8c60c103",
+        "page-02.png": "33a22ca3253e637e8c877d9b289f455af5fbe07f3038ac382b06671ae583ec48",
+        "page-03.png": "364de6a359393b59f38917e874de66d57727ea9f4ff5023cb2879f2f8e56e5ae",
+        "page-04.png": "728ff247e4e12afaac53b44ee2b6296720d63df002c82efcb045c164d70b6455",
+        "page-05.png": "ba0a0e2034b7ab07afee4643f7108edead9aad95c3b42cbe31349e6b8dc19922",
+        "page-06.png": "f8a38746ff6616e7db45201eb060e61384da662bc037444c11ee873dca473832",
+        "page-07.png": "7a75391cb1f97c9495c5d463b5a310d9cc15df258e904006588505fe6f4cc641",
+        "page-08.png": "6abf0bc78be3af1ddc3cc98f045dbfcbdcaceb108b14035e1864b2b0ec179d3b",
+        "page-09.png": "d0b7efdbdc2f03514b9e5bbe48929c7addb638f92f6441bcfb43108cc021c0c7",
+        "page-10.png": "f056abee0d9f3deef55d8faeefa65bfeaffa55eb881eb424154556b1b70596b9",
+        "page-11.png": "ef9c147522b5367dcf6ba7c6b1ae420d3117d771bfa8e140c6d338d897c460f2",
+        "page-12.png": "a80544c5a16a064e659cfb9abeab91972a60b9dbcabeee8e79fa14703f510e8a",
+        "page-13.png": "166413e3804a49ecf05927a1473f67350e1d320c61f1336f9014b249b9a1b615",
+        "page-14.png": "46fbb9a423d1fb48eb00aa7b562962be03306aa3ca9fa359785065cb9d0a4d49",
+        "page-15.png": "d06f8626c90123a74d05abc0dfbba387e54a071643072c8aff2817e01858ebc4",
+        "page-16.png": "301661d6684de048c9ebc299faec720a25fef435e6aae105b8f34ed3d3de2be1",
+        "page-17.png": "cf2abdb60725c13a523b155bd78049a7c410e8c12f6831a7111646e0e3135fea",
+        "page-18.png": "0c16ebee4eb8997f129bc8cfbd2244dc80473b0063577af528a495967d0a3509",
+        "page-19.png": "53bfc3b1bd4924aeba203517169ec20a0947b8c759a592f223098e013f334f41"
+      },
+      "renderer_notes": [],
+      "compile_notes": [
+        "The epstopdf package reports that shell escape is disabled. All included figures are PDFs and compilation succeeds without it."
+      ]
+    },
+    {
+      "manuscript": "01_recurrent_control_precision",
+      "pages": 12,
+      "compile_passes": 2,
+      "overfull_boxes": 0,
+      "undefined_references": false,
+      "file_sha256": {
+        "papers/research_2026/01_recurrent_control_precision.pdf": "9b26545c6253aa6e8fb5969996687a771ab4e971af7c1c02e5c5b679fb4f6e51",
+        "papers/research_2026/01_recurrent_control_precision.tex": "006da5e9c3e796b8c2f9dc62ba1d191de0bf9db9dd85b206a20c9be1239167d9",
+        "papers/research_2026/01_recurrent_control_precision.log": "90adf1001f3cd428f6924ef7277f80d7d78fc89d726c27c18b5453001ecc95ef",
+        "papers/research_2026/01_recurrent_control_precision.build.log": "c296b2a3576dc2f889ac13ceab0627fa9c3170789603f0eea4852a7604b125f2",
+        "papers/research_2026/sources/01_recurrent_control_precision.md": "29600676b257650629bdf5b28537c2e93d6667ecf9cc64f533210ce73fb76c8e"
+      },
+      "rendering": "Every final page rendered with Poppler at 110 dpi. All pages reviewed in four-page contact sheets. Deployment and precision-cost tables and the precision figure inspected at full page size.",
+      "visual_review": "No clipping, overlapping text, missing glyphs, missing figures or broken table boundaries observed. The last prose edit changed only main-report pages 7 and 8; both were re-rendered and inspected. Other final page PNGs match the reviewed images.",
+      "rendered_page_sha256": {
+        "page-01.png": "d1db07b77fbef39d6f43d37207a67683d5f0ca100b48bb2df54b2cea5481e065",
+        "page-02.png": "586f545b9b22425266535df0eda2790b46fd10a264c6c54e8dede271a28caaa8",
+        "page-03.png": "875f7e08ca51849c77a26dd80068e6f148fc56493e3a28c398d00e80fa2e1c50",
+        "page-04.png": "5cb308ee2856bf120315bf2bb72d730fe38ee0a1a2164eece05561519aa6b489",
+        "page-05.png": "b8f7f6476d64c841d02af5d307ecb4566b0d687dbaf9ecfecb4bf97c77616225",
+        "page-06.png": "1b35c9e2b3cdfc20796b4fc52cdb6eb5ec4b184c866d4d4b3e0672ac771e1359",
+        "page-07.png": "79d6607b56fb0218e28371de67768ca1ba9bca1ab60e51596f57fbb41646592b",
+        "page-08.png": "4ae0df2ad2ba8504abe8a06e4620554072d690d932777d74a69cb835bb5975cf",
+        "page-09.png": "32f1779c44767fa092b8120726ee5b824f249c48bef87937c31a87b3ddc1484a",
+        "page-10.png": "750920d7f8173483357ab2f4fc731d7ac18e760df068ffa271dd578618bdcf53",
+        "page-11.png": "e3b9b3257c3a8fb175fba093dde994787df9340c02cac0bf323f1842c25a0164",
+        "page-12.png": "1daf5e04f31d3659cd455d0a503ea467a4cc93564537c584cccc20c5c7af6008"
+      },
+      "renderer_notes": [
+        "Poppler reports unavailable display fonts Symbol and ArialUnicode in existing figure resources. The rendered figure, labels, ticks and symbols were inspected and show no visible missing glyphs."
+      ],
+      "compile_notes": [
+        "The epstopdf package reports that shell escape is disabled. All included figures are PDFs and compilation succeeds without it."
+      ]
+    }
+  ],
+  "supporting_file_sha256": {
+    "papers/research_2026/PRACTICAL_CLAIMS.md": "27e46ba1b0b15ff797b14e2db5f02b83505acd3460189a8ddc1023fba31c6a7c",
+    "papers/research_2026/README.md": "da19157616fb66700559c1988532382db9eaeedf4aebfab72f06249b94fd4796",
+    "papers/research_2026/REPRODUCE.md": "3ce68fc1c2f7975f59f98871811d13ddc9dd3f511054e81e3e183b8b7bb5c904",
+    "papers/research_2026/JOURNAL_PLAN.md": "297ae2f5ac5191698073409d886d7a63fc14fb606a04d4d1d8b1b7dce021d7a7",
+    "papers/README.md": "d8907fa58536b673120ea83e2cc742e31bb34a8e3a5df22b1dbee6a8e0def502",
+    "papers/software_2026/paper.md": "44eb7fe319bca2d8c17532afd5585b1c21f18700b8495859ddd843f4de1f05aa",
+    "papers/research_2026/experiments/practical_deployment.py": "86ec358e218129ef349542119144308a48ab76118abbe7cdb741ff38efff5b82",
+    "papers/research_2026/experiments/practical_io.py": "2dbc24e5645be0329edaa835df0efe484ca872f47da1125c1ccace409f9e66e5",
+    "papers/research_2026/experiments/practical_pread_timing.py": "862aa4064aeeb213013474ac71fcb89a9ed4ab56e75e4d611890836f960c6a99",
+    "papers/research_2026/experiments/shared_session_parity.py": "74979cfe1a921a2601fa85da911faad81b66524f72e66956ed3a7f2328ae9fc7",
+    "papers/research_2026/experiments/capture_practical_claims.py": "90652f330746674a56e201c771282caf7783c4aedb5de6026a4e4120a1c66dc3",
+    "papers/research_2026/experiments/audit_practical_claims.py": "e145b23aa6782e08e17a6db6916c5badd4ab8d96dbd530991bb763ce0d0ed7c7"
+  },
+  "evidence_file_sha256": {
+    "papers/research_2026/evidence/2026-11-12-practical/analysis.json": "94a5aec7ec00f831531344a306bea32268c9c3ea65e773d527b8b41d1d9b85a7",
+    "papers/research_2026/evidence/2026-11-12-practical/evidence_hashes.json": "5bb1ec18365fc9ade4db002ab4b08da83b1f4368cdbe77a0e64f725d874b21b8",
+    "papers/research_2026/evidence/2026-11-12-practical/practical_claims.json": "e5837d21088bfe925551c03563e301d53748dfb0a2a01ce66a26e5ff594e0323",
+    "papers/research_2026/evidence/2026-11-12-practical/protocol.json": "881b6ccd833e69d3cd068bd27919e0298da20a0bd8903249d6dbb565154cbd3f",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_fp16_resident.json": "2fe5955180853fd8be0d8b32a2885054d596bf0eaab551295b609dd84dcceecd",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_fp16_resident.partial.json": "b98a3493e4e95b147b32493c7afb3aea4134e34db726b4bc4abeaa146ac44c79",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_g32_streaming.json": "62f11eef950e472ba40d7ed8a441a922d7776f803998ec88535e7211536edc08",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_g32_streaming.partial.json": "0929ad549eef9e4411298f7735fe6f177588296692129acab8ed4a5e8e94221c",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_q4k_resident.json": "c5fda888d740bbe28e33e0228eca9a2f51efcbdf04346a8feafb1e95fa37e1e4",
+    "papers/research_2026/evidence/2026-11-12-practical/quality_q4k_resident.partial.json": "0cfa5b141fb74363fc5388fd392de9f0e5a106e194a27de9ab9a5bbb32861f87",
+    "papers/research_2026/evidence/2026-11-12-practical/README.md": "5d3d40ce6bffaf024027d7bfaa0448f73244998e74aebc244e8e81c3cdd1ddcf",
+    "papers/research_2026/evidence/2026-11-12-practical/run_quality_config_fp16_resident.log": "758c9dbb7a3c4ab31753f999d7a519da8f232b15c5847675103d60bb1e18e307",
+    "papers/research_2026/evidence/2026-11-12-practical/run_quality_config_g32_streaming.log": "79cb5c02ee3ec226243efa68a559c067951afa6a6cae08cb644818b4c66aae5d",
+    "papers/research_2026/evidence/2026-11-12-practical/run_quality_config_q4k_resident.log": "daf3353e3330bd9c66f89a2c8868ed0f1ce463a29d4bb4c76d54f70700f52e90",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_fp16_resident_replicate_0.log": "649d35f9b8fed1dc72cd5eeb87e8526ebde0395b27bf1e58e5331cbb63d0ffb0",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_fp16_resident_replicate_1.log": "f17d895dc22c05c5d8cd941382b23692f8b75d2a801c9fd67141ffdf1a06fc25",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_fp16_resident_replicate_2.log": "fc228d96244ca0d20d1f6a4eaeb901d8ee1be55181f8198af352bd4de744a4dc",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_g32_streaming_replicate_0.log": "f68b83ae20c0ea8394bf9c083938b37b2a655991384b470bff36e9b3104548b1",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_g32_streaming_replicate_1.log": "f02f12cbdb9fd7a6a0a8638936f07b958af99db4a817d94f157e9d4ebf2c8a8f",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_g32_streaming_replicate_2.log": "893fdbf42c8c7e3b0a27b44e37a638042e8337023e98426468c206e05168a074",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_q4k_resident_replicate_0.log": "a4abab90b26a519a6bb2e24497946769070488b9969508a54b18ab4ca6e42a62",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_q4k_resident_replicate_1.log": "ac3526e39cb86b5679f21a1487e89b1713fe8960446f99507695185912a16ea2",
+    "papers/research_2026/evidence/2026-11-12-practical/run_timing_config_q4k_resident_replicate_2.log": "eaa9729ee9257e028465aab6887862121a213593bd3372c9db3e6674173077f9",
+    "papers/research_2026/evidence/2026-11-12-practical/saved_record_audit.json": "7c097842d158eb6a4dcec5b4cd46dcc1b4017a9aab6718205ed035d09b84360a",
+    "papers/research_2026/evidence/2026-11-12-practical/supporting_recorded/state_continuation.json": "7fc6756d8ec1e18c74aa325ba11621bf0560cd8f575cd60bc6ea4729dec5d524",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_0_fp16_resident.json": "30217bbd490898fbe6d864be788ddbd97cb11f18a84c446b56f0c8a572626135",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_0_g32_streaming.json": "0644e23af4ff0ab7bae08099b42a2d5b61bea137c6e6e223c78ecf2a63b31a8e",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_0_q4k_resident.json": "c82cf1f63a8b3f00a6591697698be858912ff724fbf80a9cc1458ce5adc40d82",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_1_fp16_resident.json": "15c1d6bf26e434fdebdcec588522807098910e8ae83729f1d7e40bb3859b3b1f",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_1_g32_streaming.json": "3eccc2ecb6981e889a3974d2eb075abffb8de2b1444ca11e46e17f2847a975a2",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_1_q4k_resident.json": "673a49320109b882d6df7ed1f5a6e5f5af44abfce070287fc4d46e8ab5649473",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_2_fp16_resident.json": "cd3b3f50db6bbe2a53a8a5aceb26d2d7d9bc170cf2e0431a26912ffed52e8d85",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_2_g32_streaming.json": "c78e3a352ec99b44579e9de1dc0d1882349af695e14635cf46cfe1aec86818f2",
+    "papers/research_2026/evidence/2026-11-12-practical/timing_2_q4k_resident.json": "176be6c214059f56340a53dad59783918318dab125cdfa0bce6fe61ef60021be",
+    "papers/research_2026/evidence/2026-11-12-practical/windows.json": "91abf75f7dc6b46aae5fa28073391b208e61565bbdc9b7c8566aeceafdb54883",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/deviation.json": "04c382a7d0fc3fbbb2bed7c562ff4c4847d70074fdd254c54ea0fb4ed50b8af9",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/protocol.json": "39a0b1d85f3962c4f93466ac24beec4ef691da76224f753a8678ce8d13450cc5",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/quality_g32_streaming.partial.json": "680d31722f8ae12974a3b7f2614651ef95da9f0f6fce05f79cf6ce14a8aac74c",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/README.md": "9cf1995e40b5809ec6d031104074548811f16483b6af7d523a8ac0bc167c10aa",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/run_quality_config_g32_streaming.log": "6063e42951edd01d837130c6d4bd94264017a630251b48a1ae513c6d0c1887c6",
+    "papers/research_2026/evidence/2026-11-12-practical-pread/windows.json": "91abf75f7dc6b46aae5fa28073391b208e61565bbdc9b7c8566aeceafdb54883",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/analysis.json": "5febaa0b259b1b3a246e73427ee9e6892507d7890799688b244ee5e491833492",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/evidence_hashes.json": "e3f5cc24ae42deb7b55e87da580e248f3e5fbb2293a072c10a0b41637b039ac8",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/protocol.json": "b2d9403cece0a04bb55464d54d0bb39cec6054173201433a8a1677d5257eb1e5",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/README.md": "c4870df83485f5578a4266411c03f4c5b3e98fd61c54c8bb95b8e251fb325ca2",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/run_timing_config_g32_streaming_replicate_0.log": "19216dea9c1c60fd1a55523a08307edb9574116b8de023e06ef314bea3f9aecd",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/run_timing_config_g32_streaming_replicate_1.log": "dea5af8a9644c7905fbdfd4cbbfb06b35777ee7fb640232cdc30942e3cf5a7c0",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/run_timing_config_g32_streaming_replicate_2.log": "772d07d4ddc9891ba9480fb69fb6cf6d807ff994b05fc8d5a7ea8b616c0fc09e",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/timing_0_g32_streaming.json": "6ef35bc895d28df9ff47cb69c309a43927a84c2f4a8cda63d9862620281c58cc",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/timing_1_g32_streaming.json": "7fb321f8ac866bd4f3ad3a3bed60dc1af8b4f54308a84eedd0e0351e8b8b154d",
+    "papers/research_2026/evidence/2026-11-12-practical-pread-timing/timing_2_g32_streaming.json": "47e65472707b4a052506e2d12c730e17cf58b87d2c1e8d68ea2f85700fbcfaf2",
+    "papers/research_2026/evidence/2026-11-12-shared-parity/protocol.json": "75da2e8e73edbbc555bb6b2efda5331aeb59bebdb7a4ef37946e1b349d393ae4",
+    "papers/research_2026/evidence/2026-11-12-shared-parity/README.md": "c83d7cb401630ee2220a0942019ed1ac09bee4f7dee9506b0270769758b3845c",
+    "papers/research_2026/evidence/2026-11-12-shared-parity/results.json": "afe19e909ed493f205be4d18050ddd03b2feedc81d2fa3016847beb6ee56c7ed"
+  },
+  "saved_record_audit": {
+    "path": "papers/research_2026/evidence/2026-11-12-practical/saved_record_audit.json",
+    "sha256": "7c097842d158eb6a4dcec5b4cd46dcc1b4017a9aab6718205ed035d09b84360a",
+    "result": "passed"
+  },
+  "new_native_evidence": {
+    "primary": {
+      "quality_configurations": 3,
+      "targets_per_configuration": 384,
+      "fresh_timing_processes": 9,
+      "requests_per_process": 2,
+      "output_tokens_per_request": 16
+    },
+    "pread": {
+      "complete_diagnostic_targets": 64,
+      "original_quality_protocol_complete": false,
+      "separate_fresh_timing_processes": 3,
+      "selection": "Exploratory extension after primary quality and early timing results; separate timing protocol frozen before its replicates"
+    },
+    "shared_session_diagnostic": {
+      "session_comparisons": 7,
+      "predicted_token_positions": 112,
+      "all_tokens_and_state_bytes_exact": true,
+      "logits_bitwise_exact": false
+    }
+  },
+  "validation": [
+    "Frozen primary and pread saved-record analyses rerun in separate fresh directories; every numerical value identical",
+    "Derived practical claims recaptured in a new file; every value and source digest identical apart from capture time",
+    "Evidence manifests, frozen engine sources, native binding and DLL identities checked",
+    "Shared-session token/state hashes, logit-error summaries and recorded continuation checks checked",
+    "Source-to-generated-report Markdown equality and git diff whitespace validation passed",
+    "Both PDFs compiled twice and all 31 pages rendered and visually reviewed"
+  ],
+  "measurement_scope": [
+    "One Windows CPU host with warm local-file conditions and three timing replicates per configuration",
+    "Primary quality sample is six selected windows from three familiar files; it is not whole-corpus or downstream task evaluation",
+    "Pread quality scope is only the first complete 64-target window; its timing cohort is consecutive rather than interleaved with mmap",
+    "Active model payload, all required files, process working set, private commit and logical provider bytes are distinct quantities",
+    "The current g32 streaming command still requires its FP16 native planning file",
+    "Shared batch correctness inspects all internal session states; the public backend exposes only the first session continuation state"
+  ],
+  "audit_generator_sha256": "792181ad47f1166b8ce310470dbe211f09bee48d8c80cb12aaeaa7cb2fb64013"
+}

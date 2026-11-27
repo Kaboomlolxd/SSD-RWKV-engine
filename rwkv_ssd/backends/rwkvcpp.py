@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import hashlib
 import os
 import sys
 import time
@@ -15,8 +16,10 @@ from rwkv_ssd.backends.base import RecurrentBackend
 from rwkv_ssd.runtime.errors import BackendNotAvailableError
 from rwkv_ssd.runtime.generation_control import make_generation_control
 from rwkv_ssd.runtime.metrics import MetricsCollector
+from rwkv_ssd.runtime.native_plan import PLAN_MAGIC, verify_native_plan_binding
 from rwkv_ssd.runtime.sampling import sample_numpy
 from rwkv_ssd.runtime.state_cache import RecurrentState
+from rwkv_ssd.runtime.token_prefix import reusable_prefix_length, token_prefix_key
 
 logger = logging.getLogger(__name__)
 
@@ -300,6 +303,9 @@ class RWKVCppBackend(RecurrentBackend):
     supports_streaming: bool = True
 
     def __init__(self) -> None:
+        self._native_prefix_namespace: str | None = None
+        self._native_prefix_pack_dir: Path | None = None
+        self._native_prefix_threads: int | None = None
         self._root: Path | None = None
         self._dll: Path | None = None
         self._model_path: str | None = None
@@ -346,6 +352,7 @@ class RWKVCppBackend(RecurrentBackend):
         self._layer_sequence_state_scratch: np.ndarray | None = None
         self._layer_sequence_v_first_scratch: np.ndarray | None = None
         self._layer_global_weights: dict[str, Any] = {}
+        self._layer_packed_embedding = None
         self._layer_packed_head: tuple[Any, int, int] | None = None
         self._layer_dense_head: np.ndarray | None = None
 
@@ -408,7 +415,15 @@ class RWKVCppBackend(RecurrentBackend):
         value = getattr(self._model, "supports_layer_streaming", False)
         return type(value) is bool and value
 
-    def load(self, model_path: str, strategy: str, device: str) -> None:
+    def load(
+        self,
+        model_path: str,
+        strategy: str,
+        device: str,
+        *,
+        plan_pack_dir: str | Path | None = None,
+        plan_weight_sha256: str | None = None,
+    ) -> None:
         del strategy, device
         self._root = find_rwkvcpp_root()
         if self._root is None:
@@ -431,7 +446,27 @@ class RWKVCppBackend(RecurrentBackend):
         self._model_path = model_path
         self._ggml_path = _resolve_ggml_path(model_path)
         gpu_layers = int(os.environ.get("RWKVCPP_GPU_LAYERS", "0"))
+        with self._ggml_path.open("rb") as plan_probe:
+            magic = int.from_bytes(plan_probe.read(4), "little")
+        if magic == PLAN_MAGIC:
+            if not self._layer_streaming_hint or gpu_layers != 0:
+                raise ValueError("native plans require CPU layer streaming; use a full checkpoint for resident execution")
+            if not plan_pack_dir:
+                raise ValueError("a pack directory is required to validate a native plan")
+            summary = verify_native_plan_binding(
+                self._ggml_path,
+                plan_pack_dir,
+                verified_weight_sha256=plan_weight_sha256,
+            )
+            logger.info(
+                "validated pack-bound RWKV-7 plan (%d records, %d bytes)",
+                summary["tensor_records"],
+                summary["plan_bytes"],
+            )
         thread_count = _resolve_thread_count(self._n_embd_hint)
+        self._native_prefix_namespace = None
+        self._native_prefix_pack_dir = Path(plan_pack_dir) if plan_pack_dir is not None else None
+        self._native_prefix_threads = thread_count
         native_u8_raw = os.environ.get("RWKVCPP_NATIVE_U8", "auto").strip().lower()
         if native_u8_raw in {"1", "true", "yes", "on"}:
             native_u8 = True
@@ -485,6 +520,7 @@ class RWKVCppBackend(RecurrentBackend):
         self._layer_sequence_state_scratch = None
         self._layer_sequence_v_first_scratch = None
         self._layer_global_weights = {}
+        self._layer_packed_embedding = None
         self._layer_packed_head = None
         self._layer_dense_head = None
         self._native_layer_cache_bytes = 0
@@ -741,11 +777,21 @@ class RWKVCppBackend(RecurrentBackend):
                 )
         groups: dict[int, list[Any]] = {}
         seen: set[str] = set()
+        packed_embedding = None
+        open_embedding = getattr(provider, "open_native_packed_embedding", None)
+        row_lookup = os.environ.get("RWKVCPP_NATIVE_ROW_EMBEDDING", "0").strip().lower()
         for entries in by_layer.values():
             for entry in entries:
                 if entry.name in required_names and entry.name not in seen:
-                    groups.setdefault(int(entry.layer_id), []).append(entry)
                     seen.add(entry.name)
+                    if (entry.name == "emb.weight" and callable(open_embedding)
+                            and row_lookup in {"1", "true", "yes", "on"}):
+                        packed_embedding = open_embedding(entry)
+                        if packed_embedding is not None:
+                            continue
+                    groups.setdefault(int(entry.layer_id), []).append(entry)
+        if packed_embedding is not None:
+            required_names = required_names - {"emb.weight"}
         loaded: dict[str, Any] = {}
         for entries in groups.values():
             loaded.update(provider.load_layer_tensors_materialized(entries))
@@ -757,13 +803,16 @@ class RWKVCppBackend(RecurrentBackend):
             )
         import torch
 
+        global_weights = {}
         for name in required_names:
             tensor = loaded[name]
             if not isinstance(tensor, torch.Tensor):
                 raise TypeError(f"provider returned non-tensor global {name}")
-            self._layer_global_weights[name] = tensor.detach().to(
+            global_weights[name] = tensor.detach().to(
                 device="cpu", dtype=torch.float32
             ).contiguous()
+        self._layer_global_weights = global_weights
+        self._layer_packed_embedding = packed_embedding
         if packed_head is None:
             head = self._layer_global_weights.get("head.weight")
             if isinstance(head, torch.Tensor):
@@ -775,7 +824,20 @@ class RWKVCppBackend(RecurrentBackend):
         if callable(release_globals):
             # The native layer backend now owns the global host views.  Do not
             # leave the provider's preload aliases in its bounded cache.
-            release_globals(required_names)
+            release_globals(self._LAYER_GLOBAL_NAMES)
+
+    def _layer_embedding_rows(self, token_ids: list[int]) -> np.ndarray:
+        ids = np.asarray(token_ids, dtype=np.int64)
+        if self._layer_packed_embedding is not None:
+            return self._layer_packed_embedding.rows(ids)
+        import torch
+
+        emb = self._layer_global_weights["emb.weight"]
+        if ids.size and (int(ids.min()) < 0 or int(ids.max()) >= int(emb.shape[0])):
+            raise ValueError("token id is outside the provider vocabulary")
+        return emb.index_select(0, torch.from_numpy(ids)).detach().cpu().numpy().astype(
+            np.float32, copy=True
+        )
 
     def _layer_reset_state(self, state: np.ndarray | None) -> None:
         if self._model is None or not self._native_layer_streaming_active():
@@ -919,14 +981,7 @@ class RWKVCppBackend(RecurrentBackend):
             raise RuntimeError("native layer state is not initialized")
         if control is not None:
             control.check()
-        import torch
-
-        emb = self._layer_global_weights["emb.weight"]
-        if token_id < 0 or token_id >= int(emb.shape[0]):
-            raise ValueError(f"token id {token_id} is outside the provider vocabulary")
-        activation = emb[int(token_id)].detach().cpu().numpy().astype(
-            np.float32, copy=True
-        )
+        activation = self._layer_embedding_rows([token_id])[0]
         activation = self._layer_norm_global(
             activation,
             "blocks.0.ln0.weight",
@@ -1068,18 +1123,11 @@ class RWKVCppBackend(RecurrentBackend):
             raise RuntimeError("native layer streaming is not active")
         if not token_sequences or not layer_ids:
             raise ValueError("native batch prefill requires prompts and layers")
-        import torch
-
-        emb = self._layer_global_weights["emb.weight"]
         activations: list[np.ndarray] = []
         for token_ids in token_sequences:
             if not token_ids:
                 raise ValueError("native batch prefill prompts must be non-empty")
-            ids = np.asarray(token_ids, dtype=np.int64)
-            if int(ids.min()) < 0 or int(ids.max()) >= int(emb.shape[0]):
-                raise ValueError("token id is outside the provider vocabulary")
-            activation = emb.index_select(0, torch.from_numpy(ids)).detach().cpu().numpy()
-            activation = np.asarray(activation, dtype=np.float32).copy()
+            activation = self._layer_embedding_rows(token_ids)
             activations.append(
                 self._layer_norm_sequence_global(
                     activation,
@@ -1226,14 +1274,7 @@ class RWKVCppBackend(RecurrentBackend):
             raise ValueError("token_ids and states must be equally sized and non-empty")
         if not layer_ids:
             raise ValueError("native batch decode requires at least one layer")
-        import torch
-
-        emb = self._layer_global_weights["emb.weight"]
-        ids = np.asarray(token_ids, dtype=np.int64)
-        if int(ids.min()) < 0 or int(ids.max()) >= int(emb.shape[0]):
-            raise ValueError("token id is outside the provider vocabulary")
-        activation = emb.index_select(0, torch.from_numpy(ids)).detach().cpu().numpy()
-        activation = np.asarray(activation, dtype=np.float32).copy()
+        activation = self._layer_embedding_rows(token_ids)
         activation = self._layer_norm_sequence_global(
             activation,
             "blocks.0.ln0.weight",
@@ -1396,6 +1437,8 @@ class RWKVCppBackend(RecurrentBackend):
         metrics: MetricsCollector | None,
         *,
         control=None,
+        score_last: int | None = None,
+        capture_prefix: tuple[int, np.ndarray] | None = None,
     ) -> np.ndarray:
         """Prefill a token chunk while each active layer is uploaded once.
 
@@ -1403,22 +1446,28 @@ class RWKVCppBackend(RecurrentBackend):
         returns the final recurrent state for one layer.  The fallback keeps
         the same semantics for older qualified DLLs by invoking the existing
         single-token ABI without changing the bounded residency contract.
+
+        With score_last=N, return an (N, vocabulary) array for the final N
+        consumed tokens, in chronological order. Row j predicts the token
+        *after* its input. The default returns only the usual final vector.
+        capture_prefix receives the recurrent state after a strict prefix in
+        the same weight sweep, with no vocabulary projection at the cut.
         """
         if self._model is None or self._layer_states is None:
             raise RuntimeError("native layer state is not initialized")
         if not token_ids:
             raise ValueError("layer sequence prefill requires at least one token")
+        if score_last is not None and (type(score_last) is not int or not 1 <= score_last <= len(token_ids)):
+            raise ValueError("score_last must be an integer between 1 and the chunk length")
+        cut, snapshot = capture_prefix if capture_prefix is not None else (0, None)
+        if snapshot is not None and (
+            not 0 < cut < len(token_ids) or snapshot.shape != (len(layer_ids), self._layer_states[0].size)
+            or snapshot.dtype != np.float32 or not snapshot.flags.c_contiguous or not snapshot.flags.writeable
+        ):
+            raise ValueError("invalid native prefix state capture")
         if control is not None:
             control.check()
-        import torch
-
-        emb = self._layer_global_weights["emb.weight"]
-        ids = np.asarray(token_ids, dtype=np.int64)
-        if int(ids.min()) < 0 or int(ids.max()) >= int(emb.shape[0]):
-            raise ValueError("token id is outside the provider vocabulary")
-        activation = emb.index_select(0, torch.from_numpy(ids)).detach().cpu().numpy().astype(
-            np.float32, copy=True
-        )
+        activation = self._layer_embedding_rows(token_ids)
         activation = self._layer_norm_sequence_global(
             activation,
             "blocks.0.ln0.weight",
@@ -1478,31 +1527,28 @@ class RWKVCppBackend(RecurrentBackend):
                 state_out = np.empty_like(state_in)
             started = time.perf_counter()
             if use_sequence:
-                if index == 0:
-                    assert sequence_v_first_scratch is not None
-                    v_first_out = sequence_v_first_scratch
+                v_in = v_first if index else None
+                v_out = sequence_v_first_scratch if index == 0 else None
+                if snapshot is not None:
                     self._model.layer_step_sequence(
-                        int(layer_id),
-                        activation,
-                        activation_out,
-                        len(token_ids),
-                        state_in,
-                        state_out,
-                        None,
-                        v_first_out,
+                        int(layer_id), activation[:cut], activation_out[:cut], cut,
+                        state_in, snapshot[index], None if v_in is None else v_in[:cut],
+                        None if v_out is None else v_out[:cut],
                     )
-                    v_first = v_first_out
+                    if control is not None:
+                        control.check()
+                    self._model.layer_step_sequence(
+                        int(layer_id), activation[cut:], activation_out[cut:], len(token_ids) - cut,
+                        snapshot[index], state_out, None if v_in is None else v_in[cut:],
+                        None if v_out is None else v_out[cut:],
+                    )
                 else:
                     self._model.layer_step_sequence(
-                        int(layer_id),
-                        activation,
-                        activation_out,
-                        len(token_ids),
-                        state_in,
-                        state_out,
-                        v_first,
-                        None,
+                        int(layer_id), activation, activation_out, len(token_ids),
+                        state_in, state_out, v_in, v_out,
                     )
+                if index == 0:
+                    v_first = v_out
             else:
                 # Older native DLLs are still correct; keep one uploaded layer
                 # active while stepping all prompt tokens through it.
@@ -1523,6 +1569,8 @@ class RWKVCppBackend(RecurrentBackend):
                         token_v_out,
                     )
                     state_out = next_state
+                    if snapshot is not None and token_index + 1 == cut:
+                        np.copyto(snapshot[index], state_out)
                     if index == 0:
                         if v_first is None:
                             v_first = np.empty_like(activation)
@@ -1534,11 +1582,15 @@ class RWKVCppBackend(RecurrentBackend):
                 if metrics.layers:
                     metrics.layers[-1].compute_ms += (time.perf_counter() - started) * 1000.0
         hidden = self._layer_norm_sequence_global(
-            activation[-1:],
+            activation[-(score_last or 1):],
             "ln_out.weight",
             "ln_out.bias",
         )
-        return self._layer_logits_global(hidden[0])
+        if score_last is None:
+            return self._layer_logits_global(hidden[0])
+        if self._layer_packed_head is not None:
+            return np.stack([self._layer_logits_global(row) for row in hidden])
+        return self._layer_logits_global(hidden)
 
     def _layer_norm_sequence_global(
         self, values: np.ndarray, weight_name: str, bias_name: str
@@ -1550,6 +1602,24 @@ class RWKVCppBackend(RecurrentBackend):
         weight = self._layer_global_weights[weight_name]
         bias = self._layer_global_weights[bias_name]
         return F.layer_norm(x, (int(x.shape[-1]),), weight=weight, bias=bias).numpy().copy()
+
+    def _native_prefix_key(self, token_ids: list[int]) -> str:
+        if self._native_prefix_namespace is None:
+            root = self._native_prefix_pack_dir
+            # State depends on the weight layout, loaded model and native
+            # implementation. Keep a new namespace separate from old text keys.
+            items = ['layer-streaming', str(self._native_prefix_threads)]
+            for path in (self._ggml_path, self._dll, root / 'manifest.json' if root else None):
+                if path is not None and path.is_file():
+                    stat = path.stat()
+                    items.extend((str(path.resolve()), str(stat.st_size), str(stat.st_mtime_ns)))
+                    if path.name == 'manifest.json':
+                        items.append(hashlib.sha256(path.read_bytes()).hexdigest())
+            items.extend(str(bool(getattr(self._model, field, False))) for field in (
+                'supports_native_u8', 'native_u8_packed_only', 'supports_layer_streaming_sequence',
+            ))
+            self._native_prefix_namespace = '\0'.join(items)
+        return token_prefix_key(self._native_prefix_namespace, token_ids)
 
     def _generate_greedy_layer_streaming(
         self,
@@ -1581,54 +1651,50 @@ class RWKVCppBackend(RecurrentBackend):
         if control is not None:
             control.check()
 
-        if system_prefix and prefix_cache_mode == "system" and isinstance(
-            prefix_cache, PrefixStateCache
-        ):
-            full_prompt = system_prefix + prompt if not prompt.startswith(system_prefix) else prompt
-            user_text = full_prompt[len(system_prefix) :]
-            cached = prefix_cache.get(system_prefix)
-            if cached is not None and cached.external_state is not None:
-                state_in = np.asarray(cached.external_state, dtype=np.float32).copy()
-                prompt_ids = self._encode_fn(user_text) or [0]
+        prefill_t0 = time.perf_counter()
+        if system_prefix and not prompt.startswith(system_prefix):
+            prompt = system_prefix + prompt
+        full_ids = [int(token) for token in (self._encode_fn(prompt) or [0])]
+        if metrics is not None:
+            metrics.state_cache_hit = False
+        self._load_layer_global_weights(provider, by_layer)
+        prefix_len = 0
+        if system_prefix and prefix_cache_mode == "system" and isinstance(prefix_cache, PrefixStateCache):
+            prefix_len = reusable_prefix_length(full_ids, self._encode_fn(system_prefix))
+        prompt_ids = full_ids
+        new_snapshot = None
+        if prefix_len:
+            prefix = full_ids[:prefix_len]
+            key = self._native_prefix_key(prefix)
+            cached = prefix_cache.get(key)
+            state = None
+            if cached is not None and cached.external_state is not None and cached.last_token_id == prefix[-1]:
+                value = np.asarray(cached.external_state)
+                if (value.shape == (int(self._n_layer) * int(self._model.layer_state_len),)
+                        and value.dtype == np.float32):
+                    state = value
+            self._layer_reset_state(state)
+            if state is None:
+                new_snapshot = np.empty((len(layer_ids), int(self._model.layer_state_len)), dtype=np.float32)
+            else:
+                prompt_ids = full_ids[prefix_len:]
                 if metrics is not None:
                     metrics.state_cache_hit = True
-            else:
-                system_ids = self._encode_fn(system_prefix) or [0]
-                self._load_layer_global_weights(provider, by_layer)
-                self._layer_reset_state(None)
-                self._layer_advance_sequence(
-                    [int(token_id) for token_id in system_ids],
-                    provider,
-                    by_layer,
-                    layer_ids,
-                    metrics,
-                    control=control,
-                )
-                state_in = self._layer_flat_state()
-                prefix_cache.put(
-                    system_prefix,
-                    RecurrentState(last_token_id=int(system_ids[-1]), external_state=state_in.copy()),
-                )
-                prompt_ids = self._encode_fn(user_text) or [0]
-                if metrics is not None:
-                    metrics.state_cache_hit = False
         else:
-            if system_prefix and not prompt.startswith(system_prefix):
-                prompt = system_prefix + prompt
-            prompt_ids = self._encode_fn(prompt) or [0]
-            state_in = None
-
-        self._load_layer_global_weights(provider, by_layer)
-        self._layer_reset_state(state_in)
-        prefill_t0 = time.perf_counter()
+            self._layer_reset_state(None)
+        capture = {"capture_prefix": (prefix_len, new_snapshot)} if new_snapshot is not None else {}
         logits = self._layer_advance_sequence(
-            [int(token_id) for token_id in prompt_ids],
+            prompt_ids,
             provider,
             by_layer,
             layer_ids,
             metrics,
             control=control,
+            **capture,
         )
+        if new_snapshot is not None:
+            prefix_cache.put(key, RecurrentState(last_token_id=prefix[-1],
+                                                 external_state=new_snapshot.reshape(-1)))
         prefill_s = time.perf_counter() - prefill_t0
         self._last_logits = logits.copy()
         out_ids: list[int] = []

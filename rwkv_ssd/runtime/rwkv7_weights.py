@@ -7,10 +7,13 @@ here mirror the RWKV-7 path in ``rwkv.model.RWKV`` after load from ``.pth``.
 
 from __future__ import annotations
 
+import time
+
 import torch
 
 from rwkv_ssd.runtime.dequant import decode_weight_to_tensor
 from rwkv_ssd.runtime.manifest import TensorEntry
+from rwkv_ssd.runtime.metrics import LayerTiming
 
 
 _WEIGHT_TRANSPOSE_SUFFIXES = (
@@ -20,13 +23,39 @@ _WEIGHT_TRANSPOSE_SUFFIXES = (
     "output.weight",
     "head.weight",
 )
+_XPU_TRANSPOSE_TILE = 64
 
 
-def prepare_rwkv7_tensor_for_z(name: str, tensor: torch.Tensor) -> torch.Tensor:
-    """Apply the same layout transforms ChatRWKV uses when populating ``z``."""
-    t = tensor.contiguous()
+def _transpose_contiguous_xpu(tensor: torch.Tensor) -> torch.Tensor:
+    """Make a contiguous transpose with two coalesced copies."""
+    rows, cols = tensor.shape
+    # In the first copy, adjacent threads can read runs of 64 elements
+    # from the same input row. The second transpose reads with stride 64
+    # instead of jumping a full projection width on every element.
+    block = _XPU_TRANSPOSE_TILE
+    strips = tensor.view(rows, cols // block, block).transpose(0, 1).contiguous()
+    return strips.transpose(1, 2).contiguous().view(cols, rows)
+
+
+def prepare_rwkv7_tensor_for_z(
+    name: str, tensor: torch.Tensor, *, preserve_strides: bool = False,
+    tile_transpose: bool = False,
+) -> torch.Tensor:
+    """Prepare ChatRWKV's logical layout, optionally borrowing read-only views."""
+    t = tensor
     if any(suffix in name for suffix in _WEIGHT_TRANSPOSE_SUFFIXES):
-        t = t.t().contiguous()
+        if preserve_strides:
+            t = t.t()
+        elif (
+            tile_transpose and t.device.type == "xpu" and t.dtype == torch.bfloat16
+            and t.ndim == 2 and min(t.shape) >= 1024 and t.shape[1] % _XPU_TRANSPOSE_TILE == 0
+            and t.is_contiguous()
+        ):
+            t = _transpose_contiguous_xpu(t)
+        else:
+            t = t.t().contiguous()
+    elif not preserve_strides:
+        t = t.contiguous()
     t = t.squeeze()
     if name.endswith("att.r_k"):
         t = t.flatten()
@@ -283,6 +312,8 @@ def inject_layer_into_z(
     *,
     device: torch.device | None = None,
     dtype: torch.dtype | None = None,
+    borrow_new: bool = False,
+    timing: LayerTiming | None = None,
 ) -> None:
     """Overwrite or create ``z`` keys for one layer (in-place).
 
@@ -290,13 +321,18 @@ def inject_layer_into_z(
     values before the copy; otherwise the existing ``z[name]`` target's
     device and dtype are used (so the in-place copy always matches the
     surrounding state).
+
+    Read-only forward paths can borrow new prepared tensors for a layer
+    sweep; existing slots retain the normal copy-in behavior.
     """
+    started = time.perf_counter() if timing is not None else None
     for name, tensor in layer_tensors.items():
         if name not in z:
             t = tensor
-            if device is not None or dtype is not None:
+            if ((device is not None and device != t.device)
+                    or (dtype is not None and dtype != t.dtype)):
                 t = t.to(device=device or t.device, dtype=dtype or t.dtype)
-            z[name] = t.clone().detach()
+            z[name] = t.detach() if borrow_new else t.clone().detach()
             continue
         target = z[name]
         if target.numel() == 0 and tensor.numel() > 0:
@@ -313,3 +349,7 @@ def inject_layer_into_z(
         else:
             t = t.to(device=target.device, dtype=target.dtype)
         target.copy_(t)
+    if timing is not None and started is not None:
+        elapsed_ms = (time.perf_counter() - started) * 1000.0
+        timing.weight_inject_ms += elapsed_ms
+        timing.staging_ms += elapsed_ms

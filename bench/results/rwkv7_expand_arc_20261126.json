@@ -1,0 +1,107 @@
+{
+  "scope": "one preloaded projection, synchronized preparation; no physical disk or end-to-end generation timing",
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "manifest_sha256": "e75c6464d057adc0927517e0e8e6b01324782e17355b8a85ff7ca21722e559d6",
+  "tensor": "blocks.5.ffn.key.weight",
+  "shape": [
+    10240,
+    2560
+  ],
+  "torch": "2.13.0+xpu",
+  "device": "xpu",
+  "device_name": "Intel(R) Arc(TM) 140V GPU (16GB)",
+  "cpu_threads": 8,
+  "records": {
+    "raw_bf16": {
+      "bytes": 52428800,
+      "bits_per_weight": 16.0,
+      "prepare_ms": 9.863500017672777,
+      "samples_ms": [
+        16.242400044575334,
+        12.554600019939244,
+        6.81110005825758,
+        12.23059999756515,
+        8.752900059334934,
+        9.863500017672777,
+        7.738000014796853
+      ],
+      "extra_prepare_ms": 0.0,
+      "serial_break_even_read_GB_s": null,
+      "projected_serial_ms_by_read_GB_s": {
+        "0.5": 114.72110001767278,
+        "1.0": 62.29230001767278,
+        "2.0": 36.077900017672775,
+        "4.0": 22.970700017672776
+      }
+    },
+    "zlib_byte_planes_cpu": {
+      "bytes": 37725508,
+      "bits_per_weight": 11.512911376953125,
+      "prepare_ms": 329.68950003851205,
+      "samples_ms": [
+        396.52070007286966,
+        284.78629991877824,
+        314.3599000759423,
+        329.68950003851205,
+        351.02820000611246,
+        290.939399972558,
+        338.5986000066623
+      ],
+      "extra_prepare_ms": 319.8260000208393,
+      "serial_break_even_read_GB_s": 0.04597278519895806,
+      "projected_serial_ms_by_read_GB_s": {
+        "0.5": 405.14051603851203,
+        "1.0": 367.41500803851204,
+        "2.0": 348.55225403851205,
+        "4.0": 339.12087703851205
+      }
+    },
+    "lut2_cpu": {
+      "bytes": 6553620,
+      "bits_per_weight": 2.000006103515625,
+      "prepare_ms": 66.29429990425706,
+      "samples_ms": [
+        66.29429990425706,
+        74.21980006620288,
+        65.80660003237426,
+        65.47010003123432,
+        52.30340000707656,
+        145.72429994586855,
+        188.1809999467805
+      ],
+      "extra_prepare_ms": 56.43079988658428,
+      "serial_break_even_read_GB_s": 0.8129457688390175,
+      "projected_serial_ms_by_read_GB_s": {
+        "0.5": 79.40153990425706,
+        "1.0": 72.84791990425705,
+        "2.0": 69.57110990425706,
+        "4.0": 67.93270490425706
+      }
+    },
+    "lut2_device": {
+      "bytes": 6553620,
+      "bits_per_weight": 2.000006103515625,
+      "prepare_ms": 95.65579995978624,
+      "samples_ms": [
+        85.97760007251054,
+        163.03489997517318,
+        268.4986999956891,
+        117.63830005656928,
+        73.3839999884367,
+        76.39129995368421,
+        95.65579995978624
+      ],
+      "extra_prepare_ms": 85.79229994211346,
+      "serial_break_even_read_GB_s": 0.5347237459650028,
+      "projected_serial_ms_by_read_GB_s": {
+        "0.5": 108.76303995978624,
+        "1.0": 102.20941995978623,
+        "2.0": 98.93260995978623,
+        "4.0": 97.29420495978624
+      }
+    }
+  },
+  "lossless_roundtrip_exact": true,
+  "lut2_relative_weight_error": 0.3542451858520508,
+  "lut2_cpu_device_weights_equal": true
+}

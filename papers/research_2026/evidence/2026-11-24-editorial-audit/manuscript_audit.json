@@ -1,0 +1,58 @@
+{
+  "review_date": "2026-11-24",
+  "scope": "Editorial revision and independent saved-record reanalysis. No fresh native inference, timing benchmark, storage-device experiment, or test suite was run.",
+  "revision": {
+    "abstract_and_introduction": "Clarify that control quantization is a dense native intervention and that the separately evaluated grouped-U8 pack does not use the preservation policy.",
+    "title_page_date": "24 November 2026",
+    "source_and_generated_markdown_byte_equal": true
+  },
+  "build": {
+    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File papers/research_2026/build.ps1",
+    "latex_passes": 2,
+    "result": "inspect build log",
+    "pages": 15,
+    "appendix_a_starts_page": 10,
+    "references_start_page": 15,
+    "overfull_or_underfull_box_warning": false,
+    "undefined_reference_warning": false,
+    "sha256": {
+      "papers/research_2026/sources/main_technical_report.md": "5a480019726e9477652062f980942cf56e8d7618e925245471df60ffc27bd4be",
+      "papers/research_2026/main_technical_report.md": "5a480019726e9477652062f980942cf56e8d7618e925245471df60ffc27bd4be",
+      "papers/research_2026/main_technical_report.tex": "4d503b2b0733ef16fa1fcc5b56f8c6596bb73208470e3a24cb24657a55b17840",
+      "papers/research_2026/main_technical_report.pdf": "d2d6a07e4831f660aa3e8c2aa90f06a9222500bac579ee4c907d10b3c3e6d46e",
+      "papers/research_2026/main_technical_report.build.log": "425cd82a8be6ad7925baede41e5e488653d6316b4f21e6c9b796bb62143515a8",
+      "papers/research_2026/generate_preprints.py": "0f9888b3085f26ef506dac8444e97d845cc6670ee1c833b6975e2ec685085b4f",
+      "papers/research_2026/build.ps1": "a492e9aeeaeac60348c441a162be55e9094ccc85250d6be7d2d134b78f03c049",
+      "papers/research_2026/JOURNAL_PLAN.md": "bb4eeb2e4c5c0f915b872e03b6969d9ab39792ddc6cabcf28630795ef0965f54",
+      "papers/research_2026/REVIEW_AND_BRAINSTORM.md": "952655b2e9862c4e9096509c9f0622f14186eb528574e37e5691c9f1f7e1201a"
+    }
+  },
+  "render": {
+    "command": "pdftoppm -r 115 -png papers/research_2026/main_technical_report.pdf",
+    "page_count": 15,
+    "page_png_sha256": {
+      "page-01.png": "7edd6d236c9d586d48f56294ce10e18b198bc748c9152b741e0b3f8356c4ed2d",
+      "page-02.png": "0df0c118e0fe6b1bd1ae15b2d90f6e38f0eaacacee01572e2156b622037dc19f",
+      "page-03.png": "edb3378b21244e36a85d04197a043967debe2c940745882c3de076b42516de7f",
+      "page-04.png": "fb204397f54b46b9e9db4a79cd16184f93f4352fbaa988c81e24b5a0cf840584",
+      "page-05.png": "d1814582b9d0f4d4dd13f563db7752ede6b9b43a313276215922a687900c9ce1",
+      "page-06.png": "ee5250c76f3c25587c6300760e6b900ddc90c39d328d2bdb4c1007ca862846bc",
+      "page-07.png": "989bd0fb32166a8852d3c860f949ca22bd94a31478dbd2f193660f7dfad3dd5b",
+      "page-08.png": "bd63268dbb0f60e8baa392d3bc14bf8814857fd2d179b93b12407c9f7a96cf6d",
+      "page-09.png": "1d6045956d9c790f3e446739bdf78fc481e4cd79901ef34de7c5acf27a40f51a",
+      "page-10.png": "5c4b9bb2bbb65122eadee050b13f331e8107124ea88ee48fb6222896dca52238",
+      "page-11.png": "f0c9185b3ce967af923c3c83ddef644d1534906328a04742c610c53fe5ba61cd",
+      "page-12.png": "74909194ad48673fc46dcab757b70a5db82023c57116b1bced5b3dda7ada0de4",
+      "page-13.png": "b37e08742900c8d3c0b45d945269b0603444b4974bca296806ebc4a8c3dc4e02",
+      "page-14.png": "7bb62513e881bd885edfef4485e88c28caccfe3c982757851d36c49af223d8c3",
+      "page-15.png": "3848ca14e7f852bc1624816190c85275b516ff95eda73ec826f8cf33c320db0e"
+    },
+    "visual_review": "Inspected contact sheets covering all pages and full-size page 1. No clipping, overlapping text, broken table rules, missing plotted marks, or unresolved references observed.",
+    "renderer_note": "Poppler reported unavailable Symbol and ArialUnicode display fonts in retained vector figures; visible labels and marks were inspected and were complete."
+  },
+  "saved_record_audit": {
+    "path": "evidence/2026-11-24-editorial-audit/saved_record_audit.json",
+    "result": "passed",
+    "checks": "Primary and pread saved analyses, derived claims, source identities, shared-session positions, and the manuscript Markdown mirror were independently rechecked."
+  }
+}

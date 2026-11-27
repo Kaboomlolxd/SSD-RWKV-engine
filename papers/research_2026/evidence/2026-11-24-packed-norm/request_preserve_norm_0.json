@@ -1,0 +1,132 @@
+{
+  "policy": "preserve_norm",
+  "phase": "request",
+  "protocol_sha256": "acc3c86750620dde851b31f6ab9dc8012521be17fe6844d6c36a741fba35247f",
+  "pack_sha256": "19ef0e6910f8ccda66f6902e8fc01ed477096b984a589c9798f65f0fcf518162",
+  "diagnostic_uncertified": false,
+  "load_seconds": 9.325086600030772,
+  "replicate": 0,
+  "requests": [
+    {
+      "label": "first",
+      "seconds": 18.88463549996959,
+      "ids": [
+        261,
+        5346,
+        261,
+        5201,
+        3448,
+        24192,
+        287,
+        59,
+        28851,
+        6957,
+        22590,
+        29689,
+        4706,
+        22590,
+        20732,
+        42458
+      ],
+      "streamed_bytes": 55987782664,
+      "memory": {
+        "rss": 5689368576,
+        "peak_rss": 6338519040,
+        "commit": 3883917312,
+        "peak_commit": 4703440896,
+        "private": 3883917312
+      }
+    },
+    {
+      "label": "repeat",
+      "seconds": 15.857111099991016,
+      "ids": [
+        261,
+        5346,
+        261,
+        5201,
+        3448,
+        24192,
+        287,
+        59,
+        28851,
+        6957,
+        22590,
+        29689,
+        4706,
+        22590,
+        20732,
+        42458
+      ],
+      "streamed_bytes": 55568285696,
+      "memory": {
+        "rss": 5710544896,
+        "peak_rss": 6338519040,
+        "commit": 3904937984,
+        "peak_commit": 4703440896,
+        "private": 3904937984
+      }
+    }
+  ],
+  "plan": {
+    "native_layer_streaming": true,
+    "native_u8": true,
+    "native_cache": {
+      "limit_bytes": 0,
+      "used_bytes": 0,
+      "hits": 0,
+      "misses": 0,
+      "evictions": 0
+    },
+    "resolved_pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\_local_paper_studies\\2026-11-24-packed-norm\\preserve_norm",
+    "resolved_cache_format": "none",
+    "torch": "2.13.0+cpu",
+    "torch_threads": 4,
+    "globals": {
+      "emb.weight": {
+        "shape": [
+          65536,
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 671088640
+      },
+      "head.weight": {
+        "shape": [
+          65536,
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 671088640
+      },
+      "ln_out.bias": {
+        "shape": [
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 10240
+      },
+      "blocks.0.ln0.weight": {
+        "shape": [
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 10240
+      },
+      "ln_out.weight": {
+        "shape": [
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 10240
+      },
+      "blocks.0.ln0.bias": {
+        "shape": [
+          2560
+        ],
+        "dtype": "torch.float32",
+        "bytes": 10240
+      }
+    }
+  }
+}

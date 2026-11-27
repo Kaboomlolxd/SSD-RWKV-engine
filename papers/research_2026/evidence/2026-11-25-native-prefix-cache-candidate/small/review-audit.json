@@ -1,0 +1,128 @@
+{
+  "model": "small",
+  "raw_sha256": "7efa19fdbbb1bfea039d813ff9bbd90bcdc62cbdf657af279e69222413475471",
+  "all_outputs_exact": true,
+  "contrasts": [
+    {
+      "arm": "cold",
+      "label": "second_question",
+      "hit": false,
+      "safe_prefix_tokens": 80,
+      "full_prompt_tokens": 92,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 10.905251299962401,
+      "replay_prefill_s": 9.620891499973368,
+      "plain_first_token_s": 10.907169600017369,
+      "replay_first_token_s": 9.622456800017972,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 906987520
+    },
+    {
+      "arm": "warm",
+      "label": "repeated_context",
+      "hit": true,
+      "safe_prefix_tokens": 80,
+      "full_prompt_tokens": 88,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 6.155592600000091,
+      "replay_prefill_s": 1.3069590000086464,
+      "plain_first_token_s": 6.157819100015331,
+      "replay_first_token_s": 1.3090944000286981,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 725590016
+    },
+    {
+      "arm": "warm",
+      "label": "second_question",
+      "hit": true,
+      "safe_prefix_tokens": 80,
+      "full_prompt_tokens": 92,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 10.905251299962401,
+      "replay_prefill_s": 1.8191097000380978,
+      "plain_first_token_s": 10.907169600017369,
+      "replay_first_token_s": 1.8209917000494897,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 725590016
+    },
+    {
+      "arm": "cold",
+      "label": "empty_suffix",
+      "hit": false,
+      "safe_prefix_tokens": 8,
+      "full_prompt_tokens": 9,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 1.3282381999888457,
+      "replay_prefill_s": 2.2077381999697536,
+      "plain_first_token_s": 1.3302644999930635,
+      "replay_first_token_s": 2.210225699993316,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 906987520
+    },
+    {
+      "arm": "warm",
+      "label": "empty_suffix",
+      "hit": true,
+      "safe_prefix_tokens": 8,
+      "full_prompt_tokens": 9,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 1.3282381999888457,
+      "replay_prefill_s": 0.664852800022345,
+      "plain_first_token_s": 1.3302644999930635,
+      "replay_first_token_s": 0.6667971999850124,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 725590016
+    },
+    {
+      "arm": "warm",
+      "label": "no_common_ids",
+      "hit": false,
+      "safe_prefix_tokens": 0,
+      "full_prompt_tokens": 4,
+      "comparisons": {
+        "prompt_ids": true,
+        "tokens": true,
+        "safe_prefix_tokens": true,
+        "logits_sha256": true,
+        "state_sha256": true
+      },
+      "plain_prefill_s": 1.0116627999814227,
+      "replay_prefill_s": 0.9718225999968126,
+      "plain_first_token_s": 1.0135938000166789,
+      "replay_first_token_s": 0.974006200034637,
+      "plain_provider_bytes": 725590016,
+      "replay_provider_bytes": 725590016
+    }
+  ],
+  "scope": "Fixed-order, warmed process. Exact comparisons use final logits and recurrent state. Times describe this trace and do not estimate general cache speedup."
+}

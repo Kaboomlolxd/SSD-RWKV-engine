@@ -76,7 +76,7 @@ remediation requested from that evaluation has now been applied:
   default. `RWKVCPP_SYNC_EVERY_TOKEN=1` remains available for strict upload
   diagnostics.
 - The four-way ChatRWKV/rwkv.cpp conformance harness passes exact greedy
-  token and text parity on the checked-in 0.1B certification fixture. Its
+  token and text parity on the 0.1B model used for certification. Its
   configurable top-10, KL, recurrent-state, state-restore, follow-up,
   sampling, cancellation, and deadline checks are covered by the full suite.
 - The native rwkv.cpp layer ABI now has a reusable one-block plan, dense and
@@ -88,15 +88,15 @@ remediation requested from that evaluation has now been applied:
   per output row and avoids a per-element group division. The rebuilt native
   LUT DLL is portable by default (no required OpenMP runtime); the native
   loader is confirmed to load and the grouped GEMV tests remain green.
-- The checked-in grouped pack passes structural/hash verification: 402 tensors,
+- The measured grouped pack passed structural/hash verification: 402 tensors,
   198,250,504 bytes, with 326 `scale_u8_grouped` g256 tensors and 76 dense
   one-dimensional tensors. Its weights SHA-256 is
   `7a8045d04d71df792c6c79a11893fbfe8a5400d12b3d287f2d1dba5e772ff7fa`.
 - A 2.9B follow-up probe now uses the same native-safe principle: 580 dense
   non-matrix control tensors and 482 grouped-U8 g32 matrices, including the
-  embedding and output head. The default selector
-  `runtime_pack_2.9b` resolves to the grouped-quality payload, which is
-  3,689,844,744 bytes and passes the corrected three-prompt native smoke with
+  embedding and output head. In that run, the default selector
+  `runtime_pack_2.9b` resolved to the grouped-quality payload, which was
+  3,689,844,744 bytes and passed the corrected three-prompt native smoke with
   a manifest-bound short-smoke certificate: maximum KL `0.010936`, minimum
   top-10 overlap `0.90`, and maximum state relative L2 `0.034156`. Long-run/held-out
   quality certification remains open. The previous g64 artifact recorded KL

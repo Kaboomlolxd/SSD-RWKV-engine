@@ -1,0 +1,229 @@
+\pdfvariable objcompresslevel=0
+\documentclass[10pt,a4paper,oneside]{article}
+\usepackage[hidelinks]{hyperref}
+\let\ArticleKernelEndDocument\enddocument
+\usepackage{jucs2e}
+% V5's legacy enddocument skips LaTeX's end hooks, leaving the PDF's
+% PGF color-space and pattern objects unwritten. Keep its final spacing,
+% then allow the current kernel to close the PDF and all cross-references.
+\let\enddocument\ArticleKernelEndDocument
+\AtEndDocument{\par\typeset}
+\usepackage{graphicx,mathtools,setspace,changepage,caption,microtype,fontspec,ragged2e}
+\usepackage{booktabs,tabularx,array,placeins}
+\usepackage{titlesec}
+\usepackage[a4paper,left=4.6cm,right=4.2cm,top=3.9cm,bottom=6.8cm,headheight=0.5cm,headsep=0.5cm]{geometry}
+\setmainfont{Times New Roman}
+\titleformat*{\section}{\Large\bfseries}
+\titleformat*{\subsection}{\normalsize\bfseries}
+\renewcommand{\baselinestretch}{0.9}
+\setlength{\emergencystretch}{1em}
+\setlength{\tabcolsep}{3.5pt}
+\captionsetup{format=plain,labelfont=it,textfont=it,justification=centering}
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhead[C]{\footnotesize\itshape Shen, J.: CPU recurrent inference with SSD-RWKV}
+\fancyhead[R]{\small\thepage}
+\hypersetup{pdfauthor={Jincheng Shen},pdftitle={SSD-RWKV: Sharing weights and bounding deployment costs in CPU recurrent inference}}
+\begin{document}
+\title{{\fontsize{14pt}{14pt}\selectfont SSD-RWKV: Sharing weights and bounding deployment costs in CPU recurrent inference}}
+\author{\bfseries\fontsize{10pt}{10pt}\selectfont Jincheng Shen}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}\fontsize{9pt}{10pt}\selectfont SSD-RWKV is a CPU inference engine for packed recurrent language models. On a staggered HTTP trace for a 0.1B model, grouping queued requests reduced median completion time from 61.12 to 47.51 seconds and logical provider work by 30\%, with matching responses and essentially the same peak private commit. For a 2.9B model, a 35.5 KB native plan replaced a 5.90 GB planning checkpoint. Fetching packed embedding rows on demand let the same model complete a trace twice under a 3.5 GiB private commit cap that stopped both dense-embedding runs. At 5 GiB, where both paths completed, row lookup cut peak private commit by about 27\% with bitwise matched final logits and state. Reusing 80 tokens from a primed 2.9B system instruction reduced median time to first token from 50.99 to 5.14 seconds with exact output parity. All timings describe one Windows CPU host.\end{abstract}
+\begin{keywords}\fontsize{9pt}{10pt}\selectfont Recurrent inference, CPU serving, weight streaming, resource accounting, model deployment\end{keywords}
+\begin{category}\fontsize{9pt}{10pt}\selectfont I.2.7, C.4\end{category}
+
+\section{Introduction}
+
+The recurrent state of RWKV-7 stays fixed in size as an individual sequence grows \cite{rwkv7}. A deployment must still find memory for several gigabytes of model weights, intermediate allocations and each live session. Moving weights out of private memory is only one part of that problem. It can introduce extra data movement and reconstruction, and its benefits depend on the scheduler and on which tensors are packed.
+
+
+We use SSD-RWKV to ask three questions. How much repeated provider work does a layer-outer schedule avoid when the same CPU process handles a staggered trace? Can a weight pack run by itself under a constrained private memory budget once the native plan has been separated from the source checkpoint? What does an operator give up by choosing a smaller resident representation instead? The contribution is the implementation of these choices and an evaluation that separates request scheduling, installation size, memory limits and fidelity.
+
+
+Systems such as FlexGen and LLM in a Flash manage weight placement and reuse to work within memory constraints \cite{flexgen,flash}. PagedAttention reduces serving memory overhead for Transformer attention, while Marconi studies prefix reuse for hybrid state-space architectures \cite{paged,marconi}. We study a different resource contract: a CPU weight provider supplies a layer to multiple recurrent sessions while their states remain separate. RWKVQuant studies low-bit representations for the RWKV family \cite{rwkvquant}. The present work holds the model family fixed to examine deployment and quality tradeoffs in a concrete engine; unmatched published benchmark scores do not serve as our experimental controls.
+
+
+\section{Engine design and measurements}
+
+A manifest associates each tensor with a shape, codec, offset and stored length. A provider locates those bytes, manages retained data, and either materializes a tensor or passes a packed representation to the backend. The native loader derives layer plans from tensor descriptors. For compatible streaming packs, the engine can bind the descriptors to the manifest and weight file, leaving the full reference checkpoint out of deployment. The model still needs a vocabulary head, embeddings, scratch and state, so the provider's byte count cannot substitute for an operating-system memory measurement.
+
+
+The scheduler can order work by request or by layer. In the latter case it applies the same layer to each current session before moving on. Each session owns its recurrent state and samples from its own logits. If $k$ sessions need the same layers at a generation step, independent execution requests up to $k$ copies of the layer bytes, whereas the shared schedule requests one set and still performs $k$ state updates. This predicts a reduction in provider work for compatible requests. It does not predict a $k$-fold latency gain or a reduction in physical reads. We test this mechanism in a fixed batch and through an HTTP queue. We separately measure worker replication, which can run requests concurrently at the cost of multiple model and runtime instances.
+
+
+We distinguish four units: weight-file bytes on disk, logical provider bytes requested during inference, process working set and job private commit. A cache can satisfy logical reads without touching storage. File-backed pages can contribute to working set without counting against a private commit cap. We report bytes in decimal GB and use GiB for binary memory caps. The reported experiments use one Windows CPU host (Intel Core Ultra 7 258V).
+
+
+\subsection{Comparing serving policies on one HTTP workload}
+
+We add a bounded, opt-in queue that shares layers across independent HTTP completions on one ChatRWKV CPU engine. It takes up to four adjacent queued requests with the same output budget and waits up to 120 ms after the oldest request arrives when the engine is available. One request uses the singleton implementation. We compare this policy to one ordinary worker and to four independent workers at the same endpoint, using the same 0.1B BF16 pack and two CPU library threads per engine. Each configuration runs as a fresh process tree under a 6 GiB Windows Job private commit limit. Startup and four warm-up calls precede each trace. The controller issues twelve non-streaming greedy requests over 12.5 seconds with unequal prompts and five- or eight-token limits. The protocol varies configuration order across three repeated trace cohorts.
+
+
+We compare exact decoded response text and token usage at each position, time from the start of the trace to its final response, request latency, Job peak commit, and logical provider bytes. Shared group bytes are counted once per batch ID. Four workers may use more aggregate CPU parallelism than the single-engine configurations. Request percentiles describe these traces, and there are no first-token delivery measurements.
+
+
+In a separate control we replay the same twelve arrivals with the same single-process queue at batch limits of one and four. Both policies set collection wait to zero; the larger limit can group only adjacent equal-budget requests already waiting at dispatch. Each arm uses two configured CPU library threads and the same 6 GiB private commit cap. Three paired trials alternate order, with four identical sequential warmup calls before each measured trace. The control removes worker replication and deliberate collection wait as explanations for differences between those arms.
+
+
+\subsection{Enforced private commit budget}
+
+We compare four native CPU configurations of the same 2.9B source checkpoint: resident FP16, resident Q4\_K, and the same streamed U8 g32 pack with either a dense or packed vocabulary head. Both streaming configurations load the 35,504-byte plan, use mmap, and disable layer and decode caches and prefetch. All configurations use four native and library threads. We assign each fresh worker to a Windows Job Object before it imports the engine and apply an aggregate private commit limit of 3.5, 5 or 9 GiB. Each of the 12 cells runs one fixed FIFO trace of three independent greedy requests arriving 0, 2 and 4 seconds after load, with 12 tokens per request.
+
+
+The primary outcome is completing all 36 tokens with the verified execution path, zero exit status and no observed Job memory limit message. We record process working set, Job peak private commit, per-request timing and token IDs, alongside errors and allocation diagnostics. File-backed pages, system cache and controller memory are outside the Job cap. Cache state is uncontrolled. This is an in-process service trace with one execution lane; it does not measure HTTP, shared scheduling or tail latency.
+
+
+A follow-up holds the packed vocabulary head, native DLL, mmap pack, and FIFO workload fixed. One arm materializes the entire 65,536 by 2,560 input embedding table. The other fetches each requested row's quantized bytes and scales from the same pack, preserves the original BF16 rounding, and converts the row to FP32 for inference. It decodes duplicate IDs only once per lookup. We run two fresh processes per condition at 3.5 and 5 GiB, reversing arm order for each repeat. Each successful request is checked by token IDs and byte digests of the final logits and recurrent state.
+
+
+A separate six-process study uses the same native configuration with 32- and 256-token prompts containing four repeated IDs or entirely distinct IDs. Each process performs an eight-token warmup and then generates two tokens per prompt. We compare both embedding paths twice at 5 GiB and run the row path twice at 3 GiB, reversing prompt order in the second round. An encoder shim supplies the controlled IDs. We time embedding selection separately from prefill and check embeddings, outputs and logical provider bytes.
+
+
+\section{Results}
+
+\subsection{Sharing a layer across active sessions}
+
+The primary experiment pairs singleton execution with a shared batch of four for the same 0.1B packed model, prompts and 16 generated tokens per session. Across five alternating pairs, the median four-session completion ratio was 3.52 (39.54 s sequential and 11.23 s shared, reported separately). Logical provider bytes fell by 75\%. A separate correctness probe inspected 112 predicted-token positions: tokens and state bytes matched singleton references, with maximum absolute logit difference 0.000038147. These results demonstrate a fixed-batch mechanism with warm file cache. The public batch interface exposes continuation state only for the first session.
+
+
+A separate four-token sweep at one, two, four and eight sessions used the same 0.1B checkpoint and an additional two-layer 0.01B checkpoint. It reproduced the logical-byte reduction and exact output tokens. At eight sessions both showed 72.5\% fewer logical provider bytes; timing varied from one checkpoint to the other. An exploratory RWKV-7a run also supported the pattern on one deep-embedding pack. The technical report preserves the paired trials and distinguishes logged and normalized provider counters.
+
+
+\subsection{Independent HTTP workers}
+
+With the 0.1B BF16 pack and local simultaneous request waves, four workers delivered 2.20 aggregate tokens/s at four requests and 2.03 at eight, versus 1.27 and 1.36 with one worker. Summed worker RSS at the final health snapshot was 4.03 GB versus 1.03 GB. Outputs matched and the full measured cohort had no failed or rejected requests. At the higher worker count, median time to first token increased even though aggregate throughput improved. These measurements show a concurrency and memory tradeoff on the worker path. They do not compare that path against the fixed batch through the same endpoint.
+
+
+\subsection{Shared and replicated execution on the same HTTP trace}
+
+All 108 measured requests completed with identical decoded text and usage at each trace position. The shared engine formed five pairs and two singleton groups in every repeat. Compared with one worker, it reduced median trace completion from 74.82 to 45.40 seconds and logical provider work from 16.33 to 9.80 GB (40\%). Four workers finished sooner in all three repeats, but used 4.125 GiB median peak Job commit versus 1.019 GiB for the shared engine. The one-worker total was 1.202 GiB. These figures include the service process tree; transport and process topology also differ between shared and worker paths.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Medians across three traces per HTTP policy. The final response time starts at trace origin; p95 describes the 12 request latencies in each trace.}
+\label{tab:httppolicies}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Trace (s) & p95 (s) & Commit (GiB) & Provider (GB) \\
+\midrule
+One worker   & 74.82 & 60.57 & 1.202 & 16.33 \\
+Shared queue & 45.40 & 31.51 & 1.019 & 9.80 \\
+Four workers & 35.78 & 24.04 & 4.125 & 16.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Trace time ranged from 72.30 to 74.96 seconds for one worker, 45.08 to 48.70 for sharing, and 18.40 to 36.45 for four workers. The variation in the four-worker traces makes their exact timing ratios uncertain. The shared path gives a middle choice for this workload: earlier completion than one worker, and lower private commit than replicating the engine. The \href{../evidence/2026-11-25-http-shared-trace-v2/README.md}{same-endpoint study and independent audit} retain every request and the Job messages.
+
+
+The zero-wait control separated grouping from process topology. On the same queue, the singleton and grouping policies finished in median 61.12 and 47.51 seconds, respectively (paired ratios 1.25--1.42; median 1.29). Grouping cut logical provider work from 16.33 to 11.43 GB (30\%), with median peak Job commit of 1.019 GiB under both policies. Every grouping trial formed four pairs and four singleton groups; there were no groups larger than two on this trace. All 72 responses matched in decoded text and token usage at corresponding positions. The \href{../evidence/2026-11-25-http-queue-control/README.md}{queue control} records the individual completions and batch sizes. This result applies to the given arrival stream, with a persistent backlog and compatible requests. The experiment does not establish the best batch limit, the effect of a 120 ms collection wait, or performance under a latency target.
+
+
+\subsection{Pack-bound metadata plans}
+
+The native RWKV-7 layer-streaming backend previously needed an FP16 native checkpoint to discover tensor shapes and build its execution plans, even when the packed provider supplied the weights used for inference. We added a versioned metadata-only plan containing the 899 tensor descriptors and three integrity digests. For the tested 2.9B pack, the plan is 35,504 bytes, compared with the 5,898,633,804-byte FP16 checkpoint. The complete packed weight payload is 3,689,844,744 bytes. Counting just these two required model artifacts, replacing the full checkpoint with the plan reduces the stored total from 9,588,478,548 to 3,689,880,248 bytes (61.5\%). The plan is bound to the pack manifest and weight file; the engine reuses the pack's verified artifact digest rather than hashing multi-gigabyte weights a second time.
+
+
+On one four-token greedy request, native layer streaming with the plan produced the same token IDs, final logits and recurrent-state bytes as the full-checkpoint path. This validates execution parity for one packed RWKV-7 G1G artifact. Plan creation still requires access to the full native file; it is a deployment artifact that can be created once and distributed with the pack. In one non-counterbalanced pair, plan load took 8.96 seconds and native-file load took 10.09 seconds. These descriptive times are too limited to establish a faster load. It demonstrates that the engine can construct the tested plan without requiring the much larger native checkpoint at deployment. The result does not yet validate arbitrary RWKV-7 checkpoints or packs. The plan rejects a mismatched pack, and the source file was absent for one invocation on the same host; a separate clean host remains a follow-up check. The \href{../evidence/2026-11-25-native-plan/README.md}{plan evidence} records the exact format and commands.
+
+
+The format also worked with a BF16 pack for the 0.1B RWKV-7 G1D checkpoint. Its 339 descriptors occupy 13,264 bytes, replacing a 382,437,228-byte native FP16 file. On each of three additional four-token requests, the plan and checkpoint paths produced identical token IDs, final logits and recurrent-state bytes with native layer streaming verified. This extends compatibility to a second checkpoint and weight representation on the same backend and host. The \href{../evidence/2026-11-25-native-plan-small/README.md}{replication records} preserve the exact inputs and output hashes.
+
+
+In a separate local rebuild, a new 2.9B pack from the pinned PyTorch checkpoint reproduced the original weight payload byte for byte and all 1,062 tensor entries. The rebuilt manifest had different provenance bytes. We restored the three archived JSON files after verifying the payload, preserving the plan's exact binding. The reconstructed pack and supplied plan then reproduced the four generated IDs, final logits and recurrent state of the original full-checkpoint reference. The \href{../evidence/2026-11-25-native-plan-pack-rebuild/README.md}{reconstruction record} verifies the deployment recipe on the original host.
+
+
+A \href{../evidence/2026-11-25-native-plan-fedora-wsl-v2/README.md}{clean Fedora WSL2 build} used the standalone source snapshot and the verified 0.1B BF16 inputs. Within Fedora, the plan and native checkpoint produced exact token, logit and state agreement on all three replay prompts. Across Windows and Fedora, generated IDs matched for all three prompts, while final logit and state digests differed. A \href{../evidence/2026-11-25-native-portability-magnitude/README.md}{follow-up array replay} reproduced the original per-platform digests and found maximum absolute differences of 0.00910--0.01487 in final logits and 0.00727--0.00976 in state, across the three prompts. All final logit argmax IDs matched. This compares complete platform stacks on the same physical computer, with no cross-machine result or evidence of a general numerical tolerance.
+
+
+\subsection{Deployment under an enforced private commit budget}
+
+At 5 GiB, both streamed U8 variants and resident Q4\_K completed the trace, while resident FP16 failed to load. Choosing the packed vocabulary head reduced peak Job commit from 4.382 to 4.061 GiB, with identical token IDs for all three requests at both 5 and 9 GiB. Packed-head peak process working set still reached 5.20 GiB under the 5 GiB cap. Q4\_K finished the three requests in 6.79, 13.48 and 19.31 seconds from their respective arrivals at 5 GiB, versus 19.22, 32.51 and 52.39 for packed-head U8. With one trace per cell and uncontrolled cache state, these timings describe that run. The earlier matched-input text evaluation separately quantifies the cost in fidelity of using the resident Q4\_K artifact.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Completion and successful peak Job private commit, in GiB, for one 2.9B trace per original configuration and cap. All failure cells logged a Job memory limit message.}
+\label{tab:commitbudget}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuration & 3.5 GiB cap & 5 GiB cap & 9 GiB cap \\
+\midrule
+Resident FP16 & Fail & Fail & 7.524 \\
+Resident Q4\_K & Fail & 4.148 & 4.148 \\
+Streamed U8, dense head & Fail & 4.382 & 4.382 \\
+Streamed U8, packed head & Fail & 4.061 & 4.061 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 3.5 GiB, both streaming variants hit a 640 MiB temporary allocation in grouped-U8 decoding. Resident Q4\_K hit a 20.6 MiB recurrent-state copy during request execution; resident FP16 encountered a native access violation after its weight-buffer allocation was refused. These failure stages identify work that payload size and steady-state memory cannot explain. The \href{../evidence/2026-11-25-native-commit-budget/README.md}{cap protocol and raw records} retain the OS notifications, diagnostics and completed request outputs.
+
+
+The first engineering replay removed a duplicate float32 cast and guarded the resident model-buffer allocation. Both streaming paths completed again at 5 GiB with unchanged tokens. The packed-head peak fell from 4.061 to 3.740 GiB, while the dense-head peak stayed at 4.382 GiB to three decimals. At 3.5 GiB both streaming paths still ended in access violations after Job limit notifications. Guarded resident FP16 instead returned an explicit allocation error for a 5,928,038,400-byte CPU buffer. The \href{../evidence/2026-11-25-native-commit-replay/README.md}{first replay} retains these results; it changed two pieces of code and ran one trace per cell.
+
+
+With the packed head held fixed, fault traces put both dense-embedding failures at the BF16 conversion during full-table grouped-U8 decode. The row path completed both 3.5 GiB trials, while dense lookup completed neither. At 5 GiB both paths completed: median peak private commit fell from 3.740 to 2.738 GiB, about 27\%. Tokens, final logit bytes and recurrent state bytes match at every corresponding request across successful runs. The 3.5 GiB row runs still reached about 4.29 GiB peak process working set, which includes mapped pages. The \href{../evidence/2026-11-25-native-row-embedding/README.md}{row-lookup ablation} supports the lower private commit claim for this trace; it does not establish a requirement for installed RAM or a general speedup.
+
+
+Both row runs at 3 GiB completed all four controlled prompts, with 2.737 GiB peak private commit and about 4.29 GiB peak working set. At 5 GiB all four processes completed and the median commit reduction was 26.8\%. Embedding, token, final logit and recurrent state digests agreed across all 24 measured requests by prompt. For the 256-token prompts, prefill took 98.9--166.9 seconds; embedding lookup accounted for at most 0.054\% of measured prefill. After warmup, reading 256 distinct embedding rows and two generated rows added 825.6 KB of logical provider traffic to a 9.81 GB request. With four distinct prompt IDs plus two generation reads, the increment was 19.2 KB. The \href{../evidence/2026-11-25-native-embedding-context/README.md}{context extension} uses synthetic token IDs with no 3 GiB dense arm. It supports feasibility under a private commit cap, while the long prefill times limit interactive use at this configuration.
+
+
+\subsection{Reusing repeated system instructions}
+
+An exact-prefix cache can skip shared leading token IDs while retaining one real request token for next-token scoring. A regression replay explains why the full request must be tokenized before choosing the split: separately encoding instruction and suffix changed six of seven deliberately selected tokenizer-boundary examples in the legacy path. The corrected method caches only matching leading IDs. On a miss, each layer saves its recurrent state at the cut during the ordinary weight sweep, then evaluates the suffix while that layer's weights are still active. The cold call therefore preserves output while using one provider sweep.
+
+
+We measured disabled, cold and warm requests with two questions sharing 80 of 88 or 92 input tokens. A fresh engine primed its in-memory cache using the other question before the timed calls. Across three order-balanced 2.9B rounds, median time to first token was 50.99 seconds disabled and 5.14 seconds warm. The two output tokens, final logits and state matched in every round. Cold requests had the same logical provider bytes as disabled requests. At 0.1B, warm median time to first token was 1.44 rather than 8.41 seconds across six rounds. The 2.9B recurrent-state entry contains 21.6 MB. Priming is outside the measurement; the study does not estimate production hit rates, disk traffic or HTTP behavior.
+
+
+\subsection{Device reads during native inference}
+
+We replayed a five-token request using the 2.9B native pack, the same aligned reader and a warmed file in both conditions. The only reader change was whether Windows bypassed its file cache. Across three paired fresh processes, each run produced the same tokens and 19.62 GB of logical provider traffic. The device counter registered 2.53--20.02 MB with buffered reads and 19.624--19.660 GB without buffering. In the unbuffered arm the counter was within 0.2\% of the aligned bytes returned by the reader. Median completion times were 33.70 and 38.10 seconds respectively, with mixed within-pair ordering. This establishes storage-active generation in the unbuffered control. The counters also include unrelated reads on the device and do not separate SSD latency from CPU work or expose SSD controller caching.
+
+
+\subsection{Why prefer the streamed U8 representation?}
+
+An earlier same-input comparison ranked the resident Q4\_K model fastest of three configurations on a repeated 16-token request (4.77 seconds, versus 6.45 for resident FP16 and 12.86 for streamed U8). On 384 selected text targets, the U8 pack raised mean negative log likelihood by 0.0038 nat and reproduced 97.92\% of the reference top-one predictions. Q4\_K raised the same loss by 0.1591 nat and reproduced 82.81\%. These are different codec and execution choices; they show an available latency-versus-fidelity tradeoff for the specific artifacts. They do not give a population estimate for fidelity or establish downstream accuracy.
+
+
+In a separate 2.9B pack, retaining BF16 normalization added 802,816 bytes (0.022\%) and passed a numerical gate that uniform U8 failed. At equal weight-file bytes, calibrated allocation reduced divergence from FP16 at both tested sizes but changed no sampled English grammar decisions relative to normalization alone. The extended report records these separate pack variants and their evaluation.
+
+
+\section{Discussion}
+
+Choose the execution path by the binding constraint. Batch when requests can share a sweep, and budget additional commit if replicating workers. For tightly constrained deployment, count required files and check temporary allocations under the intended limit. Q4\_K offers lower observed latency with a fidelity cost in the tested evaluation.
+
+
+The results concern one CPU host and mostly fixed workloads. The cap experiment cannot estimate tail latency or minimum installed memory. In the measured 2.9B path, 256-token prefill took roughly 99 to 167 seconds even though selecting embeddings contributed little to that time. The current native layer plan processes prompt tokens through a per-token recurrent graph; applications with interactive latency limits should measure prefill separately from memory feasibility. The quality evidence covers selected continuation windows and a limited grammar diagnostic. Priorities for replication include an independent host, a broader arrival mix, a worker-pool comparison at matched total CPU and storage measurements under system memory pressure.
+
+
+Repeated instructions offer one way to reduce this prefill cost. The companion study caches the exact recurrent state after the shared token prefix and captures it during the ordinary layer sweep on misses. Reusing 80 of 88 or 92 input tokens on the 2.9B pack lowered median first-token time from 50.99 to 5.14 seconds across three order-balanced rounds with matching output and final state. This in-memory study primes the prefix outside the timed request and does not test HTTP traffic or the frequency of cache hits.
+
+
+\section{Conclusion}
+
+SSD-RWKV makes several costs of CPU recurrent inference measurable. The study reports complete requests, checked input and output identities, and the resource counters each policy changes. The accompanying protocols let another group repeat those comparisons.
+
+
+\section*{Data and code availability}
+
+The companion technical report and evidence contain the input identities, request protocols, raw output records, analysis code and instructions for native reproduction. Model checkpoints, generated weight packs and compiled libraries are separate inputs. The \href{https://github.com/Kaboomlolxd/SSD-RWKV-engine}{engine repository} identifies the project; use the recorded source and input identities for the experiments. The article, evidence and software have separate license terms.
+
+
+OpenAI Codex (GPT-6) assisted with study design, implementation, local experiment execution, analysis, figures and drafting. The author should confirm the complete disclosure and corresponding contact details before this reading copy is submitted.
+
+\FloatBarrier
+\begin{thebibliography}{}
+\bibitem[Alizadeh et al 2023]{flash} Alizadeh et al: LLM in a flash: Efficient Large Language Model Inference with Limited Memory (2023). \url{https://arxiv.org/abs/2312.11514}.
+\bibitem[B. Peng et al 2025]{rwkv7} B. Peng et al: RWKV-7 "Goose" with Expressive Dynamic State Evolution (2025). \url{https://arxiv.org/abs/2503.14456}.
+\bibitem[Kwon et al 2023]{paged} Kwon et al: Efficient Memory Management for Large Language Model Serving with PagedAttention (2023). \url{https://arxiv.org/abs/2309.06180}.
+\bibitem[Pan et al 2024]{marconi} Pan et al: Marconi: Prefix Caching for the Era of Hybrid LLMs (2024). \url{https://arxiv.org/abs/2411.19379}.
+\bibitem[Sheng et al 2023]{flexgen} Sheng et al: FlexGen: High-Throughput Generative Inference of Large Language Models with a Single GPU (2023). \url{https://arxiv.org/abs/2303.06865}.
+\bibitem[Xu et al 2025]{rwkvquant} Xu et al: RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization (2025). \url{https://arxiv.org/abs/2505.03803}.
+\end{thebibliography}
+\end{document}

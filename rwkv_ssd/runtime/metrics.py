@@ -27,6 +27,10 @@ class LayerTiming:
     layer_id: int
     read_ms: float = 0.0
     staging_ms: float = 0.0
+    # Subsets of staging_ms. These are host times, even on a GPU backend.
+    weight_decode_ms: float = 0.0
+    weight_layout_ms: float = 0.0
+    weight_inject_ms: float = 0.0
     h2d_ms: float = 0.0
     # Accelerator decode breakdowns.  These are informational subcomponents
     # of staging_ms and are intentionally not added to total_ms.
@@ -60,6 +64,14 @@ class MetricsCollector:
     prompt_tokens: int = 0
     tokens_generated: int = 0
     total_wall_s: float = 0.0
+    # Engine-call breakdown. ``prompt_tokenize_ms`` is included in
+    # ``engine_setup_ms``. Setup and backend execution sit inside the legacy
+    # total_wall_s boundary; residency retiering and finalization are outside it.
+    prompt_tokenize_ms: float = 0.0
+    engine_setup_ms: float = 0.0
+    backend_execution_ms: float = 0.0
+    engine_finalize_ms: float = 0.0
+    residency_boundary_ms: float = 0.0
     prefill_wall_s: float = 0.0
     decode_wall_s: float = 0.0
     ttft_s: float = 0.0
@@ -149,6 +161,11 @@ class MetricsCollector:
         self.prompt_tokens = 0
         self.tokens_generated = 0
         self.total_wall_s = 0.0
+        self.prompt_tokenize_ms = 0.0
+        self.engine_setup_ms = 0.0
+        self.backend_execution_ms = 0.0
+        self.engine_finalize_ms = 0.0
+        self.residency_boundary_ms = 0.0
         self.prefill_wall_s = 0.0
         self.decode_wall_s = 0.0
         self.ttft_s = 0.0
@@ -326,6 +343,13 @@ class MetricsCollector:
             "prompt_tokens": self.prompt_tokens,
             "tokens_generated": self.tokens_generated,
             "total_wall_s": round(self.total_wall_s, 4),
+            "engine_stages_ms": {
+                "residency_boundary": round(self.residency_boundary_ms, 3),
+                "setup": round(self.engine_setup_ms, 3),
+                "prompt_tokenize": round(self.prompt_tokenize_ms, 3),
+                "backend_execution": round(self.backend_execution_ms, 3),
+                "finalization": round(self.engine_finalize_ms, 3),
+            },
             "prefill_wall_s": round(self.prefill_wall_s, 4)
             if self.prefill_wall_s
             else 0.0,

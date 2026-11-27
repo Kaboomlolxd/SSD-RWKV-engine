@@ -1,0 +1,39 @@
+{
+  "completed": true,
+  "actual_checkpoint_sha256": "3d118ed77fe94e63e6fc0a6afd5a4fac49fe70da4e3d9d91b628951bb55dd798",
+  "rebuilt_manifest_sha256": "dfff3bcd76c0d80ec0e114c4278a258cc7bdc4244e6a60f1e2bd252e6b5cccfc",
+  "rebuild_audit": {
+    "plan_bytes": 35504,
+    "tensor_descriptors": 899,
+    "plan_sha256": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941",
+    "manifest_sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774",
+    "meta_sha256": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732",
+    "certificate_sha256": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b",
+    "expected_weights_bytes": 3689844744,
+    "expected_weights_sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+    "weights_present_or_validated": true,
+    "rebuilt_tensor_entries_match": true
+  },
+  "native": {
+    "condition": "rebuilt_pack_and_plan",
+    "plan_or_checkpoint_bytes": 35504,
+    "load_seconds": 14.191841199994087,
+    "token_ids": [
+      261,
+      5346,
+      261,
+      5201
+    ],
+    "logits_sha256": "6bc9712259bc895f384530027e0bb13522749e6c0be273327da9b8894ade1e5d",
+    "state_shape": [
+      5406720
+    ],
+    "state_sha256": "fa612aead153216aff1da138b1f96ccd67f235513643f4588c04c6fa18f03b03",
+    "native_layer_streaming": true,
+    "reported_rss_peak_bytes": 6360870912,
+    "streamed_provider_bytes": 16770974728
+  },
+  "exact_reference_parity": true,
+  "packer.log_sha256": "caf5c131b894764129f532fc3c51794e8604ec9bab3fe4248e6d566b10b5624a",
+  "native.log_sha256": "6dc9fb2442dbe33be6e2c594cd99e31d1ec5ae3815a2361cdc727ff874a14bd1"
+}

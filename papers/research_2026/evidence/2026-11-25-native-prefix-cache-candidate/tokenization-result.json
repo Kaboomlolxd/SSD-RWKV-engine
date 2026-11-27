@@ -1,0 +1,313 @@
+{
+  "rows": [
+    {
+      "case": "merge_no_common_prefix",
+      "full_ids": [
+        34550,
+        45,
+        40213,
+        34
+      ],
+      "prefix_ids": [
+        7680
+      ],
+      "suffix_ids": [
+        2021,
+        45,
+        40213,
+        34
+      ],
+      "legacy_ids": [
+        7680,
+        2021,
+        45,
+        40213,
+        34
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [],
+      "candidate_suffix_ids": [
+        34550,
+        45,
+        40213,
+        34
+      ],
+      "candidate_key": null
+    },
+    {
+      "case": "merge_trailing_space",
+      "full_ids": [
+        33155,
+        40213,
+        34
+      ],
+      "prefix_ids": [
+        33155,
+        33
+      ],
+      "suffix_ids": [
+        36017,
+        34
+      ],
+      "legacy_ids": [
+        33155,
+        33,
+        36017,
+        34
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [
+        33155
+      ],
+      "candidate_suffix_ids": [
+        40213,
+        34
+      ],
+      "candidate_key": "rwkvcpp-token-prefix-v1:ba8f5670db4e81c29d36d4b5532a80ce6cec3f90107aabe6a843f07eaf6e56ce"
+    },
+    {
+      "case": "merge_newlines",
+      "full_ids": [
+        48438,
+        59,
+        261,
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "prefix_ids": [
+        48438,
+        59,
+        11
+      ],
+      "suffix_ids": [
+        11,
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_ids": [
+        48438,
+        59,
+        11,
+        11,
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [
+        48438,
+        59
+      ],
+      "candidate_suffix_ids": [
+        261,
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "candidate_key": "rwkvcpp-token-prefix-v1:a5d0813cb0ea6166ad1a74c6221ccac813be97a0511df8237312f89a22d5e074"
+    },
+    {
+      "case": "preserved_prefix",
+      "full_ids": [
+        6833,
+        21286,
+        332,
+        51137,
+        59179,
+        47,
+        261,
+        24281,
+        59,
+        20935,
+        8150,
+        7946,
+        22590,
+        47092,
+        47
+      ],
+      "prefix_ids": [
+        6833,
+        21286,
+        332,
+        51137,
+        59179,
+        47,
+        261
+      ],
+      "suffix_ids": [
+        24281,
+        59,
+        20935,
+        8150,
+        7946,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_ids": [
+        6833,
+        21286,
+        332,
+        51137,
+        59179,
+        47,
+        261,
+        24281,
+        59,
+        20935,
+        8150,
+        7946,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_differs": false,
+      "candidate_cached_ids": [
+        6833,
+        21286,
+        332,
+        51137,
+        59179,
+        47,
+        261
+      ],
+      "candidate_suffix_ids": [
+        24281,
+        59,
+        20935,
+        8150,
+        7946,
+        22590,
+        47092,
+        47
+      ],
+      "candidate_key": "rwkvcpp-token-prefix-v1:2870d0a4deeb03c9d995db08d28130a487ebe97ef443ec7179f41b899a8566e5"
+    },
+    {
+      "case": "merge_normal_instruction",
+      "full_ids": [
+        40301,
+        116,
+        31475,
+        4435,
+        51276,
+        47,
+        28851,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "prefix_ids": [
+        40301,
+        116,
+        31475,
+        4435,
+        51276,
+        47,
+        33
+      ],
+      "suffix_ids": [
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_ids": [
+        40301,
+        116,
+        31475,
+        4435,
+        51276,
+        47,
+        33,
+        23618,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [
+        40301,
+        116,
+        31475,
+        4435,
+        51276,
+        47
+      ],
+      "candidate_suffix_ids": [
+        28851,
+        6957,
+        22590,
+        47092,
+        47
+      ],
+      "candidate_key": "rwkvcpp-token-prefix-v1:8a59dd999c27d787e1e74087e3b712ae15a432b96acd7282c984bbef93408039"
+    },
+    {
+      "case": "empty_suffix",
+      "full_ids": [
+        62994,
+        59,
+        60592,
+        47
+      ],
+      "prefix_ids": [
+        62994,
+        59,
+        60592,
+        47
+      ],
+      "suffix_ids": [],
+      "legacy_ids": [
+        62994,
+        59,
+        60592,
+        47,
+        0
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [
+        62994,
+        59,
+        60592
+      ],
+      "candidate_suffix_ids": [
+        47
+      ],
+      "candidate_key": "rwkvcpp-token-prefix-v1:f1eb8a91f0736250af423e8d24928abc2fd686dfbe35cd88b3eb2f4e2e822235"
+    },
+    {
+      "case": "one_token",
+      "full_ids": [
+        98
+      ],
+      "prefix_ids": [
+        98
+      ],
+      "suffix_ids": [],
+      "legacy_ids": [
+        98,
+        0
+      ],
+      "legacy_differs": true,
+      "candidate_cached_ids": [],
+      "candidate_suffix_ids": [
+        98
+      ],
+      "candidate_key": null
+    }
+  ]
+}

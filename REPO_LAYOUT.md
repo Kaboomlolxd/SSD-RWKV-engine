@@ -17,7 +17,8 @@ operator-models/    User-supplied checkpoints and prepared packs (outside Git)
 research/           Small architecture/state reference models, not production backends
 storage_bench/      Linux storage ceiling research artifact
 simulations/        Legacy feasibility simulations
-papers/             Optional paper drafts
+test_model/         Local checkpoint inputs and the ChatRWKV submodule
+papers/             Archived technical reports, drafts and saved results
 ```
 
 ## Primary entry points
@@ -45,8 +46,13 @@ structural verification: lossy real RWKV-7 packs also need a passing
 `quality_certificate.json` bound to the manifest, sidecar metadata, and every
 declared artifact.
 
-For the current 2.9B grouped-U8 experiment, the reproducible build and release
-check are:
+For day-to-day work in the development checkout, keep the three
+[local checkpoints](docs/MODEL_IMPORT.md#local-development-with-one-pack)
+and create just the pack you need. Use the synthetic or 0.01B pack for
+smoke checks. Rebuild a GGML conversion only for a run that needs rwkv.cpp.
+
+To recreate the historical 2.9B grouped-U8 profile, build and qualify it
+against the inputs for the new run:
 
 ```powershell
 python -m rwkv_ssd.tools.pack_runtime `

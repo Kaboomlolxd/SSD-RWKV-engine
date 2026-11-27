@@ -90,13 +90,13 @@ def _layer_cache_path(pack_dir: Path, layer_id: int, weights_key: str) -> Path:
     return _cache_dir(pack_dir) / f"layer_{layer_id}_{digest}.bin"
 
 
-def cache_enabled(env: str | None) -> bool:
-    raw = (env or "auto").strip().lower()
+def cache_enabled(env: str | bool | int | None, *, auto_enabled: bool = True) -> bool:
+    raw = str(env).strip().lower() if env is not None else "auto"
     if raw in ("0", "false", "no", "off"):
         return False
     if raw in ("1", "true", "yes", "on"):
         return True
-    return raw in ("", "auto")
+    return auto_enabled and raw in ("", "auto")
 
 
 def _encode_layer_payload(

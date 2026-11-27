@@ -1,0 +1,177 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "torch": "2.13.0+xpu",
+  "max_tokens": 4,
+  "devices": {
+    "xpu": {
+      "prompts": [
+        {
+          "prompt": "The weather today is",
+          "ids_match": true,
+          "ids": [
+            32386,
+            30475,
+            45,
+            21265
+          ],
+          "reference_ids": [
+            32386,
+            30475,
+            45,
+            21265
+          ],
+          "kl": 0.0003146598464809358,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.006104821184042163
+        },
+        {
+          "prompt": "The capital of Canada is",
+          "ids_match": false,
+          "ids": [
+            22590,
+            30449,
+            4706,
+            44672
+          ],
+          "reference_ids": [
+            44672,
+            47,
+            11,
+            46
+          ],
+          "kl": 7.731672286987305,
+          "final_top10_overlap": 0.0,
+          "final_argmax_match": false,
+          "state_relative_error": 0.9244003934802631
+        },
+        {
+          "prompt": "def factorial(n):",
+          "ids_match": true,
+          "ids": [
+            28352,
+            1942,
+            345,
+            3590
+          ],
+          "reference_ids": [
+            28352,
+            1942,
+            345,
+            3590
+          ],
+          "kl": 8.16793690319173e-05,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.011132083219854429
+        },
+        {
+          "prompt": "A story begins with",
+          "ids_match": true,
+          "ids": [
+            332,
+            40240,
+            21384,
+            39095
+          ],
+          "reference_ids": [
+            332,
+            40240,
+            21384,
+            39095
+          ],
+          "kl": 0.0005369267892092466,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.009307569823273812
+        }
+      ],
+      "empty_prompt_repeat_match": true
+    },
+    "cpu": {
+      "prompts": [
+        {
+          "prompt": "The weather today is",
+          "ids_match": true,
+          "ids": [
+            32386,
+            30475,
+            45,
+            21265
+          ],
+          "reference_ids": [
+            32386,
+            30475,
+            45,
+            21265
+          ],
+          "kl": 0.0002582708257250488,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.006781722975222274
+        },
+        {
+          "prompt": "The capital of Canada is",
+          "ids_match": true,
+          "ids": [
+            22590,
+            51128,
+            4706,
+            22590
+          ],
+          "reference_ids": [
+            22590,
+            51128,
+            4706,
+            22590
+          ],
+          "kl": 0.0011130275670439005,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.00783286556535026
+        },
+        {
+          "prompt": "def factorial(n):",
+          "ids_match": true,
+          "ids": [
+            28352,
+            1942,
+            345,
+            3590
+          ],
+          "reference_ids": [
+            28352,
+            1942,
+            345,
+            3590
+          ],
+          "kl": 0.00014419482613448054,
+          "final_top10_overlap": 0.9,
+          "final_argmax_match": true,
+          "state_relative_error": 0.010244933005291395
+        },
+        {
+          "prompt": "A story begins with",
+          "ids_match": true,
+          "ids": [
+            332,
+            40240,
+            30971,
+            39095
+          ],
+          "reference_ids": [
+            332,
+            40240,
+            30971,
+            39095
+          ],
+          "kl": 0.0003592659195419401,
+          "final_top10_overlap": 1.0,
+          "final_argmax_match": true,
+          "state_relative_error": 0.005499480625546244
+        }
+      ],
+      "empty_prompt_repeat_match": true
+    }
+  }
+}

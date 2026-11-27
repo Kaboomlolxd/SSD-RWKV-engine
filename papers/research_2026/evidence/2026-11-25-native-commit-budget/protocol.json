@@ -1,0 +1,125 @@
+{
+  "question": "Which native CPU early deployment configurations complete a fixed staggered request trace under enforced process-tree private commit caps?",
+  "exploratory_after": "Earlier unbounded 2.9B measurement of process private commit informed cap selection; no Job-limited run inspected at freeze.",
+  "identity": {
+    "papers\\research_2026\\experiments\\native_commit_budget.py": {
+      "bytes": 13408,
+      "sha256": "bc093d55716e0175d925d666ff7096c236b2337201e655a1711259cbbc5f833b"
+    },
+    "backends\\rwkvcpp_ref\\build\\bin\\librwkv.dll": {
+      "bytes": 1411688,
+      "sha256": "2cf8e829525d8acf9c37dd544e08f9f3032fdfab402d18ce0acdaa7fd677be82"
+    },
+    "rwkv_ssd\\runtime\\engine.py": {
+      "bytes": 117296,
+      "sha256": "1c07fc9622a941d2e04f29d0172f60b08774b23d3dfb6da92eb9ef2057f849c6"
+    },
+    "rwkv_ssd\\backends\\rwkvcpp.py": {
+      "bytes": 96962,
+      "sha256": "7879c4905335dfdbdcf2fdd49fa7a8dc9d3f60f324d7f81500c6769a74c54f3e"
+    },
+    "rwkv_ssd\\runtime\\native_plan.py": {
+      "bytes": 9528,
+      "sha256": "93e240436065ccfb6c5d48861a76a6715c2c54ee0b17c584f344a4f77f91ef84"
+    },
+    "test_model\\runtime_pack_2.9b_grouped_quality\\manifest.json": {
+      "bytes": 321390,
+      "sha256": "33615897cbccf05474a55fa7020736312e2f30c663321341636b58330dd94774"
+    },
+    "test_model\\runtime_pack_2.9b_grouped_quality\\meta.json": {
+      "bytes": 277,
+      "sha256": "8c4beb0aca86219f8b843f1f91a762d38867b7ca033d5a63a69b9e244c7fd732"
+    },
+    "test_model\\runtime_pack_2.9b_grouped_quality\\weights.bin": {
+      "bytes": 3689844744,
+      "sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4"
+    },
+    "test_model\\runtime_pack_2.9b_grouped_quality\\quality_certificate.json": {
+      "bytes": 1356,
+      "sha256": "3fe3b2ec1b7f91db61bf90faf15126900bd6f8b3c12e77453189ad7647f8bd9b"
+    },
+    "test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin": {
+      "bytes": 5898633804,
+      "sha256": "08060276f08d508db370adfb220ad8a0b9b7b4c13136d3ddce0c93eff8869c1f"
+    },
+    "test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-Q4_K.bin": {
+      "bytes": 2281046604,
+      "sha256": "58bde8c66ff6ecda292da5ceff8d12390e7000befbcc780277bf54c3727a8241"
+    },
+    "papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan": {
+      "bytes": 35504,
+      "sha256": "eebdef754f116a42a6042153b22ad05aa8ecd9cf73e25c2960aebd3bc0f51941"
+    }
+  },
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "caps_bytes": [
+    3758096384,
+    5368709120,
+    9663676416
+  ],
+  "rows": [
+    [
+      0,
+      "Write a short explanation of why recurrent models can be useful for local applications."
+    ],
+    [
+      2,
+      "Describe a practical way to make a scientific result easier to reproduce."
+    ],
+    [
+      4,
+      "List two factors that affect response time when several people share a computer."
+    ]
+  ],
+  "max_tokens": 12,
+  "threads": 4,
+  "schedule": "Fresh 64-bit workers join distinct Windows Jobs before importing the engine; FIFO single lane; one passage through all cells, varying position across caps. Two streaming variants change only the head representation. The resident paths use different native representations.",
+  "order": [
+    [
+      2,
+      0,
+      3,
+      1
+    ],
+    [
+      1,
+      3,
+      0,
+      2
+    ],
+    [
+      0,
+      2,
+      1,
+      3
+    ]
+  ],
+  "conditions": {
+    "resident_fp16": {
+      "native_input": "test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin",
+      "mode": "resident",
+      "packed_head": false
+    },
+    "resident_q4k": {
+      "native_input": "test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-Q4_K.bin",
+      "mode": "resident",
+      "packed_head": false
+    },
+    "stream_dense_head": {
+      "native_input": "papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan",
+      "mode": "streaming",
+      "packed_head": false
+    },
+    "stream_packed_head": {
+      "native_input": "papers\\research_2026\\evidence\\2026-11-25-native-plan\\rwkv7-g1g-2.9b.plan",
+      "mode": "streaming",
+      "packed_head": true
+    }
+  },
+  "analysis": "Report successful trace completion, job peak commit, process peak working set, startup, each issue-to-completion and service time, aggregate tokens per trace wall time, and ordered token IDs. Primary is cap feasibility. Three arrivals give no stable p95 estimate. Errors retain phase and exit code; code alone does not diagnose a cap refusal. No total device memory or throughput SLO claim.",
+  "limitations": "File pages, OS cache, and RAM of the parent are outside the job commit budget; OS cache state is uncontrolled; one host. Trace measures in-process FIFO service, not HTTP or layer sharing."
+}

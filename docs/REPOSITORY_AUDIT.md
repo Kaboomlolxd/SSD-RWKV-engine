@@ -1,14 +1,12 @@
 # Repository audit
 
-Audit date: **2026-09-01**
+Audit date: **2026-11-26**
 Scope: working tree at `main`, including the Python engine, local serving
 surface, native/submodule paths, pack and quantization flow, benchmarks,
 deployment examples, tests, research artifacts, and documentation.
 
-This is an audit of the current checkout and its release boundary. Source and
-documentation remediation is committed in the superproject; model payloads
-and generated benchmark output remain local and ignored. No reset, checkout,
-or broad file move was performed.
+This is an audit of the current checkout and its release boundary. The Arc
+changes and evidence are in the working tree. Local model payloads are ignored.
 
 ## Executive verdict
 
@@ -37,7 +35,7 @@ The release boundary is therefore:
 | `rwkvcpp` resident CPU | **Green/amber** | Best real CPU deployment candidate; matching GGML and native build are required. |
 | `rwkvcpp` grouped-U8 streaming | **Amber** | Default compact direction; short-smoke certified and native memory/throughput-gated, but long-run quality is open. |
 | Local HTTP service | **Amber** | Bounded local service with workers, sessions, cancellation, and metrics; not an internet-facing deployment. |
-| XPU | **Amber/red** | LUT decode is implemented and hardware evidence exists, but matrix compute is unavailable on the audited host and grouped-U8 is not supported there. |
+| XPU | **Amber** | Arc 140V matrix compute and resident RWKV-7 BF16 decode now pass a local smoke; streaming, quality, and thermal qualification remain open. |
 | CUDA/GDS/MPS | **Red** | Roadmap/research boundary; no local production gate. |
 | Albatross | **Amber/red** | Layer-wise CUDA pack adapter is wired to the shared provider and F1-F5 lifecycle; external checkout, compatible variant, CUDA, tokenizer, and quality/throughput gates remain required. |
 
@@ -53,6 +51,68 @@ release are:
 3. Define a real distribution/deployment boundary: model artifact delivery,
    native binary provenance, CI asset policy, and a gateway/TLS/rate-limit
    story for anything beyond localhost.
+
+## Arc and SSD performance findings
+
+1. **The recurring cost is the layer payload.** The recurrent state has fixed
+   size at a fixed model width and depth. The 2.9B BF16 pack still requests
+   about 5.23 GB of weights per strict sweep with no layer cache. Sustaining
+   10.45 tokens/s with those bytes coming from physical storage would require
+   about 55 GB/s of effective read bandwidth before staging or compute. Papers
+   1–4 model layouts, compression and thermal behavior, scheduling, and
+   resilience; their inputs are scenarios. The combined report measures CPU
+   workloads and distinguishes provider reads from physical SSD traffic.
+2. **The raw path copied more than it needed to.** The mmap reader made an
+   intermediate bytes object; layer slices and tensor conversion made further
+   copies. The provider now passes writable views for raw tensors and lets the
+   accelerator transfer create independent device storage. The first six-token
+   streaming request fell from 91.18 s to 25.07 s with the same IDs and logical
+   reads. With no matched warm baseline, treat this as a directional result.
+3. **Loading and dispatch hid gaps in the Arc path.** The resident skeleton
+   kept all raw tensor bytes while populating device weights, and generation
+   could call missing TorchScript methods. The loader now processes one tensor
+   at a time, ordinary skeletons load from the pack without a source
+   checkpoint, and Arc resident generation and continuation use the pack
+   forward path. Request metrics now expose RWKV-7 decode wall time and
+   provider cache accounting for token ID requests.
+4. **The Albatross validator rejected ordinary packs.** It expected a
+   transposed head and input normalization in every block. It now accepts the
+   importer's raw layout and the block 0 normalization. The default embedding
+   and head hooks now apply the corresponding normalization. The SSD provider
+   still owns the layer weights; the adapter and CUDA execution need separate
+   validation on an NVIDIA host.
+
+See the [resident comparison](../bench/results/xpu_arc140v_rwkv7_20261126.json)
+and [strict streaming diagnostic](../bench/results/xpu_arc140v_rwkv7_streaming_20261126.json).
+
+### Follow-up on streaming and disk use
+
+| Finding | Change or evidence |
+|---|---|
+| Per-tensor GPU transfers issue many blocking copies for one raw layer | Added an opt-in slab upload with disjoint tensor views. Greedy IDs and read bytes matched; the small A/B did not improve 2.9B throughput. Fixed partial residency reduced reads by 37.5% and improved throughput on the same pack. |
+| CUDA allocated three pinned host and three device buffers for an unused staging ring | Removed startup allocation. It had reserved up to about six times the largest layer payload; no current provider path uses it. |
+| Dense materialization ignored ready raw prefetch; a dense view could retain an oversized layer after cache eviction | Reuse a covering, compatible span and retain the dense view only while its tensors are still cached. A ready future is drained only once. |
+| Striped coalesced reads appeared in layer rows but not in the request total | Count delivered logical payload bytes in both places. Physical stripe reads may include additional alignment bytes. |
+| YAML `decode_disk_cache: 0` could resolve as `auto`, and strict cache mode inherited automatic decoded copies | Honor numeric and boolean values. `cache_format: none` now requires explicit enablement for a disk cache. |
+| Albatross projected full vocabulary logits on every prefill token | Project only the final prefill token and preserve state on an empty continuation. CUDA hardware qualification remains open. Prefill still sweeps the pack once per prompt token for adapters with only a token-step hook. |
+| Removing two weight entries could leave both inside one wide I/O span | The LittleBit probe splits the span around large gaps. The rank 192+128 run verified fewer logical reads but changed the top prediction on all three prompts. |
+| Dense CPU streaming materialized transposed projections and cloned transient weights every sweep | For ordinary uncompressed RWKV-7, borrow the writable layer buffer and attach transient weights directly. CPU uses strided projection views by default. The two-sample 2.9B CPU median decode fell from 21.72 to 6.28 s with matching IDs and read volume. |
+| Arc attachment cloned tensors that were already on the device | Borrow transient device tensors. Attachment time fell without a conclusive whole-request improvement from borrowing alone. Arc continues to use the canonical strides because the 0.1B strided comparison did not match every greedy output. |
+| Arc spent more device time rearranging dense weights than multiplying them | For large, aligned BF16 projections, transpose in two passes with shorter strides. The output still has the same contiguous layout and values. A short 2.9B A/B measured 7.12 to 5.51 s median decode with matching IDs. The intermediate uses one matrix of extra temporary device memory; set `RWKV_XPU_TILED_TRANSPOSE=0` to disable it. |
+| Buffered range reads created temporary byte copies | Read directly into writable destinations when the store and operating system support it. The Windows explicit-read A/B preserved logical bytes and greedy IDs. |
+| Arc allocated and discarded an approximately 163 MB host span for every block on the 2.9B pack | `--io-detail` isolated the repeated span reads. Reuse one bounded writable host buffer on synchronous dense mmap. The short warm A/B cut median request time from 5.94 s to 2.23 s with the same IDs and logical bytes; opt out with `RWKV_XPU_REUSE_HOST_SPAN=0`. |
+| CPU cloned tensors that had already copied an immutable byte source into private writable storage | Let Torch keep the private buffer. Writable caller-owned buffers still copy unless the caller explicitly permits borrowing. |
+| First token timing omitted prefill, an empty prompt could reuse old logits, and sequence prefill could record a layer twice | Measure first token time through sampling, start empty streaming prompts from token 0, and reuse the provider's existing timing row. |
+| Arc could choose a different first greedy token on identical requests | Reproduced on 0.1B with the older layout copy and tensor attachment. Profiler `--deterministic` requests deterministic Torch operations; all ten repeats matched for the problem prompt in this mode. This is a focused result, not a global runtime guarantee. |
+
+The [profiling runbook](../bench/README.md#profile-an-existing-pack) shows how
+to capture CPU operations and real GPU activity without writing another pack.
+The Arc traces attributed 3.41 s to the untiled layout copies and 0.72 s to
+the tiled ones. The tiled trace found 3.48 s of provider reads with no
+recorded GPU activity, plus 0.79 s in host-to-device copies. The next
+comparisons should measure how much each residency budget reduces these
+reads, and distinguish physical storage limits from in-memory reads. The
+[Arc runbook](ACCELERATORS.md) gives the existing partial residency profile.
 
 ## Architecture map
 
@@ -121,7 +181,7 @@ family, device, mode, pack codec, native ABI, and quality certificate.
 | Device/path | What the source actually does | Readiness |
 |---|---|---|
 | CPU | Primary implementation for ChatRWKV, rwkv.cpp, synthetic, provider, and native grouped-U8. | **Current release scope**, with model/pack-specific qualification. |
-| Intel XPU | Probes runtime and matrix compute separately; can use XPU for LUT2 decode while falling back to CPU model compute when matrix engines fail. CPU-reference and fallback tests are broad; opt-in hardware tests are skipped when XPU is unavailable. | **Experimental/hardware-gated**. Not a grouped-U8 production path. |
+| Intel XPU | Probes runtime and matrix compute separately; ordinary RWKV-7 dense BF16 can run through the pack-built ChatRWKV skeleton on Arc. A local 2.9B resident smoke matched 16 greedy tokens against CPU. | **Experimental/hardware-gated**. The smoke does not qualify SSD-streaming performance, grouped-U8, DeepEmbed qkv/DEA, sustained thermal behavior, or general model quality. |
 | CUDA | Device selection/fallback and some staging/decode abstractions exist; no audited production model/backend gate. | **Roadmap/hardware-gated**. |
 | GDS / io_uring | Documented and simulated/researched, but `check_backends` reports `io_uring_engine: false`; engine I/O is mmap/pread/threaded. | **Research only**. |
 | MPS/Metal | Mentioned in roadmap/vendor references, but no local release gate or engine qualification. | **Unsupported claim**. |

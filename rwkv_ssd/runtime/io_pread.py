@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import os
 import threading
 from pathlib import Path
@@ -20,14 +21,31 @@ class PreadWeightStore:
         if hasattr(os, "O_BINARY"):
             flags |= os.O_BINARY
         self._fd = os.open(weights_path, flags)
-        self._size = os.fstat(self._fd).st_size
+        try:
+            self._size = os.fstat(self._fd).st_size
+            self._reader = None if hasattr(os, "pread") else io.FileIO(self._fd, "rb", closefd=False)
+        except BaseException:
+            os.close(self._fd)
+            raise
         # Windows has no os.pread; its lseek+read fallback shares the file
         # descriptor cursor and must be serialized per shard. Different shard
         # stores still run concurrently in ShardedWeightStore.
         self._fallback_lock = threading.Lock()
 
     def _read_span_into(self, offset: int, view: memoryview) -> None:
-        def read_all() -> None:
+        reader = self._reader
+        if reader is not None:
+            # FileIO.readinto reads into the caller's slab. os.read would
+            # allocate a temporary bytes object and copy it a second time.
+            with self._fallback_lock:
+                reader.seek(offset)
+                pos = 0
+                while pos < len(view):
+                    n = reader.readinto(view[pos:])
+                    if not n:
+                        raise OSError(f"pread short read at {offset + pos}: got {n}")
+                    pos += n
+        else:
             pos = 0
             while pos < len(view):
                 n = pread_at(self._fd, view[pos:], offset + pos)
@@ -35,14 +53,12 @@ class PreadWeightStore:
                     raise OSError(f"pread short read at {offset + pos}: got {n}")
                 pos += n
 
-        if hasattr(os, "pread"):
-            read_all()
-        else:
-            with self._fallback_lock:
-                read_all()
-
     def close(self) -> None:
-        os.close(self._fd)
+        try:
+            if self._reader is not None:
+                self._reader.close()
+        finally:
+            os.close(self._fd)
 
     def __enter__(self) -> PreadWeightStore:
         return self

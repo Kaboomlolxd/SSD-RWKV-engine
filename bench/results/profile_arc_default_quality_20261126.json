@@ -1,0 +1,70 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "tiled": "default, with canonical projection layout",
+  "checks": [
+    {
+      "prompt": "The capital of Canada is",
+      "legacy": [
+        44672,
+        47,
+        11,
+        46
+      ],
+      "default": [
+        22590,
+        30449,
+        4706,
+        44672
+      ],
+      "match": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "legacy": [
+        28352,
+        1942,
+        345,
+        3590
+      ],
+      "default": [
+        28352,
+        1942,
+        345,
+        3590
+      ],
+      "match": true
+    },
+    {
+      "prompt": "The weather today is",
+      "legacy": [
+        32386,
+        30475,
+        45,
+        21265
+      ],
+      "default": [
+        32386,
+        30475,
+        45,
+        21265
+      ],
+      "match": true
+    },
+    {
+      "prompt": "A story begins with",
+      "legacy": [
+        332,
+        40240,
+        30971,
+        39095
+      ],
+      "default": [
+        332,
+        40240,
+        21384,
+        39095
+      ],
+      "match": false
+    }
+  ]
+}

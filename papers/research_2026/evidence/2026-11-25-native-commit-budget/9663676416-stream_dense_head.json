@@ -1,0 +1,179 @@
+{
+  "configuration": "stream_dense_head",
+  "limit_bytes": 9663676416,
+  "job_peak_commit_bytes": 4705038336,
+  "process_peak_commit_bytes": 4702760960,
+  "elapsed_with_startup_s": 94.2992227000068,
+  "returncode": 0,
+  "job_messages": [
+    {
+      "code": 6,
+      "process_id": 6136
+    },
+    {
+      "code": 6,
+      "process_id": 32868
+    },
+    {
+      "code": 6,
+      "process_id": 23680
+    },
+    {
+      "code": 7,
+      "process_id": 23680
+    },
+    {
+      "code": 7,
+      "process_id": 6136
+    }
+  ],
+  "complete": true,
+  "events": [
+    {
+      "event": "loading",
+      "memory": {
+        "rss": 216494080,
+        "peak_rss": 216494080,
+        "commit": 298024960,
+        "peak_commit": 298024960,
+        "private": 298024960
+      }
+    },
+    {
+      "event": "loaded",
+      "seconds": 14.75943490001373,
+      "memory": {
+        "rss": 540049408,
+        "peak_rss": 541069312,
+        "commit": 2306981888,
+        "peak_commit": 2306981888,
+        "private": 2306981888
+      }
+    },
+    {
+      "event": "request_start",
+      "index": 0,
+      "issued_s": 0.0006963000050745904,
+      "service_start_s": 0.0007538999780081213
+    },
+    {
+      "event": "request_done",
+      "index": 0,
+      "finish_s": 26.86697939998703,
+      "queue_s": 5.759997293353081e-05,
+      "latency_s": 26.866283099981956,
+      "service_s": 26.866225500009023,
+      "first_token_s": 14.984671799989883,
+      "token_ids": [
+        261,
+        5346,
+        261,
+        5201,
+        3448,
+        24192,
+        287,
+        59,
+        28851,
+        6957,
+        22590,
+        29689
+      ],
+      "memory": {
+        "rss": 5690331136,
+        "peak_rss": 6382804992,
+        "commit": 3883208704,
+        "peak_commit": 4702760960,
+        "private": 3883208704
+      },
+      "packed_head_active": false,
+      "provider_bytes": 42933339144
+    },
+    {
+      "event": "request_start",
+      "index": 1,
+      "issued_s": 2.0273988000117242,
+      "service_start_s": 26.87146529997699
+    },
+    {
+      "event": "request_done",
+      "index": 1,
+      "finish_s": 49.14344469999196,
+      "queue_s": 24.844066499965265,
+      "latency_s": 47.116045899980236,
+      "service_s": 22.27197940001497,
+      "first_token_s": 35.14560499996878,
+      "token_ids": [
+        11,
+        46,
+        3448,
+        40301,
+        5383,
+        50582,
+        55975,
+        45,
+        32115,
+        46,
+        1782,
+        46
+      ],
+      "memory": {
+        "rss": 5711663104,
+        "peak_rss": 6382804992,
+        "commit": 3904225280,
+        "peak_commit": 4702760960,
+        "private": 3904225280
+      },
+      "packed_head_active": false,
+      "provider_bytes": 42513842176
+    },
+    {
+      "event": "request_start",
+      "index": 2,
+      "issued_s": 4.001113099977374,
+      "service_start_s": 49.14368550002109
+    },
+    {
+      "event": "request_done",
+      "index": 2,
+      "finish_s": 70.48120039998321,
+      "queue_s": 45.14257240004372,
+      "latency_s": 66.48008730000583,
+      "service_s": 21.337514899962116,
+      "first_token_s": 54.51059650001116,
+      "token_ids": [
+        11,
+        46,
+        3448,
+        40301,
+        5383,
+        20996,
+        46685,
+        4706,
+        40084,
+        21265,
+        22590,
+        61720
+      ],
+      "memory": {
+        "rss": 5712490496,
+        "peak_rss": 6382804992,
+        "commit": 3905212416,
+        "peak_commit": 4702760960,
+        "private": 3905212416
+      },
+      "packed_head_active": false,
+      "provider_bytes": 42513842176
+    },
+    {
+      "event": "trace_done",
+      "seconds": 70.48120039998321,
+      "memory": {
+        "rss": 5712490496,
+        "peak_rss": 6382804992,
+        "commit": 3905212416,
+        "peak_commit": 4702760960,
+        "private": 3905212416
+      }
+    }
+  ]
+}

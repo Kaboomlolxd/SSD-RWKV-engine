@@ -1,0 +1,14 @@
+{
+  "raw_result_sha256": "8b3e0aeda7932a491d087f1dbf41c85073d82999041fc1fa4caf01b91889d7c7",
+  "tensor_entries": 1062,
+  "recorded_weight_payload_sha256": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4",
+  "recorded_weight_payload_bytes": 3689844744,
+  "token_ids": [
+    261,
+    5346,
+    261,
+    5201
+  ],
+  "exact_full_checkpoint_output": true,
+  "raw_model_payload_included_in_audit": false
+}

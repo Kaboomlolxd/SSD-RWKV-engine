@@ -32,7 +32,7 @@ def _codec_name(entry: TensorEntry) -> str:
 
 
 def decode_weight_to_tensor(
-    data: bytes | memoryview,
+    data: bytes | bytearray | memoryview,
     entry: TensorEntry,
     device: torch.device,
     *,
@@ -42,7 +42,7 @@ def decode_weight_to_tensor(
     """Fast path: packed blob -> tensor (engine hot path)."""
     codec = _codec_name(entry)
     if codec == "none":
-        return tensor_from_bytes(bytes(data), entry, device)
+        return tensor_from_bytes(data, entry, device)
     if codec == "scale_u8":
         return decode_scale_to_tensor(data, entry, device, bits=8)
     if codec == "scale_u8_grouped":

@@ -13,9 +13,9 @@ import torch.nn.functional as F
 
 from rwkv_ssd.runtime.device import resolve_device
 from rwkv_ssd.runtime.manifest import Manifest, TensorEntry
-from rwkv_ssd.runtime.rwkv7_weights import prepare_rwkv7_tensor_for_z, tensors_from_entries
-from rwkv_ssd.runtime.tensor_loader import tensor_from_bytes
-from rwkv_ssd.runtime.weight_store import WeightStore, open_weight_store
+from rwkv_ssd.runtime.dequant import decode_weight_to_tensor
+from rwkv_ssd.runtime.rwkv7_weights import prepare_rwkv7_tensor_for_z
+from rwkv_ssd.runtime.weight_store import open_weight_store
 
 
 def parse_rwkv7_strategy(strategy: str) -> tuple[str, torch.dtype]:
@@ -190,10 +190,12 @@ def build_rwkv7_skeleton_from_pack(
     else:
         store = open_weight_store(manifest.weights_path)
     try:
-        raw = {e.name: store.read_bytes(e) for e in init_entries}
-        z = tensors_from_entries(raw, init_entries, device)
-        for name, tensor in z.items():
-            z[name] = tensor.to(device=device, dtype=dtype)
+        # Decode one entry at a time. A resident accelerator pack can have
+        # several GB of input bytes, which need not coexist with the weights.
+        z = {}
+        for entry in init_entries:
+            tensor = decode_weight_to_tensor(store.read_bytes(entry), entry, device)
+            z[entry.name] = prepare_rwkv7_tensor_for_z(entry.name, tensor).to(dtype=dtype)
         if "emb.weight" in z:
             n_embd = int(z["emb.weight"].shape[1])
         merge_emb_ln0(z, n_embd)

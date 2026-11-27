@@ -1,0 +1,338 @@
+{
+  "index": 0,
+  "cap_bytes": 5368709120,
+  "mode": "dense",
+  "job_peak_bytes": 4015206400,
+  "log_sha256": "a9f43e18d3aa2beda4359729d5360923866b67a19724e11be041081779973d48",
+  "returncode": 0,
+  "timed_out": false,
+  "job_messages": [
+    {
+      "code": 6,
+      "pid": 40000
+    },
+    {
+      "code": 6,
+      "pid": 40792
+    },
+    {
+      "code": 6,
+      "pid": 44996
+    },
+    {
+      "code": 7,
+      "pid": 44996
+    },
+    {
+      "code": 7,
+      "pid": 40000
+    }
+  ],
+  "events": [
+    {
+      "event": "loading",
+      "memory": {
+        "rss": 215621632,
+        "peak_rss": 215621632,
+        "commit": 297140224,
+        "peak_commit": 297140224,
+        "private": 297140224
+      }
+    },
+    {
+      "event": "loaded",
+      "memory": {
+        "rss": 539254784,
+        "peak_rss": 540258304,
+        "commit": 2306322432,
+        "peak_commit": 2306322432,
+        "private": 2306322432
+      }
+    },
+    {
+      "event": "request_start",
+      "label": "warm",
+      "memory": {
+        "rss": 539254784,
+        "peak_rss": 540258304,
+        "commit": 2306322432,
+        "peak_commit": 2306322432,
+        "private": 2306322432
+      }
+    },
+    {
+      "event": "request_done",
+      "label": "warm",
+      "tokens": [
+        47,
+        11
+      ],
+      "lookup": [
+        {
+          "length": 8,
+          "distinct": 8,
+          "seconds": 0.0005429000011645257,
+          "bytes_sha256": "567af442771e420429752779cd296928c4797f008d25b82b0aea046bf0d3927e"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.0002914000069722533,
+          "bytes_sha256": "4bc6492f1f8e596b4b0c3a1595dcf704f000fadf487020857bb6b1cd3527faf6"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.0003200999926775694,
+          "bytes_sha256": "88e62836542a1235b712d55c64a518aef4a5deeb9a4b6e1fc35e317e44cb42d1"
+        }
+      ],
+      "seconds": 10.666214900033083,
+      "token_times": [
+        8.565308000019286,
+        9.542043900000863
+      ],
+      "prefill_s": 6.16,
+      "logical_bytes": 10230383624,
+      "memory": {
+        "rss": 5563486208,
+        "peak_rss": 5585108992,
+        "commit": 3723390976,
+        "peak_commit": 4012949504,
+        "private": 3723390976
+      },
+      "logits_sha256": "606be737635fb0ca52c7208cacc5a109c3af69d3b3fb0e877dcc4de99785cae8",
+      "state_sha256": "e05dcc21a093da5531563f5ce5d74795722b84c61da1329f5e3f1120839b4050"
+    },
+    {
+      "event": "request_start",
+      "label": "32-repeat",
+      "memory": {
+        "rss": 5563486208,
+        "peak_rss": 5585117184,
+        "commit": 3723390976,
+        "peak_commit": 4012949504,
+        "private": 3723390976
+      }
+    },
+    {
+      "event": "request_done",
+      "label": "32-repeat",
+      "tokens": [
+        39623,
+        36689
+      ],
+      "lookup": [
+        {
+          "length": 32,
+          "distinct": 4,
+          "seconds": 0.0006862999871373177,
+          "bytes_sha256": "ac73311f14075ea47f0f06c9a47cc628ca3728f9a1a954ced20a55cca1a8c5fc"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.00033920002169907093,
+          "bytes_sha256": "31ca9e0fc0c23c39a0e959fd95f92b54b14b3eaea979075d93476ede7759ad71"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.0003051000530831516,
+          "bytes_sha256": "11744a0fdcfff30a36b31ad7628bb092bfc556e5d041c01f91ac0bf5ecb998ca"
+        }
+      ],
+      "seconds": 22.01346819999162,
+      "token_times": [
+        20.0700173000223,
+        21.003179399995133
+      ],
+      "prefill_s": 20.0566,
+      "logical_bytes": 9810886656,
+      "memory": {
+        "rss": 5583790080,
+        "peak_rss": 5605421056,
+        "commit": 3743842304,
+        "peak_commit": 4012949504,
+        "private": 3743842304
+      },
+      "logits_sha256": "b08a7e110350c05b4ba3a4a4e3abdb464a9a9adeb71d27334c3ac7f3177bc838",
+      "state_sha256": "fc3f176017d96d36bed967383aefd1f26cce1a6d19ccedce60051e9630d14719"
+    },
+    {
+      "event": "request_start",
+      "label": "32-distinct",
+      "memory": {
+        "rss": 5583790080,
+        "peak_rss": 5605421056,
+        "commit": 3743842304,
+        "peak_commit": 4012949504,
+        "private": 3743842304
+      }
+    },
+    {
+      "event": "request_done",
+      "label": "32-distinct",
+      "tokens": [
+        96,
+        117
+      ],
+      "lookup": [
+        {
+          "length": 32,
+          "distinct": 32,
+          "seconds": 0.0007220999686978757,
+          "bytes_sha256": "516afe9a13b2d786894b148a1aa137abdd4fcd2f82c4011bfc512ed5e53c6dcc"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.00026840000646188855,
+          "bytes_sha256": "aacc4ef82f3ef81043d57c3f27781069bcbc83e1cc1181de15a8ce93dcb841e1"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.0007302999729290605,
+          "bytes_sha256": "291de3369f64f2f9a52470a2935fb1cc077403c4224959782132bc70edb8323a"
+        }
+      ],
+      "seconds": 21.103210400033277,
+      "token_times": [
+        19.034796400053892,
+        20.01957590004895
+      ],
+      "prefill_s": 19.0176,
+      "logical_bytes": 9810886656,
+      "memory": {
+        "rss": 5587099648,
+        "peak_rss": 5608730624,
+        "commit": 3747110912,
+        "peak_commit": 4012949504,
+        "private": 3747110912
+      },
+      "logits_sha256": "4d63959b94d3a8cf8985cd8bbfcf53d0907535488189c3334193c0a915d58157",
+      "state_sha256": "ebca83856a7a8e54da6ad3d68839aacaff60210d2fc720ac5ba0a3813c68f850"
+    },
+    {
+      "event": "request_start",
+      "label": "256-distinct",
+      "memory": {
+        "rss": 5587099648,
+        "peak_rss": 5608730624,
+        "commit": 3747110912,
+        "peak_commit": 4012949504,
+        "private": 3747110912
+      }
+    },
+    {
+      "event": "request_done",
+      "label": "256-distinct",
+      "tokens": [
+        96,
+        905
+      ],
+      "lookup": [
+        {
+          "length": 256,
+          "distinct": 256,
+          "seconds": 0.001788599998690188,
+          "bytes_sha256": "5ba70168238080dc8e7fea1e3397f3164812e98e3a164f7e5d86647a76c2d2b1"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.00030729995341971517,
+          "bytes_sha256": "aacc4ef82f3ef81043d57c3f27781069bcbc83e1cc1181de15a8ce93dcb841e1"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.00041199999395757914,
+          "bytes_sha256": "a41015433e2efa9cd816b3393a1fc8a96caf0bcac4713b650b0dcf30042c3508"
+        }
+      ],
+      "seconds": 167.3629920000094,
+      "token_times": [
+        164.9680776000023,
+        166.0073512000381
+      ],
+      "prefill_s": 164.9553,
+      "logical_bytes": 9810886656,
+      "memory": {
+        "rss": 5257736192,
+        "peak_rss": 5608730624,
+        "commit": 3383595008,
+        "peak_commit": 4012949504,
+        "private": 3383595008
+      },
+      "logits_sha256": "f412c9410469f1688bb1a3774c10067caadf274d94558b6e509962706f361ad0",
+      "state_sha256": "d698f3606e83ae6c55cb93ac97ff0b71479d94040011aad46594ca0915835c10"
+    },
+    {
+      "event": "request_start",
+      "label": "256-repeat",
+      "memory": {
+        "rss": 5257736192,
+        "peak_rss": 5608730624,
+        "commit": 3383595008,
+        "peak_commit": 4012949504,
+        "private": 3383595008
+      }
+    },
+    {
+      "event": "request_done",
+      "label": "256-repeat",
+      "tokens": [
+        39623,
+        36689
+      ],
+      "lookup": [
+        {
+          "length": 256,
+          "distinct": 4,
+          "seconds": 0.0023261000169441104,
+          "bytes_sha256": "29976a49f141bdca60d43747dcf86064917d64bdc9e8fb8aeab15d3b19103c8a"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.00048729998525232077,
+          "bytes_sha256": "31ca9e0fc0c23c39a0e959fd95f92b54b14b3eaea979075d93476ede7759ad71"
+        },
+        {
+          "length": 1,
+          "distinct": 1,
+          "seconds": 0.0003349999897181988,
+          "bytes_sha256": "11744a0fdcfff30a36b31ad7628bb092bfc556e5d041c01f91ac0bf5ecb998ca"
+        }
+      ],
+      "seconds": 167.48524160002125,
+      "token_times": [
+        165.35885260003852,
+        166.35329250001814
+      ],
+      "prefill_s": 165.3447,
+      "logical_bytes": 9810886656,
+      "memory": {
+        "rss": 5256110080,
+        "peak_rss": 5608730624,
+        "commit": 3382394880,
+        "peak_commit": 4012949504,
+        "private": 3382394880
+      },
+      "logits_sha256": "08a8705d2ae20cc15857598b5678f1cdec9bcfaed7d896a042ff43605b06dfc3",
+      "state_sha256": "330f90af270db00810ff352bc4af69e6269912091ad8109ddb8132105a12ab04"
+    },
+    {
+      "event": "complete",
+      "memory": {
+        "rss": 5256110080,
+        "peak_rss": 5608730624,
+        "commit": 3382394880,
+        "peak_commit": 4012949504,
+        "private": 3382394880
+      }
+    }
+  ]
+}

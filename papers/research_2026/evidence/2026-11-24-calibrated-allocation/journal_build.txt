@@ -1,0 +1,12 @@
+{
+  "completed_utc": "2026-11-25T02:52:43.302380+00:00",
+  "report_pdf_sha256": "9fd9f8e1daf48c3243d7ad6b1045ef7c6f6ccd3a35593b3534235c152fd5c923",
+  "journal_pdf_sha256": "37d089b614e4db639d78f54f7587d8b391e444a9641880f40945ec6039128231",
+  "journal_source_sha256": "f85bbd29041ece44431eb83a07cd781f4d4f7ee507f59ba8617ac0bacf2d4d0b",
+  "journal_editable_sha256": "4ada33d150b830038e3c0dbc57848612febed30b404e1f86ce94018350637fe9",
+  "journal_rendered_pages": 8,
+  "bundle_sha256": "67a5c12062f018ff7468abfeb5edb7c5da96dd697d815b40d71f8540e18db17d",
+  "bundle_bytes": 1519336,
+  "bundle_extracted_and_audited": true,
+  "layout_warnings": []
+}

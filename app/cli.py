@@ -567,7 +567,7 @@ def main() -> None:
     from rwkv_ssd.runtime.errors import EngineError
 
     print(
-        f"Loading {cfg.backend} CPU model from {cfg.pack_dir}...",
+        f"Loading {cfg.backend} model from {cfg.pack_dir}...",
         file=sys.stderr,
         flush=True,
     )

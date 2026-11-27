@@ -1,0 +1,10 @@
+{
+  "time_utc": "2026-11-12T18:38:57Z",
+  "status": "Interrupted during planned quality stage; no timing jobs from this protocol ran.",
+  "reason": "First complete 64-target window took 303.62 seconds versus 50.87 for the parent mmap window. Stop further quality duplication and freeze a separate request-timing protocol.",
+  "original_protocol_sha256": "39a0b1d85f3962c4f93466ac24beec4ef691da76224f753a8678ce8d13450cc5",
+  "partial_record_sha256": "680d31722f8ae12974a3b7f2614651ef95da9f0f6fce05f79cf6ce14a8aac74c",
+  "complete_windows": 1,
+  "complete_targets": 64,
+  "claims": "Only complete saved windows are available; do not claim the planned 384-target extension completed."
+}

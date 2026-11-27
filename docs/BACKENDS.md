@@ -11,29 +11,35 @@ the model format, device, pack codec, and quality gate listed below.
 |---|---|---:|---:|---|
 | `rwkvcpp` | CPU/native GGML | yes | provider bridge; native grouped-U8 packed-only path | Default real CPU backend |
 | `chatrwkv` | CPU PyTorch | yes | yes, including F tiers | RWKV-7 reference and compatibility path |
-| `chatrwkv` | Intel XPU + CPU compute | preview | LUT decode path | Hardware-gated development path |
+| `chatrwkv` | Intel XPU | experimental | RWKV-7 pack path | Local Arc 140V resident BF16 smoke passed; hardware-gated |
 | `synthetic` | CPU | yes | yes | Deterministic CI/golden backend |
 | `albatross` | CUDA | yes, through the pack provider | yes, layer-wise | External Albatross checkout; availability and variant are hardware-gated |
 | `rwkv-fla`, `rwkv_lightning`, `web-rwkv` | external | n/a | n/a | Integration references/proxies |
 
-CUDA, GDS, XPU, MPS, and Albatross are hardware-gated. No local result should
-be read as certification for those paths. Albatross requires `ALBATROSS_ROOT`
-and an external variant exposing the layer-wise SSD adapter protocol; a
-monolithic full-model variant is rejected so it cannot silently bypass the
-provider tiers.
+CUDA, GDS, MPS, and Albatross remain hardware-gated. Intel XPU has a local
+Arc 140V RWKV-7 BF16 smoke, but it is still experimental and is not a release
+qualification. See [`ACCELERATORS.md`](ACCELERATORS.md) for the exact scope
+and the distinction between resident GPU decode and SSD streaming. Albatross
+requires `ALBATROSS_ROOT` and an external variant exposing the layer-wise SSD
+adapter protocol; a monolithic full-model variant is rejected so it cannot
+silently bypass the provider tiers.
 
 ```powershell
 $env:ALBATROSS_ROOT = 'C:\path\to\Albatross'
 $env:ALBATROSS_VARIANT = 'faster3a_2605'  # optional; auto-detected otherwise
 python -m app.cli --model C:\path\to\runtime_pack --backend albatross `
-  --mode streaming --device cuda --strategy 'cuda fp16'
+  --mode streaming --device cuda --decode-disk-cache 0
 ```
 
-The adapter consumes dense tensors materialized by `ManifestWeightProvider`,
-so existing packed formats remain valid. F1-F4 retain their current bounded
-provider behavior; F5 warms all layers through that same provider and reports
-the resulting cache accounting. CUDA execution and performance qualification
-are intentionally not part of the CPU-only development checks.
+The adapter receives dense tensors in the pack's checkpoint layout, one block
+at a time, from `ManifestWeightProvider`. Standard packs store the head as
+`[vocab, width]` and have input normalization only in block 0. The adapter
+must do its own layout transforms and carry the first block's value projection
+through the sweep. When it does not define embedding or logits hooks, the
+engine applies input and output normalization and projects against the head.
+F1–F4 retain their bounded provider behavior; F5 warms all layers through the
+same provider. CUDA execution and performance still need testing on NVIDIA
+hardware with a compatible external checkout.
 
 ## Default selection
 

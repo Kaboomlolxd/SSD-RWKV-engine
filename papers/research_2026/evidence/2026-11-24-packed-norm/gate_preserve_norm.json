@@ -1,0 +1,715 @@
+{
+  "policy": "preserve_norm",
+  "phase": "gate",
+  "protocol_sha256": "acc3c86750620dde851b31f6ab9dc8012521be17fe6844d6c36a741fba35247f",
+  "pack_sha256": "19ef0e6910f8ccda66f6902e8fc01ed477096b984a589c9798f65f0fcf518162",
+  "report": {
+    "observed": {
+      "minimum_top_k_overlap": 0.8999999761581421,
+      "maximum_kl": 0.011387547478079796,
+      "maximum_state_relative_l2": 0.033344722813790674
+    },
+    "gates": {
+      "minimum_top_k_overlap": true,
+      "maximum_kl": true,
+      "maximum_state_relative_l2": true
+    },
+    "passed": true,
+    "prompts": [
+      {
+        "prompt": "Hello",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.25213417410850525,
+          "mean_abs": 0.19246149063110352,
+          "max_abs": 2.0346336364746094,
+          "relative_l2": 0.027686163467215513,
+          "cosine": 0.9997163021723521,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.011387547478079796,
+          "max_kl_candidate_to_reference": 0.011387547478079796
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.006259735208004713,
+          "mean_abs": 0.0009862449951469898,
+          "max_abs": 3.442554473876953,
+          "relative_l2": 0.015026396136720589,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 1]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.12019392102956772,
+          "mean_abs": 0.1098690778017044,
+          "max_abs": 0.3476400375366211,
+          "relative_l2": 0.012126843142514929,
+          "cosine": 0.9999749943204996,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0014279084280133247,
+          "max_kl_candidate_to_reference": 0.0014279084280133247
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004842367954552174,
+          "mean_abs": 0.001358543406240642,
+          "max_abs": 1.6704668998718262,
+          "relative_l2": 0.012232043900673556,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 2]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.20017190277576447,
+          "mean_abs": 0.18704503774642944,
+          "max_abs": 0.7893447875976562,
+          "relative_l2": 0.011318908299676054,
+          "cosine": 0.9999950972234453,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0007302455487661064,
+          "max_kl_candidate_to_reference": 0.0007302455487661064
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004430804401636124,
+          "mean_abs": 0.0014752179849892855,
+          "max_abs": 1.5319061279296875,
+          "relative_l2": 0.011394047862760914,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 3]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.0904071107506752,
+          "mean_abs": 0.07263799756765366,
+          "max_abs": 0.6453323364257812,
+          "relative_l2": 0.005944019265898925,
+          "cosine": 0.9999930272605548,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0010025614174082875,
+          "max_kl_candidate_to_reference": 0.0010025614174082875
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004391856025904417,
+          "mean_abs": 0.0014987855684012175,
+          "max_abs": 1.5308837890625,
+          "relative_l2": 0.011151464220538969,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 4]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.09975667297840118,
+          "mean_abs": 0.08250927925109863,
+          "max_abs": 0.43485260009765625,
+          "relative_l2": 0.006362464785239228,
+          "cosine": 0.9999842446350494,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0007998886285349727,
+          "max_kl_candidate_to_reference": 0.0007998886285349727
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.00427723815664649,
+          "mean_abs": 0.001480938633903861,
+          "max_abs": 1.530303955078125,
+          "relative_l2": 0.010764166398770397,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 5]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.05812407284975052,
+          "mean_abs": 0.045480675995349884,
+          "max_abs": 0.4223213195800781,
+          "relative_l2": 0.0034800721175505538,
+          "cosine": 0.9999943035053922,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.0002693242859095335,
+          "max_kl_candidate_to_reference": 0.0002693242859095335
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004600295796990395,
+          "mean_abs": 0.0016501708887517452,
+          "max_abs": 1.5302734375,
+          "relative_l2": 0.011543497302036042,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 6]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.17825965583324432,
+          "mean_abs": 0.16831208765506744,
+          "max_abs": 0.4450721740722656,
+          "relative_l2": 0.012222346850928033,
+          "cosine": 0.9999856815639155,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.0028124041855335236,
+          "max_kl_candidate_to_reference": 0.0028124041855335236
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005156319122761488,
+          "mean_abs": 0.0018159233732149005,
+          "max_abs": 1.5297393798828125,
+          "relative_l2": 0.012799409904220049,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 7]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.0874708890914917,
+          "mean_abs": 0.06965615600347519,
+          "max_abs": 0.5219268798828125,
+          "relative_l2": 0.003586151498314679,
+          "cosine": 0.9999936182676626,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.00046771980123594403,
+          "max_kl_candidate_to_reference": 0.00046771980123594403
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004801423288881779,
+          "mean_abs": 0.0017804019153118134,
+          "max_abs": 1.5294342041015625,
+          "relative_l2": 0.01179616587563878,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Hello [generation 8]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.0903007760643959,
+          "mean_abs": 0.07426143437623978,
+          "max_abs": 0.3573799133300781,
+          "relative_l2": 0.003873215086948024,
+          "cosine": 0.9999962869436296,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0011157896369695663,
+          "max_kl_candidate_to_reference": 0.0011157896369695663
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.0046805511228740215,
+          "mean_abs": 0.0017679595621302724,
+          "max_abs": 1.5282745361328125,
+          "relative_l2": 0.011304872214927309,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.25364047288894653,
+          "mean_abs": 0.24700842797756195,
+          "max_abs": 0.5275115966796875,
+          "relative_l2": 0.016429477045395005,
+          "cosine": 0.9999824332527266,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0014769455883651972,
+          "max_kl_candidate_to_reference": 0.0014769455883651972
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004165832418948412,
+          "mean_abs": 0.0013380668824538589,
+          "max_abs": 1.6602020263671875,
+          "relative_l2": 0.010053791369092823,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 1]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.2770143747329712,
+          "mean_abs": 0.27049559354782104,
+          "max_abs": 0.5554084777832031,
+          "relative_l2": 0.014725502943473268,
+          "cosine": 0.9999900006030366,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0005558214616030455,
+          "max_kl_candidate_to_reference": 0.0005558214616030455
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.003920033574104309,
+          "mean_abs": 0.0012902994640171528,
+          "max_abs": 1.6601715087890625,
+          "relative_l2": 0.00946416160791722,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 2]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.18915826082229614,
+          "mean_abs": 0.17996275424957275,
+          "max_abs": 0.5066051483154297,
+          "relative_l2": 0.009534488776667313,
+          "cosine": 0.9999931049120049,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0002974211238324642,
+          "max_kl_candidate_to_reference": 0.0002974211238324642
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.003803207539021969,
+          "mean_abs": 0.0012747033033519983,
+          "max_abs": 1.660186767578125,
+          "relative_l2": 0.009295881049559203,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 3]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.26097485423088074,
+          "mean_abs": 0.2550415098667145,
+          "max_abs": 0.5944690704345703,
+          "relative_l2": 0.015114387432963363,
+          "cosine": 0.9999886392701166,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.0007973052561283112,
+          "max_kl_candidate_to_reference": 0.0007973052561283112
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.0038566277362406254,
+          "mean_abs": 0.0012784646824002266,
+          "max_abs": 1.6602325439453125,
+          "relative_l2": 0.009316761414361597,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 4]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.09308932721614838,
+          "mean_abs": 0.07706639170646667,
+          "max_abs": 0.3451271057128906,
+          "relative_l2": 0.004347900436299008,
+          "cosine": 0.9999955088638302,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0010220871772617102,
+          "max_kl_candidate_to_reference": 0.0010220871772617102
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004296415951102972,
+          "mean_abs": 0.0014412377495318651,
+          "max_abs": 1.65997314453125,
+          "relative_l2": 0.010498466129745245,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 5]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.13041804730892181,
+          "mean_abs": 0.11864979565143585,
+          "max_abs": 0.333251953125,
+          "relative_l2": 0.0061554887885469515,
+          "cosine": 0.9999961656366934,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0002906371664721519,
+          "max_kl_candidate_to_reference": 0.0002906371664721519
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004058565944433212,
+          "mean_abs": 0.0013941980432718992,
+          "max_abs": 1.6598663330078125,
+          "relative_l2": 0.009822649829953154,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 6]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.06971631199121475,
+          "mean_abs": 0.05579904839396477,
+          "max_abs": 0.29956626892089844,
+          "relative_l2": 0.003362024374214025,
+          "cosine": 0.9999955922622157,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0005391419981606305,
+          "max_kl_candidate_to_reference": 0.0005391419981606305
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004075138363987207,
+          "mean_abs": 0.0014176582917571068,
+          "max_abs": 1.6915311813354492,
+          "relative_l2": 0.010113372183568125,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 7]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.051517125219106674,
+          "mean_abs": 0.04071398824453354,
+          "max_abs": 0.27087974548339844,
+          "relative_l2": 0.0023340034694464985,
+          "cosine": 0.9999973979695391,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 2.7814996428787708e-05,
+          "max_kl_candidate_to_reference": 2.7814996428787708e-05
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004082084633409977,
+          "mean_abs": 0.0014028289588168263,
+          "max_abs": 1.7900562286376953,
+          "relative_l2": 0.010065854372952572,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "The future of storage is [generation 8]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.05547760799527168,
+          "mean_abs": 0.043883152306079865,
+          "max_abs": 0.30811309814453125,
+          "relative_l2": 0.002248029168851675,
+          "cosine": 0.9999980318781359,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.0003504588967189193,
+          "max_kl_candidate_to_reference": 0.0003504588967189193
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.004027800168842077,
+          "mean_abs": 0.0013992401072755456,
+          "max_abs": 1.8598575592041016,
+          "relative_l2": 0.00995870320407601,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.25420114398002625,
+          "mean_abs": 0.23983246088027954,
+          "max_abs": 1.0845565795898438,
+          "relative_l2": 0.01203936330912928,
+          "cosine": 0.9999930604503912,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.001058665569871664,
+          "max_kl_candidate_to_reference": 0.001058665569871664
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005625040270388126,
+          "mean_abs": 0.002056841505691409,
+          "max_abs": 0.7465438842773438,
+          "relative_l2": 0.014729326745975664,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 1]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.17257165908813477,
+          "mean_abs": 0.14342358708381653,
+          "max_abs": 0.6563968658447266,
+          "relative_l2": 0.010790253314544425,
+          "cosine": 0.9999689562665528,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0021590148098766804,
+          "max_kl_candidate_to_reference": 0.0021590148098766804
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.012651462107896805,
+          "mean_abs": 0.003918347414582968,
+          "max_abs": 1.4544754028320312,
+          "relative_l2": 0.033344722813790674,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 2]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.09373147785663605,
+          "mean_abs": 0.07570025324821472,
+          "max_abs": 0.39190673828125,
+          "relative_l2": 0.004765337111989295,
+          "cosine": 0.9999915262587613,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0004026922397315502,
+          "max_kl_candidate_to_reference": 0.0004026922397315502
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.007703467737883329,
+          "mean_abs": 0.0029779530595988035,
+          "max_abs": 1.1178627014160156,
+          "relative_l2": 0.01984339547781994,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 3]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.19579386711120605,
+          "mean_abs": 0.18298812210559845,
+          "max_abs": 0.6376380920410156,
+          "relative_l2": 0.010573165641699153,
+          "cosine": 0.9999893373791693,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0021382044069468975,
+          "max_kl_candidate_to_reference": 0.0021382044069468975
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.006656798999756575,
+          "mean_abs": 0.0026545359287410975,
+          "max_abs": 0.8560276031494141,
+          "relative_l2": 0.01688560690479341,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 4]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.14079339802265167,
+          "mean_abs": 0.12569144368171692,
+          "max_abs": 0.5565090179443359,
+          "relative_l2": 0.007090116772586711,
+          "cosine": 0.9999936335371384,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.00039149378426373005,
+          "max_kl_candidate_to_reference": 0.00039149378426373005
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005890151485800743,
+          "mean_abs": 0.0023954464122653008,
+          "max_abs": 0.7812051773071289,
+          "relative_l2": 0.014860143486228322,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 5]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.12038591504096985,
+          "mean_abs": 0.10242417454719543,
+          "max_abs": 0.6063442230224609,
+          "relative_l2": 0.005232961096446344,
+          "cosine": 0.9999950000179442,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0020494796335697174,
+          "max_kl_candidate_to_reference": 0.0020494796335697174
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005926540587097406,
+          "mean_abs": 0.0023792623542249203,
+          "max_abs": 0.8775901794433594,
+          "relative_l2": 0.015051926768188674,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 6]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.19412919878959656,
+          "mean_abs": 0.18729546666145325,
+          "max_abs": 0.6292219161987305,
+          "relative_l2": 0.015389567104180154,
+          "cosine": 0.9999774029475513,
+          "top_k": 10,
+          "top_k_overlap": 0.8999999761581421,
+          "min_top_k_overlap": 0.8999999761581421,
+          "kl_candidate_to_reference": 0.0012211001012474298,
+          "max_kl_candidate_to_reference": 0.0012211001012474298
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005376122891902924,
+          "mean_abs": 0.0022112953010946512,
+          "max_abs": 0.9440984725952148,
+          "relative_l2": 0.013553466355301335,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 7]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.07565846294164658,
+          "mean_abs": 0.06099356710910797,
+          "max_abs": 0.42847728729248047,
+          "relative_l2": 0.005823918026852671,
+          "cosine": 0.9999872612946478,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 0.0013476137537509203,
+          "max_kl_candidate_to_reference": 0.0013476137537509203
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005095272790640593,
+          "mean_abs": 0.002089602407068014,
+          "max_abs": 1.0259761810302734,
+          "relative_l2": 0.012884930613896117,
+          "cosine": 1.0
+        }
+      },
+      {
+        "prompt": "Once upon a time [generation 8]",
+        "logits": {
+          "elements": 65536,
+          "rmse": 0.05638231337070465,
+          "mean_abs": 0.044666387140750885,
+          "max_abs": 0.27832508087158203,
+          "relative_l2": 0.0027392735078801697,
+          "cosine": 0.9999966244890577,
+          "top_k": 10,
+          "top_k_overlap": 1.0,
+          "min_top_k_overlap": 1.0,
+          "kl_candidate_to_reference": 6.761390250176191e-05,
+          "max_kl_candidate_to_reference": 6.761390250176191e-05
+        },
+        "state": {
+          "elements": 5406720,
+          "rmse": 0.005137192085385323,
+          "mean_abs": 0.0020935232751071453,
+          "max_abs": 1.1386146545410156,
+          "relative_l2": 0.01301051160228026,
+          "cosine": 1.0
+        }
+      }
+    ],
+    "schema_version": 1,
+    "checkpoint": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\test_model\\rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin",
+    "candidate_pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\_local_paper_studies\\2026-11-24-packed-norm\\preserve_norm",
+    "resolved_candidate_pack": "C:\\Users\\Kaboom\\Desktop\\SSD mamba\\_local_paper_studies\\2026-11-24-packed-norm\\preserve_norm",
+    "generation_tokens": 8,
+    "native_upload_scope": "all_manifest_layers_including_embedding_and_head",
+    "resident_native_tensors": "non-matrix/control tensors remain dense; grouped 2-D tensors use the native SG8 upload path"
+  },
+  "diagnostic": true,
+  "certificate": {
+    "artifact_sha256_by_file": {
+      "weights.bin": "19ef0e6910f8ccda66f6902e8fc01ed477096b984a589c9798f65f0fcf518162"
+    },
+    "evidence_scope": "Three fixed prompts and 8 reference-greedy tokens per prompt versus resident FP16; 27 distinct trajectory positions, protocol acc3c86750620dde851b31f6ab9dc8012521be17fe6844d6c36a741fba35247f",
+    "gates": {
+      "maximum_kl": {
+        "max": 0.05,
+        "metric": "maximum_kl",
+        "passed": true,
+        "value": 0.011387547478079796
+      },
+      "maximum_state_relative_l2": {
+        "max": 0.1,
+        "metric": "maximum_state_relative_l2",
+        "passed": true,
+        "value": 0.033344722813790674
+      },
+      "minimum_top_k_overlap": {
+        "metric": "minimum_top_k_overlap",
+        "min": 0.8,
+        "passed": true,
+        "value": 0.8999999761581421
+      }
+    },
+    "manifest_sha256": "02d753b069cd6c06864054537de7db94ebc280d046e63ad554d9ee2415b90285",
+    "meta_json_sha256": "dd945326a8f2adc63e74a7f9f95f0980c66daddd1b2ed89a71b6e6b7e3513e44",
+    "metrics": {
+      "maximum_kl": 0.011387547478079796,
+      "maximum_state_relative_l2": 0.033344722813790674,
+      "minimum_top_k_overlap": 0.8999999761581421
+    },
+    "passed": true,
+    "version": 2,
+    "weights_sha256_by_file": {
+      "weights.bin": "19ef0e6910f8ccda66f6902e8fc01ed477096b984a589c9798f65f0fcf518162"
+    }
+  }
+}

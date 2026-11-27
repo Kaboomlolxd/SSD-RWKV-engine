@@ -1,0 +1,142 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "version": 1,
+    "block": 5,
+    "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+    "fit_and_prepare_s": 7.17819119989872,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "source_sha256": "acc5c9316922f057edb3f179ab5f462d0360d2793f112c82b168e5b44c2cf7be",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "activation_weighted_fit_error": 0.855741373372118,
+        "ranks": [
+          192,
+          128
+        ]
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "source_sha256": "69035b3a60080fc02a95ba6d63d3a89577e0263d182ad7709d1b05e156c89477",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "activation_weighted_fit_error": 0.7850755375845755,
+        "ranks": [
+          192,
+          128
+        ]
+      }
+    ],
+    "calibration_prompt_count": 6,
+    "calibration_prompts": [
+      "The city was quiet before dawn, when the train arrived.",
+      "For each element in the array, check whether it exists in the set.",
+      "Water expands when it freezes and takes up more volume.",
+      "To make the sauce, stir in the herbs and simmer gently.",
+      "The answer to twelve multiplied by seven is eighty-four.",
+      "Une petite maison se trouve au bord de la rivi\u00e8re."
+    ]
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_littlebit": 0.5767960548400879,
+    "top10_overlap": 0.3,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_littlebit": 0.5767960548400879,
+      "top10_overlap": 0.3,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_littlebit": 1.0596057176589966,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_littlebit": 0.8661854267120361,
+      "top10_overlap": 0.6,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_littlebit": 0.2903275787830353,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 2.610740130786734,
+    "littlebit": 3.0181910570326993
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.6582200999837369,
+        "prefill_s": 0.4606750999810174,
+        "decode_s": 1.1834334000013769,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.4747360999463126,
+        "prefill_s": 0.3524105000542477,
+        "decode_s": 1.1167015000246465,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "littlebit": [
+      {
+        "ids": [
+          332,
+          21365,
+          31458
+        ],
+        "wall_s": 1.2786467999685556,
+        "prefill_s": 0.37217190000228584,
+        "decode_s": 0.8999514000024647,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          31458
+        ],
+        "wall_s": 1.8452812999021262,
+        "prefill_s": 0.7313687999267131,
+        "decode_s": 1.109931799932383,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  }
+}

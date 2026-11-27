@@ -50,6 +50,8 @@ _bench_pack/
 /*.pack/
 /demo_pack/
 /trinity_grouped_*/
+/_local_paper_studies/
+/rwkv-ssd.yaml
 bench/results/*.tmp
 bench/results/rwkvcpp_native_u8_*.json
 
@@ -113,3 +115,4 @@ graphify-out/
 
 # Temporary BlockPack binary-read fixtures used by the paper audit.
 /tmp_blockpack_audit/
+/tmp/

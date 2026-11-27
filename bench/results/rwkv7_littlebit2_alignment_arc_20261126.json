@@ -1,0 +1,136 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "version": 1,
+    "block": 5,
+    "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+    "fit_and_prepare_s": 17.425071699894033,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "source_sha256": "acc5c9316922f057edb3f179ab5f462d0360d2793f112c82b168e5b44c2cf7be",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.7952032818608876,
+        "ranks": [
+          192,
+          128
+        ]
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "source_sha256": "69035b3a60080fc02a95ba6d63d3a89577e0263d182ad7709d1b05e156c89477",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.7930814240435637,
+        "ranks": [
+          192,
+          128
+        ]
+      }
+    ],
+    "calibration_prompt_count": 0,
+    "calibration_prompts": [],
+    "alignment_steps": 8
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_littlebit": 0.7900679111480713,
+    "top10_overlap": 0.4,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_littlebit": 0.7900679111480713,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_littlebit": 1.2747703790664673,
+      "top10_overlap": 0.5,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_littlebit": 1.1144204139709473,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_littlebit": 0.2918749451637268,
+      "top10_overlap": 0.8,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 3.009104220187936,
+    "littlebit": 2.0510847586684413
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.526590499910526,
+        "prefill_s": 0.618924199952744,
+        "decode_s": 0.8987158000236377,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 1.367377599934116,
+        "prefill_s": 0.2351259000133723,
+        "decode_s": 1.119356199982576,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "littlebit": [
+      {
+        "ids": [
+          332,
+          32014,
+          4706
+        ],
+        "wall_s": 2.1813310999423265,
+        "prefill_s": 0.4755107000237331,
+        "decode_s": 1.7019737999653444,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          32014,
+          4706
+        ],
+        "wall_s": 1.705505800084211,
+        "prefill_s": 0.4050598000176251,
+        "decode_s": 1.282319699996151,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  }
+}

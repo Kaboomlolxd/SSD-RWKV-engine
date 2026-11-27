@@ -1,0 +1,7 @@
+{
+  "completed_utc": "2026-11-25T02:52:27.174856+00:00",
+  "pdf_sha256": "9fd9f8e1daf48c3243d7ad6b1045ef7c6f6ccd3a35593b3534235c152fd5c923",
+  "source_sha256": "802163d1094de84c4f172d95e9875dea22045676ed9da799e62a611562f34d61",
+  "rendered_pages": 21,
+  "audit": "raw identities, native target pairing, calibration derivatives and chosen sets, pack bytes, task pairing/discordances, native probe"
+}

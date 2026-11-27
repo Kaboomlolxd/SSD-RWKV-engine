@@ -1,0 +1,39 @@
+{
+  "protocol_sha256": "7f37b5585b12ec9f568671f3364f6d757710670ec6ccc9d8ecc12394044b0195",
+  "checkpoint": "large",
+  "policy": "uniform",
+  "rows": [
+    {
+      "source": "regular_plural_subject_verb_agreement_1",
+      "row": 5,
+      "good": -46.95639387277392,
+      "bad": -47.741642414891416,
+      "native_margin": 0.7852485421174933,
+      "decoded_margin": 0.7938194274902344
+    },
+    {
+      "source": "determiner_noun_agreement_1",
+      "row": 39,
+      "good": -44.833852033757914,
+      "bad": -48.85866256356123,
+      "native_margin": 4.024810529803318,
+      "decoded_margin": 4.016485214233398
+    },
+    {
+      "source": "anaphor_number_agreement",
+      "row": 31,
+      "good": -36.576397626402375,
+      "bad": -39.48059605263884,
+      "native_margin": 2.904198426236462,
+      "decoded_margin": 2.9261817932128906
+    },
+    {
+      "source": "distractor_agreement_relational_noun",
+      "row": 19,
+      "good": -72.28786353906932,
+      "bad": -72.20614535938076,
+      "native_margin": -0.08171817968856487,
+      "decoded_margin": -0.09801816940307617
+    }
+  ]
+}

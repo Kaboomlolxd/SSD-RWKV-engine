@@ -1,0 +1,28 @@
+{
+  "round": 0,
+  "arm": "ssd_bf16",
+  "prompt_index": 0,
+  "prompt_tokens": [
+    23950,
+    22638,
+    63471,
+    51035,
+    63919,
+    21265,
+    56922,
+    47
+  ],
+  "tokens": [
+    11,
+    46,
+    63233,
+    59
+  ],
+  "load_s": 1.4435070999898016,
+  "request_s": 3.2533031000057235,
+  "prefill_s": 1.53175820002798,
+  "provider_bytes": 1375309312,
+  "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+  "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680",
+  "elapsed_s": 9.210594699950889
+}

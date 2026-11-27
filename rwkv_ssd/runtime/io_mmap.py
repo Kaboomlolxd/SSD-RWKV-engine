@@ -100,7 +100,13 @@ class MmapWeightStore:
     def read_bytearray_span(self, offset: int, length: int) -> bytearray:
         """One copy into a writable buffer suitable for ``torch.frombuffer``."""
         self._validate_span(offset, length)
-        return bytearray(self._mmap[offset : offset + length])
+        with memoryview(self._mmap) as source:
+            return bytearray(source[offset : offset + length])
+
+    def read_span_into(self, offset: int, dest: memoryview) -> None:
+        self._validate_span(offset, len(dest))
+        with memoryview(self._mmap) as source:
+            dest[:] = source[offset : offset + len(dest)]
 
     def _validate_span(self, offset: int, length: int) -> None:
         if offset < 0 or length < 0 or offset + length > len(self._mmap):

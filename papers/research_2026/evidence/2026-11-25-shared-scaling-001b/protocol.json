@@ -1,0 +1,53 @@
+{
+  "study": "Model-size replication of shared-layer recurrent inference scaling",
+  "frozen_on": "2026-11-25",
+  "question": "Does the fixed-batch shared-layer throughput pattern observed on a standard 0.1B RWKV-7 model also appear on the repository's tiny two-layer 0.01B benchmark checkpoint?",
+  "relationship_to_parent_study": "A prespecified replication on a distinct, much smaller standard RWKV-7 G1D checkpoint. It is not a new independent host or broad architecture replication.",
+  "primary_outcome": "Paired ratio of independent sequential generation wall time to shared-batch generation wall time for the same fixed prompt sessions and token cap.",
+  "secondary_outcomes": [
+    "Exact generated-token counts and decoded-text parity",
+    "Aggregate tokens per second",
+    "Logical provider bytes for an independently repeated pair"
+  ],
+  "model": {
+    "family": "standard RWKV-7 G1D",
+    "size": "0.01B benchmark checkpoint; 2 blocks, width 256",
+    "checkpoint": "test_model/rwkv7-g1d-0.01b-bench.pth",
+    "pack": "_local_paper_studies/2026-11-25-shared-scaling-001b",
+    "codec": "BF16 uncompressed records"
+  },
+  "execution": {
+    "backend": "ChatRWKV",
+    "device": "CPU",
+    "mode": "streaming",
+    "decoding": "greedy",
+    "io_interpretation": "warm host file/page cache; provider counters are logical application requests, not physical device reads",
+    "max_new_tokens_per_session": 4,
+    "session_counts": [1, 2, 4, 8],
+    "measured_replicates_per_condition": 4,
+    "warmup": "For each session count, run independent and shared modes once and discard; then run four measured pairs. Pair order alternates by replicate, with independent first on even replicates and shared first on odd replicates.",
+    "prompts": [
+      "Hello. Reply in one short sentence.",
+      "Explain why a recurrent model keeps state between tokens.",
+      "Give one practical use for a small language model.",
+      "Describe a careful scientific measurement in plain language.",
+      "What tradeoff does lower memory use create for inference speed?",
+      "Write a concise note about a rainy afternoon.",
+      "Name one way to make a software experiment reproducible.",
+      "Why might a server process several independent requests together?"
+    ]
+  },
+  "analysis": {
+    "unit": "complete measured generation call, after engine initialization",
+    "summary": "Report all four paired time ratios per session count and the median. The sample is a descriptive within-host replication, not enough for strong population inference.",
+    "scope_limits": [
+      "tiny benchmark checkpoint with only two blocks",
+      "one CPU host and one backend",
+      "four-token fixed workload",
+      "no physical SSD traffic or cold-device result",
+      "no asynchronous arrivals or fairness measurement",
+      "no inference about commercial model sizes"
+    ]
+  },
+  "deviations": []
+}

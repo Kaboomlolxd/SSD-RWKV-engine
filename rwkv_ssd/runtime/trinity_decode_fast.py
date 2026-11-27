@@ -17,6 +17,7 @@ from rwkv_ssd.runtime.tensor_loader import dtype_from_entry
 from rwkv_ssd.runtime.trinity_codec import (
     _lut2_inner_view,
     decode_trinity_lut2_to_tensor,
+    is_flute_lut2_blob,
     is_hadamard_lut2_blob,
     is_grouped_lut2_blob,
 )
@@ -58,29 +59,39 @@ def decode_lut2_layer_cpu_fast(
     then views into the slab (no per-tensor clone — ``prepare_layer_for_z``
     owns layout copies).
     """
-    if not entries:
-        return {}
-    ordered = sorted(entries, key=lambda e: e.offset)
-    blobs = [raw[e.offset - base : e.offset - base + e.length] for e in ordered]
-    if any(is_grouped_lut2_blob(blob) or is_hadamard_lut2_blob(blob) for blob in blobs):
-        return {
-            entry.name: decode_trinity_lut2_to_tensor(blob, entry, device)
-            for entry, blob in zip(ordered, blobs, strict=True)
-        }
-    total = sum(e.numel for e in ordered)
-    dt = dtype_from_entry(ordered[0])
+    out: dict[str, torch.Tensor] = {}
+    batches: dict[torch.dtype, list[tuple[memoryview, TensorEntry]]] = {}
+    cpu = torch.device("cpu")
+    raw_view = memoryview(raw)
+    for entry in sorted(entries, key=lambda e: e.offset):
+        start = entry.offset - base
+        blob = raw_view[start : start + entry.length]
+        if is_grouped_lut2_blob(blob) or is_hadamard_lut2_blob(blob) or is_flute_lut2_blob(blob):
+            out[entry.name] = decode_trinity_lut2_to_tensor(blob, entry, device, decode_device=cpu)
+        else:
+            batches.setdefault(dtype_from_entry(entry), []).append((blob, entry))
+    for dt, batch in batches.items():
+        out.update(_decode_plain_lut2_batch(batch, dt, device))
+    return out
+
+
+def _decode_plain_lut2_batch(
+    batch: list[tuple[memoryview, TensorEntry]], dt: torch.dtype, device: torch.device,
+) -> dict[str, torch.Tensor]:
+    total = sum(e.numel for _, e in batch)
     native_bf16 = _use_bf16_direct_gather(dt)
     meta: list[tuple[str, tuple[int, ...], int, int]] = []
     slices: list[tuple[int, np.ndarray, np.ndarray, int]] = []
     off = 0
-    for entry in ordered:
-        rel = entry.offset - base
-        blob = raw[rel : rel + entry.length]
+    for blob, entry in batch:
         codebook, idx_view, _row_stride = _lut2_inner_view(blob, entry)
         packed = np.frombuffer(idx_view, dtype=np.uint8)
-        slices.append((off, codebook, packed, entry.numel))
-        meta.append((entry.name, tuple(entry.shape), off, entry.numel))
-        off += entry.numel
+        n = entry.numel
+        if packed.size < (n + 3) // 4:
+            raise ValueError(f"trinity_lut2 indices short for {entry.name}")
+        slices.append((off, codebook, packed, n))
+        meta.append((entry.name, tuple(entry.shape), off, n))
+        off += n
 
     if native_bf16:
         flat_u16 = np.empty(total, dtype=np.uint16)

@@ -1,0 +1,23 @@
+{
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.42",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "executable": "/home/Kaboom/ssd-rwkv-study-elFGKat4/venv/bin/python",
+  "library_sha256": "62e97b74f2fe679c212dd6c5ac31d147c574a3d33213ac7232875a2896b20bb9",
+  "source_identity_sha256": "c1128b5c235486cfb19acfd8cd29e0e9366678aed2b12645f02e91ab90da2345",
+  "reference_protocol_sha256": "590bcb6a2e1add92c6afefbb807b52207c07508dbd621ca780cfc1224c6792fb",
+  "windows_results_sha256": "12215f0f36d644cc6694cf394ed184e488676fbffcc64907c91c7f2bfa21935a",
+  "model_identities": {
+    "rwkv7-g1d-0.1b.plan": "3a6b301e195efc17c1a4f141e5983c8cb08c1fa167df3ff7619a948fca8e517d",
+    "rwkv7-g1d-0.1b-20260129-ctx8192-FP16.bin": "f4d9f86ead5af46e3b5e348f8655096f18351ed8a80e014c6305c4a611b047f5",
+    "manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "meta.json": "f180d872d37bb44cd3ca45f9c80282c7228041414dcdc0818a340b7c1f75586d",
+    "weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603"
+  },
+  "prompts": [
+    "Name two differences between temperature and pressure.",
+    "The laboratory recorded an unusual reading at dawn. To check it, the team",
+    "Describe a practical way to make a scientific result easier to reproduce."
+  ],
+  "tokens_per_prompt": 4,
+  "scope": "Clean Linux/WSL filesystem with matching Windows study model inputs, on the same physical computer. No timing comparison."
+}

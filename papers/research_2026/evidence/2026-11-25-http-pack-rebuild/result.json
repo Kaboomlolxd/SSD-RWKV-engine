@@ -1,0 +1,10 @@
+{
+  "returncode": 0,
+  "log_sha256": "8d494142d824a39cd7e25a43e159fcb59d6508d79fd4e0483e5d4ca8093d0484",
+  "created_bytes": 382760448,
+  "created_sha256": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+  "recreated_manifest_sha256": "57d0e924d13289b9f1a1f425795467617b2d19fa172e859c38dbca37f7d63f3c",
+  "historical_manifest_sha256": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+  "matched_payload": true,
+  "exact_tensor_entries": true
+}

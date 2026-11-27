@@ -152,21 +152,6 @@ def evaluate_rwkvcpp_pack(
                         ref_token = sample_numpy(
                             ref_current_logits, temperature=1.0, greedy=True
                         )
-                        pairs.append(
-                            (
-                                f"{prompt} [generation {step + 1}]",
-                                torch.from_numpy(ref_current_logits.copy()).float(),
-                                torch.from_numpy(cand_current_logits.copy()).float(),
-                                torch.from_numpy(ref_current_state.copy()).float(),
-                                torch.from_numpy(
-                                    np.asarray(
-                                        candidate._layer_flat_state()
-                                        if candidate._native_layer_streaming_active()
-                                        else candidate._state
-                                    ).copy()
-                                ).float(),
-                            )
-                        )
                         ref_current_logits, ref_next_state = reference._model.eval(
                             int(ref_token),
                             ref_current_state,
@@ -196,6 +181,15 @@ def evaluate_rwkvcpp_pack(
                                 use_numpy=True,
                             )
                             cand_state, cand_next_state = cand_next_state, cand_state
+                        state_after = (candidate._layer_flat_state()
+                                       if candidate._native_layer_streaming_active() else cand_state)
+                        pairs.append((
+                            f"{prompt} [generation {step + 1}]",
+                            torch.from_numpy(ref_current_logits.copy()).float(),
+                            torch.from_numpy(np.asarray(cand_current_logits).copy()).float(),
+                            torch.from_numpy(ref_current_state.copy()).float(),
+                            torch.from_numpy(np.asarray(state_after).copy()).float(),
+                        ))
     finally:
         reference.close()
     result = summarize_quality_pairs(
@@ -268,15 +262,6 @@ def evaluate_rwkvcpp_checkpoint(
                     ref_token = sample_numpy(
                         ref_current_logits, temperature=1.0, greedy=True
                     )
-                    pairs.append(
-                        (
-                            f"{prompt} [generation {step + 1}]",
-                            torch.from_numpy(ref_current_logits.copy()).float(),
-                            torch.from_numpy(cand_current_logits.copy()).float(),
-                            torch.from_numpy(ref_current_state.copy()).float(),
-                            torch.from_numpy(cand_current_state.copy()).float(),
-                        )
-                    )
                     ref_current_logits, ref_next_state = reference._model.eval(
                         int(ref_token),
                         ref_current_state,
@@ -299,6 +284,13 @@ def evaluate_rwkvcpp_checkpoint(
                         cand_next_state,
                         cand_current_state,
                     )
+                    pairs.append((
+                        f"{prompt} [generation {step + 1}]",
+                        torch.from_numpy(ref_current_logits.copy()).float(),
+                        torch.from_numpy(cand_current_logits.copy()).float(),
+                        torch.from_numpy(ref_current_state.copy()).float(),
+                        torch.from_numpy(cand_current_state.copy()).float(),
+                    ))
     finally:
         reference.close()
         candidate.close()

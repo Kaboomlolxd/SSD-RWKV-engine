@@ -152,11 +152,12 @@ def _unpack_2bit_packed_on_device(
         source = np.frombuffer(packed, dtype=np.uint8)
     if source.size < need:
         raise ValueError(f"trinity_lut2 indices short: {source.size} vs {need}")
-    # frombuffer views over mmap/bytes are frequently read-only.  A compact
-    # writable copy also gives Torch a contiguous, stable transfer source.
+    # frombuffer views over mmap/bytes are frequently read-only. Keep this
+    # upload blocking: the temporary NumPy buffer is not pinned, and Arc
+    # can still be reading it when Python reuses it after an async copy.
     packed_np = np.array(source[:need], dtype=np.uint8, copy=True, order="C")
     packed_t = torch.from_numpy(packed_np).to(
-        device=decode_device, dtype=torch.uint8, non_blocking=True
+        device=decode_device, dtype=torch.uint8
     )
     wide = packed_t.to(dtype=torch.long)
     indices = torch.stack(
@@ -194,6 +195,8 @@ def gather_lut2_packed_on_device(
     decode_device: torch.device,
 ) -> torch.Tensor:
     """Decode a regular LUT2 tensor without expanding indices on the host."""
+    if xpu_lut2_byte_table_enabled(decode_device):
+        return gather_lut2_byte_table_on_device(codebook, packed, entry, decode_device)
     indices = _unpack_2bit_packed_on_device(
         packed, entry.numel, torch.device(decode_device)
     )
@@ -203,6 +206,42 @@ def gather_lut2_packed_on_device(
         device=decode_device,
     )
     return cb[indices].reshape(entry.shape).to(dtype=dtype_from_entry(entry))
+
+
+def xpu_lut2_byte_table_enabled(device: torch.device) -> bool:
+    return torch.device(device).type == "xpu" and os.environ.get("RWKV_XPU_LUT2_BYTE_TABLE") == "1"
+
+
+_LUT2_BYTE_CODES = (np.arange(256, dtype=np.uint8)[:, None] >> np.array([0, 2, 4, 6], dtype=np.uint8)) & 3
+
+
+def _upload_lut2_byte_table(codebook, source, dtype, device):
+    table = torch.from_numpy(codebook[_LUT2_BYTE_CODES]).to(dtype=dtype)
+    packed_t = torch.from_numpy(source.copy()).to(device)
+    return table.to(device), packed_t
+
+
+def _expand_lut2_byte_table(table, packed_t, numel, shape):
+    decoded = table.index_select(0, packed_t.to(torch.int32))
+    return decoded.flatten()[:numel].reshape(shape)
+
+
+def gather_lut2_byte_table_on_device(
+    codebook: np.ndarray,
+    packed: bytes | memoryview | np.ndarray,
+    entry: TensorEntry,
+    decode_device: torch.device,
+) -> torch.Tensor:
+    """Expand one global-codebook byte to four weights without per-weight indices."""
+    need = (entry.numel + 3) // 4
+    source = (np.asarray(packed, dtype=np.uint8).reshape(-1) if isinstance(packed, np.ndarray)
+              else np.frombuffer(packed, dtype=np.uint8))
+    if source.size < need:
+        raise ValueError(f"trinity_lut2 indices short: {source.size} vs {need}")
+    # Index once per packed byte. The shared 256 x 4 table already has the
+    # output dtype, so no large FP32 intermediate or full-length int64 index.
+    table, packed_t = _upload_lut2_byte_table(codebook, source[:need], dtype_from_entry(entry), decode_device)
+    return _expand_lut2_byte_table(table, packed_t, entry.numel, entry.shape)
 
 
 def _gather_grouped_indices_on_device(
@@ -300,6 +339,26 @@ def gather_grouped_lut2_on_device(
     )
 
 
+def _expand_grouped_lut2_int32(codebooks, payload, entry, device, group_size, input_layout):
+    # Groups are byte aligned. Broadcast one base offset per group instead of
+    # building a full-width arange, dividing it, and widening every code.
+    needed = entry.numel // 4
+    if len(payload) < needed:
+        raise ValueError(f"trinity_lut2 indices short for {entry.name}")
+    host = np.frombuffer(payload, dtype=np.uint8, count=needed).copy()
+    packed = torch.from_numpy(host).to(device).reshape(-1, group_size // 4)
+    wide = packed.to(torch.int32)
+    ids = torch.stack(tuple((wide >> shift) & 3 for shift in (0, 2, 4, 6)), dim=-1)
+    base = torch.arange(len(codebooks), device=device, dtype=torch.int32).mul_(4).view(-1, 1, 1)
+    ids.add_(base)
+    cb_host = np.require(codebooks, dtype=np.float32, requirements=("C", "W"))
+    cb = torch.from_numpy(cb_host).to(dtype=dtype_from_entry(entry)).to(device)
+    flat = cb.flatten().index_select(0, ids.flatten())
+    if input_layout and len(entry.shape) == 2:
+        return flat.view(entry.shape[1], entry.shape[0]).T
+    return flat.view(entry.shape)
+
+
 def gather_grouped_lut2_packed_on_device(
     codebooks: np.ndarray,
     packed: bytes | memoryview | np.ndarray,
@@ -318,6 +377,10 @@ def gather_grouped_lut2_packed_on_device(
         raise ValueError("grouped LUT2 codebooks must have shape [groups, 4]")
     if entry.numel <= 0:
         return torch.empty(entry.shape, dtype=dtype_from_entry(entry), device=decode_device)
+    if (torch.device(decode_device).type == "xpu" and residual_positions is None and residual_deltas is None
+            and group_size % 4 == 0 and entry.numel % group_size == 0
+            and os.environ.get("RWKV_XPU_GROUPED_LUT2_INT32") == "1"):
+        return _expand_grouped_lut2_int32(codebooks, packed, entry, decode_device, group_size, input_layout)
     indices = _unpack_2bit_packed_on_device(
         packed, entry.numel, torch.device(decode_device)
     )
@@ -345,35 +408,107 @@ def decode_lut2_layer_on_accel(
 
     Each item is (lut2_inner_blob, entry) with correct inner offsets applied.
     """
-    from rwkv_ssd.runtime.lut_gather_kernel import gather_lut2_into, unpack_2bit_into
-    from rwkv_ssd.runtime.trinity_codec import _lut2_inner_view
-
     if not blobs:
         return {}
     from rwkv_ssd.runtime.trinity_codec import (
         decode_trinity_lut2_to_tensor,
+        is_flute_lut2_blob,
         is_grouped_lut2_blob,
+        is_hadamard_lut2_blob,
     )
-    grouped = [(blob, entry) for blob, entry in blobs if is_grouped_lut2_blob(blob)]
-    ordered = sorted(
-        [(blob, entry) for blob, entry in blobs if not is_grouped_lut2_blob(blob)],
-        key=lambda item: item[1].offset,
-    )
-    out: dict[str, torch.Tensor] = {
-        entry.name: decode_trinity_lut2_to_tensor(
-            blob,
-            entry,
-            output_device,
-            decode_device=decode_device,
-        )
-        for blob, entry in grouped
-    }
-    if not ordered:
-        return out
-    total = sum(e.numel for _, e in ordered)
-    dt = dtype_from_entry(ordered[0][1])
-    meta: list[tuple[str, tuple[int, ...], int, int]] = []
+    out: dict[str, torch.Tensor] = {}
+    batches: dict[torch.dtype, list[tuple[bytes | memoryview, TensorEntry]]] = {}
+    byte_batches: dict[torch.dtype, list[tuple[bytes | memoryview, TensorEntry]]] = {}
     min_xpu = _xpu_min_gather_numel()
+    use_byte_table = xpu_lut2_byte_table_enabled(decode_device)
+    use_layer_byte_table = (use_byte_table and
+                            os.environ.get("RWKV_XPU_LUT2_LAYER_BYTE_TABLE") == "1")
+    for blob, entry in sorted(blobs, key=lambda item: item[1].offset):
+        row_padded = is_flute_lut2_blob(blob)
+        if row_padded or is_grouped_lut2_blob(blob) or is_hadamard_lut2_blob(blob) or (
+            use_byte_table and entry.numel >= min_xpu
+        ):
+            out[entry.name] = decode_trinity_lut2_to_tensor(
+                blob, entry, output_device,
+                decode_device=torch.device("cpu") if row_padded else decode_device,
+            )
+        elif use_layer_byte_table:
+            byte_batches.setdefault(dtype_from_entry(entry), []).append((blob, entry))
+        else:
+            batches.setdefault(dtype_from_entry(entry), []).append((blob, entry))
+    for dt, batch in byte_batches.items():
+        # A uint16 index has room for 256 independent codebooks. Split an
+        # unusually large layer instead of rejecting otherwise valid weights.
+        for start in range(0, len(batch), 256):
+            out.update(_decode_lut2_layer_byte_table(batch[start : start + 256], dt,
+                                                    decode_device, output_device, timing))
+    for dt, batch in batches.items():
+        out.update(_decode_plain_lut2_slab(batch, dt, decode_device, output_device, min_xpu, timing))
+    return out
+
+
+def _decode_lut2_layer_byte_table(
+    batch: list[tuple[bytes | memoryview, TensorEntry]],
+    dtype: torch.dtype,
+    decode_device: torch.device,
+    output_device: torch.device,
+    timing: object | None,
+) -> dict[str, torch.Tensor]:
+    """Decode small per-tensor LUTs using two layer-sized transfers."""
+    from rwkv_ssd.runtime.trinity_codec import _lut2_inner_view
+
+    if len(batch) > 256:
+        raise ValueError("layer byte lookup supports at most 256 tensors")
+    codebooks: list[np.ndarray] = []
+    codes: list[np.ndarray] = []
+    metadata: list[tuple[str, tuple[int, ...], int, int]] = []
+    offset = 0
+    for table_id, (blob, entry) in enumerate(batch):
+        codebook, payload, stride = _lut2_inner_view(blob, entry)
+        count = (entry.numel + 3) // 4
+        if stride is not None or len(payload) < count:
+            raise ValueError(f"invalid plain LUT2 payload for {entry.name}")
+        packed = np.frombuffer(payload, dtype=np.uint8, count=count)
+        # One uint16 contains this tensor's table id and one four-weight code.
+        codes.append(packed.astype(np.uint16) | (table_id << 8))
+        codebooks.append(codebook)
+        metadata.append((entry.name, tuple(entry.shape), offset, entry.numel))
+        offset += count * 4
+    packed_layer = np.concatenate(codes)
+    table_host = np.empty((len(codebooks) * 256, 4), dtype=np.float32)
+    for table_id, codebook in enumerate(codebooks):
+        table_host[table_id * 256 : (table_id + 1) * 256] = codebook[_LUT2_BYTE_CODES]
+    started = time.perf_counter()
+    table = torch.from_numpy(table_host).to(dtype=dtype).to(decode_device)
+    packed = torch.from_numpy(packed_layer).to(decode_device)
+    _record_decode_timing(timing, "h2d_ms", (time.perf_counter() - started) * 1000.0)
+    started = time.perf_counter()
+    # The high byte is already the table number and the low byte is its row.
+    row_ids = packed.to(torch.int32)
+    decoded = table.index_select(0, row_ids).reshape(-1)
+    _record_decode_timing(timing, "decode_device_ms", (time.perf_counter() - started) * 1000.0)
+    if decoded.device != output_device:
+        started = time.perf_counter()
+        decoded = decoded.to(output_device)
+        if output_device.type == "cpu":
+            _record_decode_timing(timing, "d2h_ms", (time.perf_counter() - started) * 1000.0)
+    return {name: decoded[start : start + numel].reshape(shape)
+            for name, shape, start, numel in metadata}
+
+
+def _decode_plain_lut2_slab(
+    ordered: list[tuple[bytes | memoryview, TensorEntry]],
+    dt: torch.dtype,
+    decode_device: torch.device,
+    output_device: torch.device,
+    min_xpu: int,
+    timing: object | None,
+) -> dict[str, torch.Tensor]:
+    from rwkv_ssd.runtime.lut_gather_kernel import gather_lut2_into, unpack_2bit_into
+    from rwkv_ssd.runtime.trinity_codec import _lut2_inner_view
+
+    total = sum(e.numel for _, e in ordered)
+    meta: list[tuple[str, tuple[int, ...], int, int]] = []
     want_accel = is_accelerator_device(decode_device) and total >= min_xpu
     device_dt = (
         dt
@@ -395,22 +530,20 @@ def decode_lut2_layer_on_accel(
         codebook, idx_view, _row_stride = _lut2_inner_view(blob, entry)
         n = entry.numel
         packed = np.frombuffer(idx_view, dtype=np.uint8)
-        if want_accel and n >= min_xpu and _row_stride is None:
+        if packed.size < (n + 3) // 4:
+            raise ValueError(f"trinity_lut2 indices short for {entry.name}")
+        if want_accel and n >= min_xpu:
             # Keep the 2-bit representation compressed during H2D.  The
             # unpacked int64 indices are produced on the accelerator, avoiding
             # the old CPU uint8 -> accelerator int64 transfer.
             idx = _unpack_2bit_packed_on_device(
                 packed, n, torch.device(decode_device)
             )
-            cb = torch.from_numpy(
-                np.array(codebook, dtype=np.float32, order="C", copy=True)
-            ).to(device=decode_device, dtype=torch.float32, non_blocking=True)
+            cb = torch.from_numpy(codebook).to(device=decode_device, dtype=torch.float32)
             flat_t[off : off + n] = cb[idx]
         else:
             indices_np = np.empty(n, dtype=np.uint8)
             unpack_2bit_into(indices_np, packed)
-            if indices_np.max(initial=0) >= 4:
-                raise ValueError(f"trinity_lut2 index out of range for {entry.name}")
             if want_accel:
                 if flat_host is None:
                     flat_host = np.empty(total, dtype=np.float32)
@@ -423,7 +556,7 @@ def decode_lut2_layer_on_accel(
 
     if want_accel:
         if flat_host is not None and host_ranges:
-            # Small/FLUTE tensors are decoded on CPU, but transfer contiguous
+            # Small tensors are decoded on CPU, but transfer contiguous
             # runs in one operation instead of launching one H2D copy per
             # tensor.  Merge adjacent ranges while preserving the device
             # gather results already written into the other regions.
@@ -435,11 +568,11 @@ def decode_lut2_layer_on_accel(
                     merged.append([start, end])
             for start, end in merged:
                 host_t = torch.from_numpy(flat_host[start:end]).to(
-                    device=decode_device, dtype=device_dt, non_blocking=True
+                    device=decode_device, dtype=device_dt
                 )
                 flat_t[start:end] = host_t
         if decode_device.type == "xpu":
-            torch.xpu.synchronize()
+            torch.xpu.synchronize(decode_device)
         elif decode_device.type == "cuda":
             torch.cuda.synchronize(decode_device)
         _record_decode_timing(
@@ -456,6 +589,7 @@ def decode_lut2_layer_on_accel(
         t_flat = torch.from_numpy(flat_np).to(dtype=dt)
         if output_device.type != "cpu":
             t_flat = t_flat.to(device=output_device)
+    out: dict[str, torch.Tensor] = {}
     for name, shape, start, numel in meta:
         out[name] = t_flat[start : start + numel].reshape(shape)
     return out

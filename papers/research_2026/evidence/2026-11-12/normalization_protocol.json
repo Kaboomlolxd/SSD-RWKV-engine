@@ -1,0 +1,60 @@
+{
+  "status": "Frozen before new candidate scoring, after inspecting earlier studies",
+  "question": "Which normalization components account for the all-control grouped-U8 penalty?",
+  "primary_contrast": "u8_dense_norm minus all_u8_g128",
+  "exploratory_contrasts": "Each partial preservation policy versus all_u8_g128 and u8_dense_norm; FP16/BF16 norm versus native",
+  "model": "small",
+  "policies_in_run_order": [
+    "native",
+    "all_u8_g128",
+    "u8_dense_norm",
+    "u8_dense_norm_weights",
+    "u8_dense_norm_biases",
+    "u8_dense_att_norm",
+    "u8_dense_block_norm",
+    "native_norm_fp16",
+    "native_norm_bf16"
+  ],
+  "sources": [
+    {
+      "name": "wikitext2_valid",
+      "url": "https://raw.githubusercontent.com/pytorch/examples/main/word_language_model/data/wikitext-2/valid.txt",
+      "bytes": 1121681,
+      "sha256": "f0737ed31fc1329026e95cb8b98e19c2a182c39c240ab909dc31abf2f8af58e8"
+    },
+    {
+      "name": "ptb_valid",
+      "url": "https://raw.githubusercontent.com/wojzaremba/lstm/master/data/ptb.valid.txt",
+      "bytes": 399782,
+      "sha256": "c9fe6985fe0d4ccb578183407d7668fc6066c20700cb4cf87d8ff1cc34df1bf2"
+    },
+    {
+      "name": "shakespeare",
+      "url": "https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+      "bytes": 1115394,
+      "sha256": "86c4e6aa9db7c042ec79f339dcb96d42b0075e16b8fc2e86bf0ca57e2dc565ed"
+    }
+  ],
+  "windows_per_source": 2,
+  "context": 256,
+  "targets": 512,
+  "selection": "Seeded uniform start in each of two equal-width token strata. Reject overlap with the recorded 30 October 0.1B windows. Select before scoring.",
+  "uncertainty": "5000 paired window bootstrap resamples, also within fixed source strata; six windows in three source files are descriptive, not population inference",
+  "scope": "One previously studied checkpoint and evaluator. New disjoint windows, longer context and scoring horizon. Component treatments are exploratory; no downstream or packed-runtime claims.",
+  "environment": {
+    "date": "2026-11-12",
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.4.6",
+    "seed": 20261112,
+    "git_head": "e7153ab61455efcade1e97cd4e2958b19271bfc5",
+    "working_tree_dirty": true,
+    "script_sha256": "eb9665abb4ea7e2994d122ccfa093a658c09fcd470bb30726a214367f8b27e9e",
+    "module_sha256": {
+      "papers/research_2026/experiments/consolidation_study.py": "de10d687754f91c5349cf31552653ece587066038ff828a1d83197e3eba4a2e5",
+      "rwkv_ssd/runtime/pack_codec.py": "5d88225ed497fe38a11b7db3c05b8c2ea65f45a35d6ce488e963d606141a6235",
+      "rwkv_ssd/runtime/ggml_weight_bridge.py": "01e07f0515418d5e1f87cb88b4cf0814d551ccd2bc94a4eb83f69fffaf0f7008",
+      "rwkv_ssd/backends/rwkvcpp.py": "f588280b95842af4b9af4c948fc97bb90ca7367e45173547ed6ffadd26ef0e68"
+    }
+  }
+}

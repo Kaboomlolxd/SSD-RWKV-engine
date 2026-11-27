@@ -1,0 +1,2323 @@
+{
+  "schema_version": 1,
+  "protocol": "papers/research_2026/evidence/2026-11-25-http-workers/protocol.json",
+  "host": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+    "logical_cpus": 8,
+    "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]"
+  },
+  "inputs": {
+    "checkpoint_sha256": "e10d7b1930c2644c5c6b194444774d6d82ec8212a78763493149de09aac7d83f",
+    "pack_weights_sha256": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603",
+    "manifest_sha256": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "checkpoint_bytes": 382223725,
+    "pack_weight_bytes": 382760448
+  },
+  "settings": {
+    "backend": "chatrwkv",
+    "mode": "streaming",
+    "workers": [
+      1,
+      2,
+      4
+    ],
+    "concurrency": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "replicates": 3,
+    "max_tokens": 4,
+    "warm_host_file_cache": true,
+    "thread_overrides": {
+      "OMP_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null,
+      "RWKV_CPU_THREADS": null
+    }
+  },
+  "workers": [
+    {
+      "workers": 1,
+      "port": 18362,
+      "startup_to_healthy_s": 5.5612777000060305,
+      "warmup_wave_s": 4.071102000016253,
+      "initial_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 1,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 1,
+          "healthy_workers": 1,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 551946752,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 44348,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 0,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 0.0,
+          "queue_wait_ms_p95": 0.0,
+          "generation_latency_ms_p50": 0.0,
+          "generation_latency_ms_p95": 0.0,
+          "ttft_ms_p50": 0.0,
+          "ttft_ms_p95": 0.0
+        }
+      },
+      "final_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 1,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 1,
+          "healthy_workers": 1,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 551946752,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 44348,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1033281536,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 46,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 5657.130900013726,
+          "queue_wait_ms_p95": 19474.484624966863,
+          "generation_latency_ms_p50": 8792.342100001406,
+          "generation_latency_ms_p95": 22005.064400000265,
+          "ttft_ms_p50": 617.05,
+          "ttft_ms_p95": 897.1
+        }
+      },
+      "request_latency_p50_s": 9.367277000041213,
+      "request_latency_p95_s": 22.574416279990686,
+      "queue_wait_p50_ms": 5657.131,
+      "queue_wait_p95_ms": 19474.485,
+      "concurrency": [
+        {
+          "concurrency": 1,
+          "replicates": 3,
+          "wave_wall_s": [
+            3.3290377999655902,
+            2.855127300019376,
+            3.1948481999570504
+          ],
+          "wave_wall_s_median": 3.1948481999570504,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 3.1897462000488304,
+          "per_request_client_latency_s_p95": 3.3141976600047203,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 2,
+          "replicates": 3,
+          "wave_wall_s": [
+            6.693076099967584,
+            8.254263999988325,
+            7.613376999972388
+          ],
+          "wave_wall_s_median": 7.613376999972388,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 5.465125999995507,
+          "per_request_client_latency_s_p95": 8.075426400013384,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 4,
+          "replicates": 3,
+          "wave_wall_s": [
+            14.40675550000742,
+            13.234571799985133,
+            14.036322299973108
+          ],
+          "wave_wall_s_median": 14.036322299973108,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 8.535741900035646,
+          "per_request_client_latency_s_p95": 14.200543029996334,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 8,
+          "replicates": 3,
+          "wave_wall_s": [
+            27.022967999975663,
+            23.045958300004713,
+            20.721642200020142
+          ],
+          "wave_wall_s_median": 23.045958300004713,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 13.044716200005496,
+          "per_request_client_latency_s_p95": 23.593868919988743,
+          "exact_text_parity": true
+        }
+      ]
+    },
+    {
+      "workers": 2,
+      "port": 18363,
+      "startup_to_healthy_s": 5.017514900013339,
+      "warmup_wave_s": 4.479112499975599,
+      "initial_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 2,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 2,
+          "healthy_workers": 2,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 1103893504,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 6128,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 1,
+              "pid": 26052,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 0,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 0.0,
+          "queue_wait_ms_p95": 0.0,
+          "generation_latency_ms_p50": 0.0,
+          "generation_latency_ms_p95": 0.0,
+          "ttft_ms_p50": 0.0,
+          "ttft_ms_p95": 0.0
+        }
+      },
+      "final_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 2,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 2,
+          "healthy_workers": 2,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 1103893504,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 6128,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1014312960,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 1,
+              "pid": 26052,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1006526464,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 47,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 3457.0815000333823,
+          "queue_wait_ms_p95": 11814.11946999724,
+          "generation_latency_ms_p50": 7257.58550001774,
+          "generation_latency_ms_p95": 15985.282679984812,
+          "ttft_ms_p50": 754.1999999999999,
+          "ttft_ms_p95": 870.5300000000001
+        }
+      },
+      "request_latency_p50_s": 7.530289399961475,
+      "request_latency_p95_s": 16.508475720020943,
+      "queue_wait_p50_ms": 3457.082,
+      "queue_wait_p95_ms": 11814.119,
+      "concurrency": [
+        {
+          "concurrency": 1,
+          "replicates": 3,
+          "wave_wall_s": [
+            3.51603579998482,
+            3.9303937000222504,
+            3.929350099992007
+          ],
+          "wave_wall_s_median": 3.929350099992007,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 3.928484899981413,
+          "per_request_client_latency_s_p95": 3.928689379966818,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 2,
+          "replicates": 3,
+          "wave_wall_s": [
+            3.8584234999725595,
+            3.6687763999798335,
+            3.862385299988091
+          ],
+          "wave_wall_s_median": 3.8584234999725595,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 3.8415146000043023,
+          "per_request_client_latency_s_p95": 3.861108199984301,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 4,
+          "replicates": 3,
+          "wave_wall_s": [
+            8.064161200018134,
+            8.20194659999106,
+            8.420236800040584
+          ],
+          "wave_wall_s_median": 8.20194659999106,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 6.143750649993308,
+          "per_request_client_latency_s_p95": 8.377526535029755,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 8,
+          "replicates": 3,
+          "wave_wall_s": [
+            17.04793659999268,
+            15.829290099965874,
+            16.544057500024792
+          ],
+          "wave_wall_s_median": 16.544057500024792,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 10.07546480000019,
+          "per_request_client_latency_s_p95": 16.928584960015723,
+          "exact_text_parity": true
+        }
+      ]
+    },
+    {
+      "workers": 4,
+      "port": 18365,
+      "startup_to_healthy_s": 7.523440400022082,
+      "warmup_wave_s": 6.752443899982609,
+      "initial_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 4,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 4,
+          "healthy_workers": 4,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 2207787008,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 23976,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 1,
+              "pid": 8856,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 2,
+              "pid": 24768,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 3,
+              "pid": 39968,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 0,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 0,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 0.0,
+          "queue_wait_ms_p95": 0.0,
+          "generation_latency_ms_p50": 0.0,
+          "generation_latency_ms_p95": 0.0,
+          "ttft_ms_p50": 0.0,
+          "ttft_ms_p95": 0.0
+        }
+      },
+      "final_health": {
+        "status": "ok",
+        "ready": true,
+        "backend": "chatrwkv",
+        "mode": "streaming",
+        "device": "cpu",
+        "authenticated": false,
+        "max_body_bytes": 4194304,
+        "scheduler": {
+          "active": 0,
+          "waiting": 0,
+          "max_concurrent": 4,
+          "max_queue": 16
+        },
+        "workers": {
+          "worker_count": 4,
+          "healthy_workers": 4,
+          "degraded": false,
+          "active_generations": 0,
+          "memory_estimate_bytes_per_worker": 551946752,
+          "memory_estimate_bytes_total": 2207787008,
+          "memory_estimate_source": "manifest_streamed_layer_estimate",
+          "workers": [
+            {
+              "worker_id": 0,
+              "pid": 23976,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1005969408,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 1,
+              "pid": 8856,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1001934848,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 2,
+              "pid": 24768,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1012269056,
+              "restarts": 0,
+              "error": null
+            },
+            {
+              "worker_id": 3,
+              "pid": 39968,
+              "healthy": true,
+              "ready": true,
+              "busy": false,
+              "rss_bytes": 1005039616,
+              "restarts": 0,
+              "error": null
+            }
+          ]
+        },
+        "counters": {
+          "requests_total": 49,
+          "requests_failed": 0,
+          "requests_rejected": 0,
+          "tokens_generated_total": 0,
+          "requests_cancelled": 0,
+          "worker_failures": 0,
+          "queue_wait_ms_p50": 0.005699985194951296,
+          "queue_wait_ms_p95": 8250.607919984031,
+          "generation_latency_ms_p50": 6554.436899954453,
+          "generation_latency_ms_p95": 16142.011379997712,
+          "ttft_ms_p50": 1214.6,
+          "ttft_ms_p95": 1667.42
+        }
+      },
+      "request_latency_p50_s": 6.544760900025722,
+      "request_latency_p95_s": 16.40937126002973,
+      "queue_wait_p50_ms": 0.006,
+      "queue_wait_p95_ms": 8250.608,
+      "concurrency": [
+        {
+          "concurrency": 1,
+          "replicates": 3,
+          "wave_wall_s": [
+            3.673131099960301,
+            3.5263525000191294,
+            3.5097608999931253
+          ],
+          "wave_wall_s_median": 3.5263525000191294,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 3.5254208999685943,
+          "per_request_client_latency_s_p95": 3.640211580018513,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 2,
+          "replicates": 3,
+          "wave_wall_s": [
+            4.704962499963585,
+            3.9554791999980807,
+            3.5480151000083424
+          ],
+          "wave_wall_s_median": 3.9554791999980807,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 3.9352616000105627,
+          "per_request_client_latency_s_p95": 4.701144099992234,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 4,
+          "replicates": 3,
+          "wave_wall_s": [
+            5.336362000030931,
+            6.594131600053515,
+            6.17752460000338
+          ],
+          "wave_wall_s_median": 6.17752460000338,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 6.121366749983281,
+          "per_request_client_latency_s_p95": 6.575592409976525,
+          "exact_text_parity": true
+        },
+        {
+          "concurrency": 8,
+          "replicates": 3,
+          "wave_wall_s": [
+            12.710151900013443,
+            14.746682500001043,
+            16.47446639998816
+          ],
+          "wave_wall_s_median": 14.746682500001043,
+          "aggregate_generated_tokens_per_wave": [
+            0,
+            0,
+            0
+          ],
+          "aggregate_tok_s_median": 0.0,
+          "per_request_client_latency_s_p50": 10.45646635000594,
+          "per_request_client_latency_s_p95": 16.43617800003267,
+          "exact_text_parity": true
+        }
+      ]
+    }
+  ],
+  "raw_waves": [
+    {
+      "worker_count": 1,
+      "concurrency": 1,
+      "replicate": 0,
+      "wall_s": 3.3290377999655902,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.328025599999819,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3218,
+          "worker_rss_peak_bytes": 988590080
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 1,
+      "replicate": 1,
+      "wall_s": 2.855127300019376,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 2.8541624000063166,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.847,
+          "worker_rss_peak_bytes": 990285824
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 1,
+      "replicate": 2,
+      "wall_s": 3.1948481999570504,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.1897462000488304,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.1827,
+          "worker_rss_peak_bytes": 991072256
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 2,
+      "replicate": 0,
+      "wall_s": 6.693076099967584,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 6.6909941000049,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5749,
+          "worker_rss_peak_bytes": 1012092928
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.104081000026781,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.0985,
+          "worker_rss_peak_bytes": 1012084736
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 2,
+      "replicate": 1,
+      "wall_s": 8.254263999988325,
+      "responses": [
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 4.239257899986114,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2293,
+          "worker_rss_peak_bytes": 998354944
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 8.22975930001121,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9879,
+          "worker_rss_peak_bytes": 998486016
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 2,
+      "replicate": 2,
+      "wall_s": 7.613376999972388,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 7.612427700019907,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.0047,
+          "worker_rss_peak_bytes": 1001549824
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.6037012999877334,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5987,
+          "worker_rss_peak_bytes": 995942400
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 4,
+      "replicate": 0,
+      "wall_s": 14.40675550000742,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 10.803718400013167,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.7799,
+          "worker_rss_peak_bytes": 1001041920
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.574918100028299,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.567,
+          "worker_rss_peak_bytes": 1001549824
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 7.019487600016873,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.4397,
+          "worker_rss_peak_bytes": 996319232
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 14.404348500014748,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5951,
+          "worker_rss_peak_bytes": 1001598976
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 4,
+      "replicate": 1,
+      "wall_s": 13.234571799985133,
+      "responses": [
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 6.772212999989279,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3045,
+          "worker_rss_peak_bytes": 1010405376
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 9.966406200022902,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.1913,
+          "worker_rss_peak_bytes": 1001791488
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 13.231197400018573,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.2602,
+          "worker_rss_peak_bytes": 1005834240
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.466633300005924,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.4601,
+          "worker_rss_peak_bytes": 1010405376
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 4,
+      "replicate": 2,
+      "wall_s": 14.036322299973108,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.795912900008261,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.7907,
+          "worker_rss_peak_bytes": 1015226368
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 10.449814499996137,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3417,
+          "worker_rss_peak_bytes": 1007316992
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 14.033793099981267,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5797,
+          "worker_rss_peak_bytes": 1000595456
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 7.105077600048389,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3038,
+          "worker_rss_peak_bytes": 1015357440
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 8,
+      "replicate": 0,
+      "wall_s": 27.022967999975663,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 20.458107500046026,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.7106,
+          "worker_rss_peak_bytes": 1003630592
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.276229900016915,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.2654,
+          "worker_rss_peak_bytes": 1003470848
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 10.223423300019931,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5969,
+          "worker_rss_peak_bytes": 1002795008
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 23.691809799987823,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.2292,
+          "worker_rss_peak_bytes": 1006403584
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 16.74324629997136,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.2303,
+          "worker_rss_peak_bytes": 1002975232
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 27.016712100012228,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3219,
+          "worker_rss_peak_bytes": 1019084800
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 6.623689799977001,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.3446,
+          "worker_rss_peak_bytes": 1003732992
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 13.509728800039738,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.2815,
+          "worker_rss_peak_bytes": 1002795008
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 8,
+      "replicate": 1,
+      "wall_s": 23.045958300004713,
+      "responses": [
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 9.552876100002322,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.7232,
+          "worker_rss_peak_bytes": 1030979584
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 6.827236899989657,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.1263,
+          "worker_rss_peak_bytes": 1028464640
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 20.454597200034186,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.3657,
+          "worker_rss_peak_bytes": 1021378560
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 18.080630300042685,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.4392,
+          "worker_rss_peak_bytes": 1021378560
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 3.699108899978455,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.6931,
+          "worker_rss_peak_bytes": 1028333568
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 12.579703599971253,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.0256,
+          "worker_rss_peak_bytes": 1031045120
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 23.03887059999397,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.5803,
+          "worker_rss_peak_bytes": 1013669888
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 15.640224700036924,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.0557,
+          "worker_rss_peak_bytes": 1029648384
+        }
+      ]
+    },
+    {
+      "worker_count": 1,
+      "concurrency": 8,
+      "replicate": 2,
+      "wall_s": 20.721642200020142,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 11.877002599998377,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.5065,
+          "worker_rss_peak_bytes": 1017782272
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 9.367277000041213,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.3097,
+          "worker_rss_peak_bytes": 1017651200
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 20.716598999977577,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.1717,
+          "worker_rss_peak_bytes": 1033281536
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 14.785200599988457,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.905,
+          "worker_rss_peak_bytes": 1016856576
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 2.366857799992431,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.3609,
+          "worker_rss_peak_bytes": 1014472704
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 17.54102410003543,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.7542,
+          "worker_rss_peak_bytes": 1033281536
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 4.701264099974651,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.3306,
+          "worker_rss_peak_bytes": 1024659456
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 6.995309100020677,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 2.2907,
+          "worker_rss_peak_bytes": 1024659456
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 1,
+      "replicate": 0,
+      "wall_s": 3.51603579998482,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.5155970999621786,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5115,
+          "worker_rss_peak_bytes": 986779648,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 1,
+      "replicate": 1,
+      "wall_s": 3.9303937000222504,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.928712099965196,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9185,
+          "worker_rss_peak_bytes": 988524544,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 1,
+      "replicate": 2,
+      "wall_s": 3.929350099992007,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.928484899981413,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.92,
+          "worker_rss_peak_bytes": 990142464,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 2,
+      "replicate": 0,
+      "wall_s": 3.8584234999725595,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.856552599987481,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8476,
+          "worker_rss_peak_bytes": 990928896,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.826476600021124,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8187,
+          "worker_rss_peak_bytes": 994435072,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 2,
+      "replicate": 1,
+      "wall_s": 3.6687763999798335,
+      "responses": [
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.598022700054571,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5923,
+          "worker_rss_peak_bytes": 994435072,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.667707600048743,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.661,
+          "worker_rss_peak_bytes": 989790208,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 2,
+      "replicate": 2,
+      "wall_s": 3.862385299988091,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.861558699980378,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8339,
+          "worker_rss_peak_bytes": 989790208,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.859756699996069,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8529,
+          "worker_rss_peak_bytes": 993738752,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 4,
+      "replicate": 0,
+      "wall_s": 8.064161200018134,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 8.062109999998938,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9077,
+          "worker_rss_peak_bytes": 995336192,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 4.047854200005531,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.0403,
+          "worker_rss_peak_bytes": 994721792,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 4.151411500002723,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.1439,
+          "worker_rss_peak_bytes": 995336192,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 7.8974130999995396,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8455,
+          "worker_rss_peak_bytes": 994484224,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 4,
+      "replicate": 1,
+      "wall_s": 8.20194659999106,
+      "responses": [
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 4.225138499983586,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2196,
+          "worker_rss_peak_bytes": 993603584,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 8.132231900002807,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8952,
+          "worker_rss_peak_bytes": 994152448,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 8.198017599992454,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9522,
+          "worker_rss_peak_bytes": 999923712,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 4.241206499980763,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2323,
+          "worker_rss_peak_bytes": 985268224,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 4,
+      "replicate": 2,
+      "wall_s": 8.420236800040584,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 4.309165700047743,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2997,
+          "worker_rss_peak_bytes": 995360768,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 4.390088199987076,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.3814,
+          "worker_rss_peak_bytes": 1005715456,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 8.347185600025114,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.0352,
+          "worker_rss_peak_bytes": 1001160704,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 8.41460990003543,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.0178,
+          "worker_rss_peak_bytes": 1006108672,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 8,
+      "replicate": 0,
+      "wall_s": 17.04793659999268,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 8.260418599995319,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.1655,
+          "worker_rss_peak_bytes": 1004650496,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 4.090647800010629,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.0807,
+          "worker_rss_peak_bytes": 1004519424,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 16.99728040001355,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2991,
+          "worker_rss_peak_bytes": 1005895680,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 12.69359889999032,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.4495,
+          "worker_rss_peak_bytes": 1005277184,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 12.69528679997893,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.4326,
+          "worker_rss_peak_bytes": 996450304,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 8.24206120002782,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.145,
+          "worker_rss_peak_bytes": 1003180032,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 17.03692059998866,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.3381,
+          "worker_rss_peak_bytes": 1008381952,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 4.0940798000083305,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.083,
+          "worker_rss_peak_bytes": 1002045440,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 8,
+      "replicate": 1,
+      "wall_s": 15.829290099965874,
+      "responses": [
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 3.4957307999720797,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.4822,
+          "worker_rss_peak_bytes": 1008381952,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 3.586449199996423,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5573,
+          "worker_rss_peak_bytes": 1005895680,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 7.296280700014904,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.7985,
+          "worker_rss_peak_bytes": 1008189440,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 7.530289399961475,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9386,
+          "worker_rss_peak_bytes": 1006641152,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 11.658024500007741,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.3586,
+          "worker_rss_peak_bytes": 1007370240,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 11.771586999995634,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2356,
+          "worker_rss_peak_bytes": 1006903296,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 15.604240900021978,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9439,
+          "worker_rss_peak_bytes": 1007370240,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 15.747107799979858,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.967,
+          "worker_rss_peak_bytes": 1006624768,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 2,
+      "concurrency": 8,
+      "replicate": 2,
+      "wall_s": 16.544057500024792,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 12.347622000030242,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.8518,
+          "worker_rss_peak_bytes": 1014247424,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 12.259678600006737,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9097,
+          "worker_rss_peak_bytes": 1001963520,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 8.347359100007452,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.171,
+          "worker_rss_peak_bytes": 1007308800,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 4.1719127999967895,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.1643,
+          "worker_rss_peak_bytes": 1007177728,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 4.22741530003259,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.2206,
+          "worker_rss_peak_bytes": 1013395456,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 16.539310800028034,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.1881,
+          "worker_rss_peak_bytes": 1014312960,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 16.385135399992578,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.1226,
+          "worker_rss_peak_bytes": 1006526464,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 8.49290509999264,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.261,
+          "worker_rss_peak_bytes": 1013395456,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 1,
+      "replicate": 0,
+      "wall_s": 3.673131099960301,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.6529661000240594,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.6474,
+          "worker_rss_peak_bytes": 994476032,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 1,
+      "replicate": 1,
+      "wall_s": 3.5263525000191294,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.5254208999685943,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5209,
+          "worker_rss_peak_bytes": 991449088,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 1,
+      "replicate": 2,
+      "wall_s": 3.5097608999931253,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.5091387999709696,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5041,
+          "worker_rss_peak_bytes": 990601216,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 2,
+      "replicate": 0,
+      "wall_s": 4.704962499963585,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 4.692297400033567,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.685,
+          "worker_rss_peak_bytes": 999251968,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 4.704092999978457,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 4.6986,
+          "worker_rss_peak_bytes": 995225600,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 2,
+      "replicate": 1,
+      "wall_s": 3.9554791999980807,
+      "responses": [
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.9539075000211596,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.945,
+          "worker_rss_peak_bytes": 995463168,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.9166156999999657,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.9054,
+          "worker_rss_peak_bytes": 997457920,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 2,
+      "replicate": 2,
+      "wall_s": 3.5480151000083424,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 3.4582291999831796,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.453,
+          "worker_rss_peak_bytes": 1017298944,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 3.546959600003902,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 3.5408,
+          "worker_rss_peak_bytes": 995422208,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 4,
+      "replicate": 0,
+      "wall_s": 5.336362000030931,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 5.135700099985115,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 5.1207,
+          "worker_rss_peak_bytes": 1017298944,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 5.281506399973296,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 5.2719,
+          "worker_rss_peak_bytes": 989925376,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 5.33393869997235,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 5.3256,
+          "worker_rss_peak_bytes": 995659776,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 5.2385151000344194,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 5.232,
+          "worker_rss_peak_bytes": 999043072,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 4,
+      "replicate": 1,
+      "wall_s": 6.594131600053515,
+      "responses": [
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 6.544760900025722,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.5266,
+          "worker_rss_peak_bytes": 992690176,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 6.457738600031007,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.4521,
+          "worker_rss_peak_bytes": 999239680,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 6.587443700002041,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.5578,
+          "worker_rss_peak_bytes": 995459072,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 6.565895899955649,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.5529,
+          "worker_rss_peak_bytes": 999219200,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 4,
+      "replicate": 2,
+      "wall_s": 6.17752460000338,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 5.999408800038509,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 5.9803,
+          "worker_rss_peak_bytes": 997937152,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 6.124353899969719,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.115,
+          "worker_rss_peak_bytes": 991395840,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 6.168573999952059,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.1618,
+          "worker_rss_peak_bytes": 999219200,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 6.118379599996842,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.1072,
+          "worker_rss_peak_bytes": 992821248,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 8,
+      "replicate": 0,
+      "wall_s": 12.710151900013443,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 12.704081599949859,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.0867,
+          "worker_rss_peak_bytes": 1013059584,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 6.439904200029559,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.4291,
+          "worker_rss_peak_bytes": 999104512,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 12.68250039999839,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.2848,
+          "worker_rss_peak_bytes": 1009020928,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 6.394361199985724,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.3795,
+          "worker_rss_peak_bytes": 993263616,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 6.609212700044736,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.5865,
+          "worker_rss_peak_bytes": 992907264,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 12.546667899994645,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.1034,
+          "worker_rss_peak_bytes": 1003773952,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 6.319773999974132,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.3112,
+          "worker_rss_peak_bytes": 997322752,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 12.394085200037807,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.0692,
+          "worker_rss_peak_bytes": 998318080,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 8,
+      "replicate": 1,
+      "wall_s": 14.746682500001043,
+      "responses": [
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 6.622119300009217,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.609,
+          "worker_rss_peak_bytes": 1003970560,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 13.86477119999472,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.5169,
+          "worker_rss_peak_bytes": 999731200,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 14.330084099958185,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.7639,
+          "worker_rss_peak_bytes": 1006698496,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 14.726576599990949,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.1026,
+          "worker_rss_peak_bytes": 1010954240,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 14.654397100035567,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.013,
+          "worker_rss_peak_bytes": 999317504,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 6.610595999984071,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.6025,
+          "worker_rss_peak_bytes": 1009025024,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 6.5619428000063635,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.5469,
+          "worker_rss_peak_bytes": 1013321728,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 6.344889600004535,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 6.3259,
+          "worker_rss_peak_bytes": 998776832,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    },
+    {
+      "worker_count": 4,
+      "concurrency": 8,
+      "replicate": 2,
+      "wall_s": 16.47446639998816,
+      "responses": [
+        {
+          "prompt": "Hello. Reply in one short sentence.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 16.43169510003645,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.9899,
+          "worker_rss_peak_bytes": 1005039616,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Explain why a recurrent model keeps state between tokens.",
+          "text": "\n- Explain",
+          "completion_tokens": 0,
+          "client_latency_s": 8.438742400030605,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.431,
+          "worker_rss_peak_bytes": 1007026176,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Give one practical use for a small language model.",
+          "text": "\n- **Clar",
+          "completion_tokens": 0,
+          "client_latency_s": 8.447495899978094,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.4373,
+          "worker_rss_peak_bytes": 999579648,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Describe a careful scientific measurement in plain language.",
+          "text": "\n- Describ",
+          "completion_tokens": 0,
+          "client_latency_s": 16.32007590000285,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.8174,
+          "worker_rss_peak_bytes": 1001934848,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "What tradeoff does lower memory use create for inference speed?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 16.436969100032,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.9865,
+          "worker_rss_peak_bytes": 1005969408,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Write a concise note about a rainy afternoon.",
+          "text": "\n\nAssistant:",
+          "completion_tokens": 0,
+          "client_latency_s": 8.518847499974072,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.494,
+          "worker_rss_peak_bytes": 1012137984,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Name one way to make a software experiment reproducible.",
+          "text": "\n- The software",
+          "completion_tokens": 0,
+          "client_latency_s": 8.499351399950683,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 8.4833,
+          "worker_rss_peak_bytes": 999862272,
+          "exact_text_match_single_worker": true
+        },
+        {
+          "prompt": "Why might a server process several independent requests together?",
+          "text": "\n\n**Answer:**",
+          "completion_tokens": 0,
+          "client_latency_s": 16.443512699974235,
+          "server_queue_wait_ms": 0.0,
+          "server_total_wall_s": 7.9198,
+          "worker_rss_peak_bytes": 1012269056,
+          "exact_text_match_single_worker": true
+        }
+      ]
+    }
+  ],
+  "metrics_endpoint": {
+    "1": {
+      "rwkv_ssd_requests_total": 46.0,
+      "rwkv_ssd_requests_failed": 0.0,
+      "rwkv_ssd_requests_rejected": 0.0,
+      "rwkv_ssd_tokens_generated_total": 0.0,
+      "rwkv_ssd_queue_wait_ms_p50": 5657.131,
+      "rwkv_ssd_queue_wait_ms_p95": 19474.485,
+      "rwkv_ssd_ttft_ms_p50": 617.05,
+      "rwkv_ssd_ttft_ms_p95": 897.1
+    },
+    "2": {
+      "rwkv_ssd_requests_total": 47.0,
+      "rwkv_ssd_requests_failed": 0.0,
+      "rwkv_ssd_requests_rejected": 0.0,
+      "rwkv_ssd_tokens_generated_total": 0.0,
+      "rwkv_ssd_queue_wait_ms_p50": 3457.082,
+      "rwkv_ssd_queue_wait_ms_p95": 11814.119,
+      "rwkv_ssd_ttft_ms_p50": 754.2,
+      "rwkv_ssd_ttft_ms_p95": 870.53
+    },
+    "4": {
+      "rwkv_ssd_requests_total": 49.0,
+      "rwkv_ssd_requests_failed": 0.0,
+      "rwkv_ssd_requests_rejected": 0.0,
+      "rwkv_ssd_tokens_generated_total": 0.0,
+      "rwkv_ssd_queue_wait_ms_p50": 0.006,
+      "rwkv_ssd_queue_wait_ms_p95": 8250.608,
+      "rwkv_ssd_ttft_ms_p50": 1214.6,
+      "rwkv_ssd_ttft_ms_p95": 1667.42
+    }
+  },
+  "single_worker_reference_outputs": {
+    "Hello. Reply in one short sentence.": "\n\nAssistant:",
+    "Explain why a recurrent model keeps state between tokens.": "\n- Explain",
+    "Give one practical use for a small language model.": "\n- **Clar",
+    "Describe a careful scientific measurement in plain language.": "\n- Describ",
+    "What tradeoff does lower memory use create for inference speed?": "\n\n**Answer:**",
+    "Write a concise note about a rainy afternoon.": "\n\nAssistant:",
+    "Name one way to make a software experiment reproducible.": "\n- The software",
+    "Why might a server process several independent requests together?": "\n\n**Answer:**"
+  }
+}

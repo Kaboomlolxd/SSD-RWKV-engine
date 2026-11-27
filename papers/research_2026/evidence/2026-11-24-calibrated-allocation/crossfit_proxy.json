@@ -1,0 +1,183 @@
+{
+  "kind": "exploratory local derivative diagnostic; no model predictions or mask changes",
+  "input_sha256": {
+    "2026-11-24-calibrated-allocation/calibration_windows.json": "f0c5c01dc2690bfc53baaedb3336988201f8cd2d33d1231fe2f22873ab2b74ba",
+    "2026-11-24-matched-budget/protocol.json": "cd36f86d8c0900bc11463bab973c7cda54c56ece18f0545d6e70b3dc0801deee",
+    "2026-11-24-calibrated-allocation/small_selection.json": "9ab667e52ed17ca0e89577dc7c982b7ec613b5dbe903058c926743ea7fa1f9bf",
+    "2026-11-24-calibrated-allocation/large_selection.json": "76b62f0ca01b5fb43d6b7971a3950bae39c82390c225c750be6142ee3cbd5c7e"
+  },
+  "folds": {
+    "small": {
+      "austen-persuasion": {
+        "retained": {
+          "control": 0.0026113110268312324,
+          "norm": 0.9965529192665797,
+          "fit_without_file": 0.9994695712644295
+        },
+        "held_out_total": 0.0020713238212410993,
+        "overlap_with_full": 74,
+        "training_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          0,
+          1
+        ]
+      },
+      "carroll-alice": {
+        "retained": {
+          "control": 0.005026388506487798,
+          "norm": 0.9941465438582334,
+          "fit_without_file": 0.9992666737356715
+        },
+        "held_out_total": 0.001802209681340777,
+        "overlap_with_full": 72,
+        "training_indices": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          2,
+          3
+        ]
+      },
+      "chesterton-brown": {
+        "retained": {
+          "control": 0.0070353248872946665,
+          "norm": 0.9921336046122777,
+          "fit_without_file": 0.9984050399865468
+        },
+        "held_out_total": 0.0012595660347045467,
+        "overlap_with_full": 70,
+        "training_indices": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          4,
+          5
+        ]
+      },
+      "bryant-stories": {
+        "retained": {
+          "control": 0.0023347559112662274,
+          "norm": 0.9970601888029412,
+          "fit_without_file": 0.9994584338964873
+        },
+        "held_out_total": 0.00188185402297168,
+        "overlap_with_full": 74,
+        "training_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "held_out_indices": [
+          6,
+          7
+        ]
+      }
+    },
+    "large": {
+      "austen-persuasion": {
+        "retained": {
+          "control": 0.0016400470017970048,
+          "norm": 0.9978198857069989,
+          "fit_without_file": 0.9996735674530249
+        },
+        "held_out_total": 0.0017303944838249566,
+        "overlap_with_full": 187,
+        "training_indices": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          0,
+          1
+        ]
+      },
+      "carroll-alice": {
+        "retained": {
+          "control": 0.002248043731329708,
+          "norm": 0.994680386577275,
+          "fit_without_file": 0.9985242692966088
+        },
+        "held_out_total": 0.0006420528298272253,
+        "overlap_with_full": 174,
+        "training_indices": [
+          0,
+          1,
+          4,
+          5,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          2,
+          3
+        ]
+      },
+      "chesterton-brown": {
+        "retained": {
+          "control": 0.001001321525867903,
+          "norm": 0.9985701382796921,
+          "fit_without_file": 0.9998365685968855
+        },
+        "held_out_total": 0.004930783337411549,
+        "overlap_with_full": 185,
+        "training_indices": [
+          0,
+          1,
+          2,
+          3,
+          6,
+          7
+        ],
+        "held_out_indices": [
+          4,
+          5
+        ]
+      },
+      "bryant-stories": {
+        "retained": {
+          "control": 0.005196135651927578,
+          "norm": 0.9871132596601488,
+          "fit_without_file": 0.9974277933595399
+        },
+        "held_out_total": 0.00014755485719551354,
+        "overlap_with_full": 190,
+        "training_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "held_out_indices": [
+          6,
+          7
+        ]
+      }
+    }
+  }
+}

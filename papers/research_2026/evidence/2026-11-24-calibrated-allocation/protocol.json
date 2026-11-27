@@ -1,0 +1,67 @@
+{
+  "frozen_utc": "2026-11-24T21:02:49.237952+00:00",
+  "parent_protocol_sha256": "cd36f86d8c0900bc11463bab973c7cda54c56ece18f0545d6e70b3dc0801deee",
+  "calibration": "Eight 32-token snippets, two per separate source. Sum per-snippet mean target NLL over positions 16 through 31 (0-based target indices); compute source-checkpoint first-order directional derivatives along source-to-decoded-g32 perturbations of each eligible BF16 vector. Rank by mean squared per-snippet derivative, tie break by name. Select globally the first K; fixed selection before native/task evaluation. This is a first-order calibration proxy, not a Fisher matrix estimate or RWKVQuant.",
+  "eligible": "All source BF16 tensors with only one nonunit axis of residual width, including normalization and recurrent vectors; no matrix budget. K=76 or 196. Check equal total record and aligned weight bytes. Dense source calibration uses the RWKV-7 equations in FP32; targets stay native for the complete-pack continuation comparison.",
+  "primary": "For each checkpoint separately, on the parent's 12 paired 256-context windows compare NLL(calibrated)-NLL(norm), also KL(FP16||candidate), greedy agreement, state. Prior small norm scores were known; this is a follow-up comparison, not a blind new corpus.",
+  "task": "Independent BLiMP diagnostic: 64 fixed-seed pairs in each of four agreement paradigms. Sum full sentence token log probabilities conditional on a fixed initial token 0 for every sentence (no EOS or length normalization). Strict good>bad; ties incorrect. Use the same decoded FP32 evaluator for native-source reference, uniform-g32, norm-g32, and calibrated-g32 per checkpoint. Reads archived serialized packs; separate numerical path, not a deployment certificate. Report paired accuracy and margin differences, per-paradigm results and discordant counts. Native probe: rescore the first selected pair in each paradigm per model and policy on the real engine, report direction agreement and maximum log-probability margin difference against the decoded path; disclose all disagreements. Do not infer broad task quality or equivalence.",
+  "intervals": "5000 paired within-source draws using numpy default_rng(2026112424), independent samples of indices per fixed stratum; percentile 95%. Per-checkpoint, not pooled across parameters. No equivalence margin.",
+  "sources": {
+    "austen-persuasion": {
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/gutenberg.zip",
+      "member": "gutenberg/austen-persuasion.txt",
+      "sha256": "cec097657cbfeb62aafe178973f514fa07ab66a5e28ea025ebd5d51ca870e40f"
+    },
+    "carroll-alice": {
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/gutenberg.zip",
+      "member": "gutenberg/carroll-alice.txt",
+      "sha256": "5ce9042c0d8536b072b61d4c7c4e6d70c72d9dbb5f3d816261326d9280749266"
+    },
+    "chesterton-brown": {
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/gutenberg.zip",
+      "member": "gutenberg/chesterton-brown.txt",
+      "sha256": "67027976205b4b30e367c704807f56c8ffac3e8ea6037d993e57ab1fe28447ec"
+    },
+    "bryant-stories": {
+      "url": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/gutenberg.zip",
+      "member": "gutenberg/bryant-stories.txt",
+      "sha256": "c87f2c50a00055010f02edb6bb643aabe2473465da7f62db43cb4cda1a1c768d"
+    },
+    "regular_plural_subject_verb_agreement_1": {
+      "url": "https://raw.githubusercontent.com/alexwarstadt/blimp/3e56b06fcabca9b30822fc66435fca6b1aa40bb1/data/regular_plural_subject_verb_agreement_1.jsonl",
+      "sha256": "1a18d94062c8e792c0a200a3b00dff0e051a92bb084c05e9b5e5c73bee32a620"
+    },
+    "determiner_noun_agreement_1": {
+      "url": "https://raw.githubusercontent.com/alexwarstadt/blimp/3e56b06fcabca9b30822fc66435fca6b1aa40bb1/data/determiner_noun_agreement_1.jsonl",
+      "sha256": "f48065fd760d0fd1a895012860d38bdf3c2ac115cd221e521684cc430c0f1855"
+    },
+    "anaphor_number_agreement": {
+      "url": "https://raw.githubusercontent.com/alexwarstadt/blimp/3e56b06fcabca9b30822fc66435fca6b1aa40bb1/data/anaphor_number_agreement.jsonl",
+      "sha256": "05c16b8bfe4feb5b3552dc2c53d1742ce0c91d9a1c896684335bdddd4373cc9b"
+    },
+    "distractor_agreement_relational_noun": {
+      "url": "https://raw.githubusercontent.com/alexwarstadt/blimp/3e56b06fcabca9b30822fc66435fca6b1aa40bb1/data/distractor_agreement_relational_noun.jsonl",
+      "sha256": "37c1553f4c6594b162256edce0f6b40bad1898b311c8aaa69605b526b6494a34"
+    }
+  },
+  "windows_sha256": "f0c5c01dc2690bfc53baaedb3336988201f8cd2d33d1231fe2f22873ab2b74ba",
+  "task_sha256": "88db6942da3fda8e2964047af10755cc6f04d9d80def582b9aac04aedc2b3c81",
+  "reference": {
+    "small": {
+      "pth_sha256": "e10d7b1930c2644c5c6b194444774d6d82ec8212a78763493149de09aac7d83f",
+      "fp16_sha256": "f4d9f86ead5af46e3b5e348f8655096f18351ed8a80e014c6305c4a611b047f5"
+    },
+    "large": {
+      "pth_sha256": "3d118ed77fe94e63e6fc0a6afd5a4fac49fe70da4e3d9d91b628951bb55dd798",
+      "fp16_sha256": "08060276f08d508db370adfb220ad8a0b9b7b4c13136d3ddce0c93eff8869c1f"
+    }
+  },
+  "code": {
+    "calibrated_data.py": "b3f02db5cd97f26c8c0c05587154f6806718a836707b6a53ec6247d0f74f2ce1",
+    "calibrated_sensitivity.py": "a19f1ac77f270440ebfd247ca9fcff9cdba7e2dec8b1569fc01047a69e9b94ec",
+    "calibrated_native.py": "756d2cb240d2505ee6296e5df359d69157f810f0929bedc45fc66cbfc1abca5b",
+    "calibrated_review.py": "d2bf5d61f92cb43403ba9d2109186f672110183e2b309272ebafadcac9e8712f",
+    "calibrated_probe.py": "4a9bc397eca5c194a447382d18dfa78f6a81bf4290b86acf80fc82014279f5d5"
+  },
+  "scope": "Single host; earlier experiments known; unknown overlap with pretraining. No timing inference."
+}

@@ -1,0 +1,38 @@
+{
+  "artifact_sha256_by_file": {
+    "weights.bin": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4"
+  },
+  "evidence_scope": "rwkv.cpp native grouped-U8 g32 default-selector run; three prompts; prompt endpoint plus eight teacher-forced autoregressive positions per prompt; checkpoint=test_model/rwkv7-g1g-2.9b-20260526-ctx8192-FP16.bin",
+  "gates": {
+    "maximum_kl": {
+      "max": 0.05,
+      "metric": "maximum_kl",
+      "passed": true,
+      "value": 0.010936496779322624
+    },
+    "maximum_state_relative_l2": {
+      "max": 0.1,
+      "metric": "maximum_state_relative_l2",
+      "passed": true,
+      "value": 0.03415579240092549
+    },
+    "minimum_top_k_overlap": {
+      "metric": "minimum_top_k_overlap",
+      "min": 0.8,
+      "passed": true,
+      "value": 0.8999999761581421
+    }
+  },
+  "manifest_sha256": "56c313a74a793198dc97fc297e23161bc6ad6177cb160850aaf9009200cc0d82",
+  "meta_json_sha256": "17c0fd3d4370dd2cea93b4ed615b62486be2b6eadf65736795b50279b0de3ebe",
+  "metrics": {
+    "maximum_kl": 0.010936496779322624,
+    "maximum_state_relative_l2": 0.03415579240092549,
+    "minimum_top_k_overlap": 0.8999999761581421
+  },
+  "passed": true,
+  "version": 2,
+  "weights_sha256_by_file": {
+    "weights.bin": "f4a72cfbece241d252d263abc5cfdc32820cae51f625189725a9441e13f169f4"
+  }
+}

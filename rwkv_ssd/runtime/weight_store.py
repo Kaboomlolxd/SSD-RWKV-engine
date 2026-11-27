@@ -59,6 +59,9 @@ class MmapWeightStoreAdapter(WeightStore):
             return fn(offset, length)
         return memoryview(self.read_bytes_span(offset, length))
 
+    def read_span_into(self, offset: int, dest: memoryview) -> None:
+        self._inner.read_span_into(offset, dest)
+
     def advise_prefetch(self, entries: list[TensorEntry]) -> bool:
         fn = getattr(self._inner, "advise_prefetch", None)
         return bool(fn(entries)) if fn else False

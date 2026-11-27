@@ -167,12 +167,13 @@ def _decode_grouped_u8_values(
     values = np.empty(quant.size, dtype=np.float32)
     full_groups, remainder = divmod(quant.size, group_size)
     if full_groups:
-        q = quant[: full_groups * group_size].astype(np.float32).reshape(
-            full_groups, group_size
-        )
         out = values[: full_groups * group_size].reshape(full_groups, group_size)
+        q = quant[: full_groups * group_size].reshape(full_groups, group_size)
+        # The destination is already float32. Cast into it to avoid another
+        # full float32 tensor while keeping the original multiply/add order.
+        np.copyto(out, q, casting="unsafe")
         delta = (scales[:full_groups, 1] - scales[:full_groups, 0]) * (1.0 / 255.0)
-        np.multiply(q, delta[:, None], out=out)
+        np.multiply(out, delta[:, None], out=out)
         np.add(out, scales[:full_groups, 0, None], out=out)
     if remainder:
         start = full_groups * group_size

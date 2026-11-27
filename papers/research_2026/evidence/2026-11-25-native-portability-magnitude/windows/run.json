@@ -1,0 +1,11 @@
+{
+  "system": "windows",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.14.3 (tags/v3.14.3:323c59a, Feb  3 2026, 16:04:56) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.4.6",
+  "torch": "2.13.0+cpu",
+  "library_sha256": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+  "source_identity_sha256": "c1128b5c235486cfb19acfd8cd29e0e9366678aed2b12645f02e91ab90da2345",
+  "protocol_sha256": "cca8cb17c4142c5dd7f70c096a5f6ced2f7d2d341e2584d584a820f0e0a18e15",
+  "raw_sha256": "38e8b801086893b8510545567bd244f4b80e9bf1adcc0a85a12f1585000f52cb"
+}

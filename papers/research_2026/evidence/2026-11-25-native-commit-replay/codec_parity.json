@@ -1,0 +1,46 @@
+{
+  "numpy_version": "2.4.6",
+  "seed": 20261125,
+  "cases": [
+    {
+      "elements": 0,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 1,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 31,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 32,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 33,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 8192,
+      "group": 32,
+      "byte_identical": true
+    },
+    {
+      "elements": 131073,
+      "group": 64,
+      "byte_identical": true
+    },
+    {
+      "elements": 262144,
+      "group": 128,
+      "byte_identical": true
+    }
+  ]
+}

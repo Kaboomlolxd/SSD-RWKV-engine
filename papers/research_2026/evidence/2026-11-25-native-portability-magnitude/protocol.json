@@ -1,0 +1,94 @@
+{
+  "runner_sha256": "be1e86cfaf89980684f86b3972ad26e0c579f38cfbccfedfb5a43d5ab4c8a1de",
+  "prompts": [
+    "Name two differences between temperature and pressure.",
+    "The laboratory recorded an unusual reading at dawn. To check it, the team",
+    "Describe a practical way to make a scientific result easier to reproduce."
+  ],
+  "tokens_per_prompt": 4,
+  "source_identity_sha256": "c1128b5c235486cfb19acfd8cd29e0e9366678aed2b12645f02e91ab90da2345",
+  "libraries_sha256": {
+    "windows": "4c7b0a708856c92ff9d03be5a10846b8b3fecf72e31c46ca1ba1d118a37a18d5",
+    "fedora": "62e97b74f2fe679c212dd6c5ac31d147c574a3d33213ac7232875a2896b20bb9"
+  },
+  "input_sha256": {
+    "rwkv7-g1d-0.1b.plan": "3a6b301e195efc17c1a4f141e5983c8cb08c1fa167df3ff7619a948fca8e517d",
+    "manifest.json": "d4b3adbfc47c8de86c479a3c8a9cb8ce1d49780d289e995c4620e3d5320eb634",
+    "meta.json": "f180d872d37bb44cd3ca45f9c80282c7228041414dcdc0818a340b7c1f75586d",
+    "weights.bin": "c1c6a395fd89c828782a325254c81b095635567a0299a4a93c887e260c81f603"
+  },
+  "historic_sha256": {
+    "windows_protocol": "590bcb6a2e1add92c6afefbb807b52207c07508dbd621ca780cfc1224c6792fb",
+    "windows_results": "12215f0f36d644cc6694cf394ed184e488676fbffcc64907c91c7f2bfa21935a",
+    "fedora_protocol": "e63adce9c36807a25a85998d4e6e902e84bd9297c4606a1cc2f73363dc3c6947",
+    "fedora_raw": "601ed02a839d8e15504f69b907dbc53c4b37b91f6f2fc86b7153d05791a7119d"
+  },
+  "historic_signatures": {
+    "windows": [
+      {
+        "token_ids": [
+          11,
+          46,
+          63233,
+          59
+        ],
+        "logits_sha256": "f9dfad29dc1ed23b1129f33d649440d7ed6c040be6c1041dac6f6263e2950696",
+        "state_sha256": "feafb3aeede76fdd05d9cca928dac1f9e9b4d2a140409b67950e69fb4ae82680"
+      },
+      {
+        "token_ids": [
+          32354,
+          332,
+          52964,
+          62138
+        ],
+        "logits_sha256": "5f0d9335666964a6966140ddb668a52444c22a685b36990f1660eb2d58468bca",
+        "state_sha256": "9a6200ab4bdda87f7ab1bb192c79d1b6bc8eaac917cbfd9db88ca2bb203bf260"
+      },
+      {
+        "token_ids": [
+          11,
+          46,
+          28759,
+          8605
+        ],
+        "logits_sha256": "9bb57915940109c25d7761341423681c195873b0467190458a46891d81ee0a28",
+        "state_sha256": "1409b4cad49c8c6d728e5d6b5c21801492ab3f42fc290492520991959b4134e8"
+      }
+    ],
+    "fedora": [
+      {
+        "token_ids": [
+          11,
+          46,
+          63233,
+          59
+        ],
+        "logits_sha256": "2152cce51ab66c4f08fc418f80de1e05646484e9780f99717fe776b0549e20e9",
+        "state_sha256": "c8179f097173c9e3d50473361766e93ad5bd47c30deed95bb00b91d4b77d7c79"
+      },
+      {
+        "token_ids": [
+          32354,
+          332,
+          52964,
+          62138
+        ],
+        "logits_sha256": "69a873fec53cac2d055c55e0679ffeb7b1492efb2acc10f9d3ffb7a71a484702",
+        "state_sha256": "17e6522e81e7bdc452cdbb4763fc219e6566fcf98b77eb54f2f4bed7224baee3"
+      },
+      {
+        "token_ids": [
+          11,
+          46,
+          28759,
+          8605
+        ],
+        "logits_sha256": "8bcb225b63494b6e7dae39f133c5091a2295727e2bbe7d51ef7a13c109ff4b43",
+        "state_sha256": "2872973235df270aaffa0203148fc218a4b4224c5d551aee48111d2751a7706e"
+      }
+    ]
+  },
+  "analysis": "All values and differences finite. Report maximum and RMS absolute difference, relative L2, bitwise matching fraction, logit top-one and margin, and greedy output equality. Require exact historical signatures to attribute differences to the recorded comparison.",
+  "scope": "Same physical host. Compare two complete platform stacks, not isolated OS effects. Final logits and state for three short prompts; no portability tolerance or timing claim."
+}

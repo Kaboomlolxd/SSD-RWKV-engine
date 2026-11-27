@@ -1,0 +1,241 @@
+--- a/rwkv_ssd/backends/rwkvcpp.py
++++ b/rwkv_ssd/backends/rwkvcpp.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ import logging
++import hashlib
+ import os
+ import sys
+ import time
+@@ -18,6 +19,7 @@
+ from rwkv_ssd.runtime.native_plan import PLAN_MAGIC, verify_native_plan_binding
+ from rwkv_ssd.runtime.sampling import sample_numpy
+ from rwkv_ssd.runtime.state_cache import RecurrentState
++from rwkv_ssd.runtime.token_prefix import reusable_prefix_length, token_prefix_key
+ 
+ logger = logging.getLogger(__name__)
+ 
+@@ -301,6 +303,9 @@
+     supports_streaming: bool = True
+ 
+     def __init__(self) -> None:
++        self._native_prefix_namespace: str | None = None
++        self._native_prefix_pack_dir: Path | None = None
++        self._native_prefix_threads: int | None = None
+         self._root: Path | None = None
+         self._dll: Path | None = None
+         self._model_path: str | None = None
+@@ -459,6 +464,9 @@
+                 summary["plan_bytes"],
+             )
+         thread_count = _resolve_thread_count(self._n_embd_hint)
++        self._native_prefix_namespace = None
++        self._native_prefix_pack_dir = Path(plan_pack_dir) if plan_pack_dir is not None else None
++        self._native_prefix_threads = thread_count
+         native_u8_raw = os.environ.get("RWKVCPP_NATIVE_U8", "auto").strip().lower()
+         if native_u8_raw in {"1", "true", "yes", "on"}:
+             native_u8 = True
+@@ -1430,6 +1438,7 @@
+         *,
+         control=None,
+         score_last: int | None = None,
++        capture_prefix: tuple[int, np.ndarray] | None = None,
+     ) -> np.ndarray:
+         """Prefill a token chunk while each active layer is uploaded once.
+ 
+@@ -1441,6 +1450,8 @@
+         With score_last=N, return an (N, vocabulary) array for the final N
+         consumed tokens, in chronological order. Row j predicts the token
+         *after* its input. The default returns only the usual final vector.
++        capture_prefix receives the recurrent state after a strict prefix in
++        the same weight sweep, with no vocabulary projection at the cut.
+         """
+         if self._model is None or self._layer_states is None:
+             raise RuntimeError("native layer state is not initialized")
+@@ -1448,6 +1459,12 @@
+             raise ValueError("layer sequence prefill requires at least one token")
+         if score_last is not None and (type(score_last) is not int or not 1 <= score_last <= len(token_ids)):
+             raise ValueError("score_last must be an integer between 1 and the chunk length")
++        cut, snapshot = capture_prefix if capture_prefix is not None else (0, None)
++        if snapshot is not None and (
++            not 0 < cut < len(token_ids) or snapshot.shape != (len(layer_ids), self._layer_states[0].size)
++            or snapshot.dtype != np.float32 or not snapshot.flags.c_contiguous or not snapshot.flags.writeable
++        ):
++            raise ValueError("invalid native prefix state capture")
+         if control is not None:
+             control.check()
+         activation = self._layer_embedding_rows(token_ids)
+@@ -1510,31 +1527,28 @@
+                 state_out = np.empty_like(state_in)
+             started = time.perf_counter()
+             if use_sequence:
+-                if index == 0:
+-                    assert sequence_v_first_scratch is not None
+-                    v_first_out = sequence_v_first_scratch
++                v_in = v_first if index else None
++                v_out = sequence_v_first_scratch if index == 0 else None
++                if snapshot is not None:
+                     self._model.layer_step_sequence(
+-                        int(layer_id),
+-                        activation,
+-                        activation_out,
+-                        len(token_ids),
+-                        state_in,
+-                        state_out,
+-                        None,
+-                        v_first_out,
++                        int(layer_id), activation[:cut], activation_out[:cut], cut,
++                        state_in, snapshot[index], None if v_in is None else v_in[:cut],
++                        None if v_out is None else v_out[:cut],
+                     )
+-                    v_first = v_first_out
++                    if control is not None:
++                        control.check()
++                    self._model.layer_step_sequence(
++                        int(layer_id), activation[cut:], activation_out[cut:], len(token_ids) - cut,
++                        snapshot[index], state_out, None if v_in is None else v_in[cut:],
++                        None if v_out is None else v_out[cut:],
++                    )
+                 else:
+                     self._model.layer_step_sequence(
+-                        int(layer_id),
+-                        activation,
+-                        activation_out,
+-                        len(token_ids),
+-                        state_in,
+-                        state_out,
+-                        v_first,
+-                        None,
++                        int(layer_id), activation, activation_out, len(token_ids),
++                        state_in, state_out, v_in, v_out,
+                     )
++                if index == 0:
++                    v_first = v_out
+             else:
+                 # Older native DLLs are still correct; keep one uploaded layer
+                 # active while stepping all prompt tokens through it.
+@@ -1555,6 +1569,8 @@
+                         token_v_out,
+                     )
+                     state_out = next_state
++                    if snapshot is not None and token_index + 1 == cut:
++                        np.copyto(snapshot[index], state_out)
+                     if index == 0:
+                         if v_first is None:
+                             v_first = np.empty_like(activation)
+@@ -1586,6 +1602,24 @@
+         weight = self._layer_global_weights[weight_name]
+         bias = self._layer_global_weights[bias_name]
+         return F.layer_norm(x, (int(x.shape[-1]),), weight=weight, bias=bias).numpy().copy()
++
++    def _native_prefix_key(self, token_ids: list[int]) -> str:
++        if self._native_prefix_namespace is None:
++            root = self._native_prefix_pack_dir
++            # State depends on the weight layout, loaded model and native
++            # implementation. Keep a new namespace separate from old text keys.
++            items = ['layer-streaming', str(self._native_prefix_threads)]
++            for path in (self._ggml_path, self._dll, root / 'manifest.json' if root else None):
++                if path is not None and path.is_file():
++                    stat = path.stat()
++                    items.extend((str(path.resolve()), str(stat.st_size), str(stat.st_mtime_ns)))
++                    if path.name == 'manifest.json':
++                        items.append(hashlib.sha256(path.read_bytes()).hexdigest())
++            items.extend(str(bool(getattr(self._model, field, False))) for field in (
++                'supports_native_u8', 'native_u8_packed_only', 'supports_layer_streaming_sequence',
++            ))
++            self._native_prefix_namespace = '\0'.join(items)
++        return token_prefix_key(self._native_prefix_namespace, token_ids)
+ 
+     def _generate_greedy_layer_streaming(
+         self,
+@@ -1617,54 +1651,50 @@
+         if control is not None:
+             control.check()
+ 
+-        if system_prefix and prefix_cache_mode == "system" and isinstance(
+-            prefix_cache, PrefixStateCache
+-        ):
+-            full_prompt = system_prefix + prompt if not prompt.startswith(system_prefix) else prompt
+-            user_text = full_prompt[len(system_prefix) :]
+-            cached = prefix_cache.get(system_prefix)
+-            if cached is not None and cached.external_state is not None:
+-                state_in = np.asarray(cached.external_state, dtype=np.float32).copy()
+-                prompt_ids = self._encode_fn(user_text) or [0]
++        prefill_t0 = time.perf_counter()
++        if system_prefix and not prompt.startswith(system_prefix):
++            prompt = system_prefix + prompt
++        full_ids = [int(token) for token in (self._encode_fn(prompt) or [0])]
++        if metrics is not None:
++            metrics.state_cache_hit = False
++        self._load_layer_global_weights(provider, by_layer)
++        prefix_len = 0
++        if system_prefix and prefix_cache_mode == "system" and isinstance(prefix_cache, PrefixStateCache):
++            prefix_len = reusable_prefix_length(full_ids, self._encode_fn(system_prefix))
++        prompt_ids = full_ids
++        new_snapshot = None
++        if prefix_len:
++            prefix = full_ids[:prefix_len]
++            key = self._native_prefix_key(prefix)
++            cached = prefix_cache.get(key)
++            state = None
++            if cached is not None and cached.external_state is not None and cached.last_token_id == prefix[-1]:
++                value = np.asarray(cached.external_state)
++                if (value.shape == (int(self._n_layer) * int(self._model.layer_state_len),)
++                        and value.dtype == np.float32):
++                    state = value
++            self._layer_reset_state(state)
++            if state is None:
++                new_snapshot = np.empty((len(layer_ids), int(self._model.layer_state_len)), dtype=np.float32)
++            else:
++                prompt_ids = full_ids[prefix_len:]
+                 if metrics is not None:
+                     metrics.state_cache_hit = True
+-            else:
+-                system_ids = self._encode_fn(system_prefix) or [0]
+-                self._load_layer_global_weights(provider, by_layer)
+-                self._layer_reset_state(None)
+-                self._layer_advance_sequence(
+-                    [int(token_id) for token_id in system_ids],
+-                    provider,
+-                    by_layer,
+-                    layer_ids,
+-                    metrics,
+-                    control=control,
+-                )
+-                state_in = self._layer_flat_state()
+-                prefix_cache.put(
+-                    system_prefix,
+-                    RecurrentState(last_token_id=int(system_ids[-1]), external_state=state_in.copy()),
+-                )
+-                prompt_ids = self._encode_fn(user_text) or [0]
+-                if metrics is not None:
+-                    metrics.state_cache_hit = False
+         else:
+-            if system_prefix and not prompt.startswith(system_prefix):
+-                prompt = system_prefix + prompt
+-            prompt_ids = self._encode_fn(prompt) or [0]
+-            state_in = None
+-
+-        self._load_layer_global_weights(provider, by_layer)
+-        self._layer_reset_state(state_in)
+-        prefill_t0 = time.perf_counter()
++            self._layer_reset_state(None)
++        capture = {"capture_prefix": (prefix_len, new_snapshot)} if new_snapshot is not None else {}
+         logits = self._layer_advance_sequence(
+-            [int(token_id) for token_id in prompt_ids],
++            prompt_ids,
+             provider,
+             by_layer,
+             layer_ids,
+             metrics,
+             control=control,
+-        )
++            **capture,
++        )
++        if new_snapshot is not None:
++            prefix_cache.put(key, RecurrentState(last_token_id=prefix[-1],
++                                                 external_state=new_snapshot.reshape(-1)))
+         prefill_s = time.perf_counter() - prefill_t0
+         self._last_logits = logits.copy()
+         out_ids: list[int] = []

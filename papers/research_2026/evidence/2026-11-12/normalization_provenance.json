@@ -1,0 +1,757 @@
+{
+  "recorded": "2026-11-12",
+  "scope": "Post-start provenance inspection of local immutable inputs and backend discovery. This is not a new inference result. The initial runner separately records hashes before scoring.",
+  "normalization_tensors": [
+    {
+      "name": "blocks.0.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.ln0.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.ln0.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.0.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.1.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.2.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.3.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.4.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.5.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.6.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.7.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.8.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.9.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.10.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.ln1.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.ln1.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.ln2.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.ln2.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.att.ln_x.weight",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    },
+    {
+      "name": "blocks.11.att.ln_x.bias",
+      "source_dtype": "torch.bfloat16",
+      "source_shape": [
+        768
+      ],
+      "elements": 768,
+      "native_bytes": 3072,
+      "native_bytes_per_element": 4
+    }
+  ],
+  "discovered_native_library": {
+    "repository_relative_path": "backends\\rwkvcpp_ref\\build\\bin\\librwkv.dll",
+    "sha256": "c0ea0bdcd747a412a555f443dd4232d833171adb1d3d2fda8d99b33cf3dd5213"
+  },
+  "module_sha256": {
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_shared_library.py": "19711622c86a373ddfd920505c8c5aa5b90d49d2cd1eeb1c76d153b2f6e291ee",
+    "backends/rwkvcpp_ref/python/rwkv_cpp/rwkv_cpp_model.py": "f5f2f7a60b1088e0e0fd293657ba9cdfe328b998047d78e8ebf12a363eecac2b",
+    "rwkv_ssd/backends/rwkvcpp.py": "f588280b95842af4b9af4c948fc97bb90ca7367e45173547ed6ffadd26ef0e68",
+    "rwkv_ssd/runtime/ggml_weight_bridge.py": "01e07f0515418d5e1f87cb88b4cf0814d551ccd2bc94a4eb83f69fffaf0f7008",
+    "rwkv_ssd/runtime/pack_codec.py": "5d88225ed497fe38a11b7db3c05b8c2ea65f45a35d6ce488e963d606141a6235"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "files": {
+    "manifest.json": "0d472d0e21791f1af6807770bbb72784b59e7c04db52af1995f20a46fbc1a7c6",
+    "meta.json": "ce7f288a6e8e46976492a427706ad73aad853508b3c8379ab8684bca6c662746",
+    "weights.bin": "aaf9c8a071abb54e459b671e2d573851b9cf82f12511ba2cc19977affb5225e9"
+  },
+  "protocol_sha256": "7f37b5585b12ec9f568671f3364f6d757710670ec6ccc9d8ecc12394044b0195",
+  "selection_sha256": "76b62f0ca01b5fb43d6b7971a3950bae39c82390c225c750be6142ee3cbd5c7e",
+  "verified_records": 1062,
+  "payload_bytes": 3688271880,
+  "record_bytes": 3685464848
+}

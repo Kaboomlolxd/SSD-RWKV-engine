@@ -1,0 +1,54 @@
+{
+  "scope": "one full layer encoded in RAM from the existing dense pack; no model pack written",
+  "pack": "arc_xpu_0.1b.pack",
+  "block": 5,
+  "device": "xpu",
+  "tensor_count": 33,
+  "dense_bytes": 15069696,
+  "lut2_bytes": 1884372,
+  "exact_parity": true,
+  "records": [
+    {
+      "name": "cpu_slab",
+      "median_ms": 26.197899947874248,
+      "samples_ms": [
+        31.472499947994947,
+        27.952799922786653,
+        22.6162999169901,
+        26.197899947874248,
+        22.71129994187504
+      ],
+      "memcpy_events": 18,
+      "host_sync_events": 18,
+      "device_active_ms": 27.78582700000006
+    },
+    {
+      "name": "arc_per_tensor",
+      "median_ms": 11.989999911747873,
+      "samples_ms": [
+        15.517899999395013,
+        7.045099977403879,
+        14.193300041370094,
+        11.989999911747873,
+        6.613199948333204
+      ],
+      "memcpy_events": 66,
+      "host_sync_events": 66,
+      "device_active_ms": 6.3794410000000035
+    },
+    {
+      "name": "arc_layer_table",
+      "median_ms": 9.567299974150956,
+      "samples_ms": [
+        7.323300000280142,
+        9.567299974150956,
+        16.226100036874413,
+        6.039600004442036,
+        10.498199961148202
+      ],
+      "memcpy_events": 2,
+      "host_sync_events": 2,
+      "device_active_ms": 7.866034000000005
+    }
+  ]
+}

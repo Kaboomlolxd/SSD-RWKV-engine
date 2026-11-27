@@ -1,0 +1,137 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 3,
+  "fitting": {
+    "fit_and_prepare_s": 0.04893859999720007,
+    "block": 5,
+    "equalize": false,
+    "width": 8,
+    "scale_span": 160,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "dense_bytes": 4718592,
+        "estimated_packed_bytes": 325632,
+        "bits_per_weight": 1.1041666666666667,
+        "resident_bytes": 331264,
+        "relative_frobenius_error": 0.6134001999095116
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "dense_bytes": 4718592,
+        "estimated_packed_bytes": 325632,
+        "bits_per_weight": 1.1041666666666667,
+        "resident_bytes": 335872,
+        "relative_frobenius_error": 0.6273240590586855
+      }
+    ]
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_codebook": 0.6233335733413696,
+    "top10_overlap": 0.4,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_codebook": 0.6233335733413696,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_codebook": 0.9634390473365784,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_codebook": 0.33089679479599,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "A story begins with",
+      "kl_dense_to_codebook": 0.24740633368492126,
+      "top10_overlap": 0.5,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "After spending a week repairing the telescope, Maya finally turned it toward",
+      "kl_dense_to_codebook": 0.1987142115831375,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    },
+    {
+      "prompt": "The following JSON object contains the city and population:",
+      "kl_dense_to_codebook": 0.2589949071407318,
+      "top10_overlap": 0.7,
+      "argmax_equal": true
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    37758976,
+    37758976
+  ],
+  "median_decode_tok_s": {
+    "dense": 7.766588355067997,
+    "codebook": 7.19465864559432
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 0.894753500004299,
+        "prefill_s": 0.4872448000824079,
+        "decode_s": 0.4043034000787884,
+        "logical_provider_bytes": 725590016
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45
+        ],
+        "wall_s": 0.7800555999856442,
+        "prefill_s": 0.4065213999710977,
+        "decode_s": 0.3697765999240801,
+        "logical_provider_bytes": 725590016
+      }
+    ],
+    "codebook": [
+      {
+        "ids": [
+          332,
+          21365,
+          4706
+        ],
+        "wall_s": 0.5954760999884456,
+        "prefill_s": 0.17570139991585165,
+        "decode_s": 0.4175886999582872,
+        "logical_provider_bytes": 687831040
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          4706
+        ],
+        "wall_s": 0.5558133000740781,
+        "prefill_s": 0.13710599998012185,
+        "decode_s": 0.41636509995441884,
+        "logical_provider_bytes": 687831040
+      }
+    ]
+  },
+  "method": "binary pattern clustering or implicit binary byte LUT; no learned transform"
+}

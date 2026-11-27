@@ -1,0 +1,13 @@
+{
+  "replicate": 0,
+  "mode": "direct",
+  "returncode": 1,
+  "timed_out": false,
+  "events": [
+    {
+      "event": "loading",
+      "mode": "direct"
+    }
+  ],
+  "log_sha256": "43e82f64c5fcab6a41fedeb13218f2aede536f6f35c1b5ed4a2303b9b1beee33"
+}

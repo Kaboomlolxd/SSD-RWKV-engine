@@ -1,0 +1,72 @@
+{
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "block": 5,
+  "device": "xpu:0",
+  "steps": 12,
+  "scope": "one modified FFN pair; existing pack; resident replacement quality only",
+  "manifest_sha256": "e75c6464d057adc0927517e0e8e6b01324782e17355b8a85ff7ca21722e559d6",
+  "calibration": [
+    "The city was quiet before dawn, with only delivery trucks passing the bakery.",
+    "For each item in the array, look up its key, compare the value, and record the result.",
+    "The natural history museum opened a new exhibit on butterflies and tropical plants."
+  ],
+  "probes": [
+    {
+      "text": "The weather today is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The capital of Canada is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The river was already high when the first warning arrived. The bridge keeper called the town hall, then walked the length of",
+      "next_id": 22590,
+      "prefix_tokens": 24
+    }
+  ],
+  "results": [
+    {
+      "method": "nano:0.45",
+      "fit_s": 12.140701900003478,
+      "projections": [
+        {
+          "bits_per_weight": 0.44970703125,
+          "packed_bytes": 1473600,
+          "resident_bytes": 23168000,
+          "rank": 905,
+          "relative_weight_error": 0.8590649421980459
+        },
+        {
+          "bits_per_weight": 0.44970703125,
+          "packed_bytes": 1473600,
+          "resident_bytes": 23168000,
+          "rank": 905,
+          "relative_weight_error": 0.8686625578493424
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.017970610409975052,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.004981164820492268,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.020367592573165894,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.20932765305042267,
+          "downstream_state_error": 0.07476137983184601
+        }
+      ]
+    }
+  ]
+}

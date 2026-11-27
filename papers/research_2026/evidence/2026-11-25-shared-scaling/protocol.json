@@ -1,0 +1,63 @@
+{
+  "study": "Shared-layer recurrent inference scaling",
+  "frozen_on": "2026-11-25",
+  "question": "On the local RWKV-7 0.1B CPU reference path, how does the existing layer-outer shared decode compare with sequential independent requests as simultaneous session count grows?",
+  "primary_outcome": "Paired ratio of independent sequential generation wall time to shared-batch generation wall time, counting the same prompts and maximum generated-token budget.",
+  "secondary_outcomes": [
+    "Exact decoded-text parity by session",
+    "Generated tokens per second",
+    "Logical provider bytes; layer-load counters where populated",
+    "Engine initialization and generation wall time separately"
+  ],
+  "model": {
+    "family": "standard RWKV-7 G1D",
+    "size": "0.1B",
+    "checkpoint": "test_model/rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+    "pack": "test_model/runtime_pack",
+    "codec": "BF16 uncompressed records"
+  },
+  "execution": {
+    "backend": "ChatRWKV",
+    "device": "CPU",
+    "mode": "streaming",
+    "decoding": "greedy",
+    "io_interpretation": "warm host file/page cache; provider counters are logical application requests, not physical device reads",
+    "max_new_tokens_per_session": 4,
+    "session_counts": [1, 2, 4, 8],
+    "measured_replicates_per_condition": 4,
+    "warmup": "For each session count, run independent and shared modes once and discard; then run four measured pairs. Pair order alternates by replicate, with independent first on even replicates and shared first on odd replicates.",
+    "prompts": [
+      "Hello. Reply in one short sentence.",
+      "Explain why a recurrent model keeps state between tokens.",
+      "Give one practical use for a small language model.",
+      "Describe a careful scientific measurement in plain language.",
+      "What tradeoff does lower memory use create for inference speed?",
+      "Write a concise note about a rainy afternoon.",
+      "Name one way to make a software experiment reproducible.",
+      "Why might a server process several independent requests together?"
+    ]
+  },
+  "analysis": {
+    "unit": "complete measured generation call, after engine initialization",
+    "summary": "Report per-replicate paired speed ratios and median with percentile bootstrap interval over the four paired replicates. Also show raw values; do not treat prompt sessions as independent host replicates.",
+    "scope_limits": [
+      "one checkpoint and one CPU host",
+      "one backend and one layer schedule implementation",
+      "short fixed prompts and four-token outputs",
+      "no asynchronous request arrivals or fairness measurement",
+      "no physical SSD traffic or cold-device result",
+      "no claim of general RWKV-7 or architecture-wide scaling"
+    ]
+  },
+  "amendments": [
+    {
+      "date": "2026-11-25",
+      "reason": "The first timing record retained only the final independent request's resettable provider counters. A separate counter/token audit was run after timing completion. It intercepts exact token lists at backend text decoding, sums additive metrics across independent requests, runs one paired condition at each batch size, and verifies its decoded outputs against every timing replicate. It is supplemental and is not counted as a timing replicate."
+    },
+    {
+      "date": "2026-11-25",
+      "reason": "The ChatRWKV independent path's weight_layer_loads collector is zero for this path. It is retained in raw records for transparency but excluded from interpretation; only streamed_bytes is used for the logical-provider-byte comparison."
+    }
+  ],
+  "deviations": []
+}

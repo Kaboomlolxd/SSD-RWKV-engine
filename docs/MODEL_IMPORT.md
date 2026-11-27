@@ -12,8 +12,8 @@ source checkpoint or HF directory/repository
 
 Model weights, generated packs, tokenizer files, and converted GGML files are
 operator-supplied artifacts. They are intentionally not included in the
-source checkout or Python wheel. The commands below use placeholders so they
-can be copied to any machine without depending on a developer's test tree.
+source distribution or Python wheel. The local examples below assume you have
+the corresponding checkpoints; otherwise replace the paths with your own.
 
 ## Install the importer
 
@@ -26,6 +26,37 @@ python -m pip install -e ".[hf]"
 
 The installed `rwkv-ssd-pack` command is equivalent to
 `python -m rwkv_ssd.tools.pack_runtime`.
+
+## Local development with one pack
+
+The local development workspace keeps three original RWKV-7 checkpoints in
+`test_model/`. Use the smallest one that covers the work:
+
+| Checkpoint | Approximate size | Use |
+|---|---:|---|
+| `rwkv7-g1d-0.01b-bench.pth` | 78 MiB | Real model smoke checks and quick iteration |
+| `rwkv7-g1d-0.1b-20260129-ctx8192.pth` | 365 MiB | Reference comparisons and serving experiments |
+| `rwkv7-g1g-2.9b-20260526-ctx8192.pth` | 5.49 GiB | Large model memory and throughput work |
+
+Follow the [quick start](../README.md#quick-start) to build a dense 0.01B pack.
+To switch models, change `--input` and give `--output` a fresh directory ending
+in `.pack` (for example `.\rwkv7-0.1b.pack`). Change the pack path in the YAML
+if using the browser launcher. Use the same checkpoint for `--checkpoint`
+when running a checkpoint-backed reference. Build a matching GGML conversion
+if you want to use rwkv.cpp with a converted model.
+
+A pack includes a separate weight payload. On 26 November 2026 the local
+GGML conversions, older pack weights and bulky study data were removed.
+Some old directories still contain manifests, metrics or certificates;
+prepare a new pack before running inference. Choose a fresh output directory
+so old experiment metadata cannot be mistaken for evidence about your new
+pack.
+
+Keep `--decode-disk-cache 0` for space-constrained runs (or
+`decode_disk_cache: "0"` in YAML). That prevents new `.decode_cache/` layer
+files; caching in RAM is configured separately. You can remove a generated
+pack and its cache when it is no longer in use, while keeping the source
+checkpoint and any small benchmark records you want to retain.
 
 ## Supported packed architectures
 
@@ -52,9 +83,8 @@ rwkv-ssd-pack `
   --copy-hf-metadata
 ```
 
-For a single RWKV checkpoint, use the same command. A `.pth` has no HF
-metadata to copy, so RWKV reference execution must retain the original
-checkpoint as an explicit runtime input:
+For a single RWKV checkpoint, use the same command. Supply the checkpoint to
+preflight when you want it to compare the source identity against the pack:
 
 ```powershell
 rwkv-ssd-pack `
@@ -129,9 +159,11 @@ rwkv-ssd `
   --max-tokens 32
 ```
 
-RWKV reference streaming needs the original checkpoint for the ChatRWKV
-adapter, while `rwkvcpp` additionally needs a matching converted GGML model
-and native library. Those are backend prerequisites, not hidden pack contents.
+For ordinary RWKV-7, the ChatRWKV skeleton reads the runtime pack directly in
+streaming and partial modes, and also in resident mode on Intel Arc. These
+modes still need the ChatRWKV library and its tokenizer. CPU resident
+ChatRWKV, legacy models, and DeepEmbed continue to use the original checkpoint.
+See [backend prerequisites](BACKENDS.md) for the native rwkv.cpp options.
 
 ## Reproducibility checklist
 

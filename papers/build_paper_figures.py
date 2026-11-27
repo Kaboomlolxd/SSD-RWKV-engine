@@ -389,16 +389,17 @@ def precision_contrast_figure() -> None:
     endpoint = read_json("round2/evidence/summary.json")["corpus_contrasts"]
     midpoint = read_json("round3/evidence/replication_summary.json")["paired_contrasts"]
 
-    def find(rows, candidate):
-        return next(row for row in rows if row["candidate"] == candidate)
+    def find(rows, candidate, reference):
+        return next(row for row in rows
+                    if row["candidate"] == candidate and row["reference"] == reference)
 
     pairs = [
-        ("Dense norm vs all U8", "controls_u8_g128_dense_norm", "controls_u8_g128_dense_norm"),
-        ("G32 vs G128 after norm", "controls_u8_g32_dense_norm", "controls_u8_g32_dense_norm"),
+        ("Dense norm vs all U8", "controls_u8_g128_dense_norm", "controls_u8_g128"),
+        ("G32 vs G128 after norm", "controls_u8_g32_dense_norm", "controls_u8_g128_dense_norm"),
     ]
-    means = np.array([[find(endpoint, a)["mean_delta_nats"], find(midpoint, b)["mean_delta_nats"]] for _, a, b in pairs])
-    low = np.array([[find(endpoint, a)["bootstrap95"][0], find(midpoint, b)["bootstrap95"][0]] for _, a, b in pairs])
-    high = np.array([[find(endpoint, a)["bootstrap95"][1], find(midpoint, b)["bootstrap95"][1]] for _, a, b in pairs])
+    means = np.array([[find(endpoint, a, b)["mean_delta_nats"], find(midpoint, a, b)["mean_delta_nats"]] for _, a, b in pairs])
+    low = np.array([[find(endpoint, a, b)["bootstrap95"][0], find(midpoint, a, b)["bootstrap95"][0]] for _, a, b in pairs])
+    high = np.array([[find(endpoint, a, b)["bootstrap95"][1], find(midpoint, a, b)["bootstrap95"][1]] for _, a, b in pairs])
     y = np.arange(len(pairs))
     fig, ax = plt.subplots(figsize=(6.8, 2.45))
     for i, color, label in [(0, "#4c78a8", "Endpoint"), (1, "#f58518", "Midpoint")]:

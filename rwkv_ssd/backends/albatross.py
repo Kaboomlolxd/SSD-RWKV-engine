@@ -57,14 +57,14 @@ _BLOCK_RE = re.compile(r"^blocks\.(\d+)\.")
 _GLOBAL_NAMES = frozenset(
     {
         "emb.weight",
+        "blocks.0.ln0.weight",
+        "blocks.0.ln0.bias",
         "ln_out.weight",
         "ln_out.bias",
         "head.weight",
     }
 )
 _REQUIRED_LAYER_SUFFIXES = (
-    "ln0.weight",
-    "ln0.bias",
     "ln1.weight",
     "ln1.bias",
     "ln2.weight",
@@ -81,9 +81,6 @@ _REQUIRED_LAYER_SUFFIXES = (
     "att.a0",
     "att.a1",
     "att.a2",
-    "att.v0",
-    "att.v1",
-    "att.v2",
     "att.g1",
     "att.g2",
     "att.k_k",
@@ -384,7 +381,15 @@ class _AlbatrossAdapter:
 
     def embed(self, token_id: int, globals_: dict[str, Any]) -> Any:
         if self._embed is None:
-            return globals_["emb.weight"][int(token_id)]
+            from torch.nn import functional as F
+
+            x = globals_["emb.weight"][int(token_id)]
+            return F.layer_norm(
+                x,
+                (x.shape[-1],),
+                weight=globals_["blocks.0.ln0.weight"],
+                bias=globals_["blocks.0.ln0.bias"],
+            )
         return self._invoke(
             self._embed,
             {"token_id": int(token_id), "globals": globals_, "weights": globals_},
@@ -435,7 +440,18 @@ class _AlbatrossAdapter:
 
     def logits(self, x: Any, globals_: dict[str, Any]) -> Any:
         if self._logits is None:
-            return x @ globals_["head.weight"]
+            from torch.nn import functional as F
+
+            x = F.layer_norm(
+                x,
+                (x.shape[-1],),
+                weight=globals_["ln_out.weight"],
+                bias=globals_["ln_out.bias"],
+            )
+            head = globals_["head.weight"]
+            # Standard packs store the checkpoint layout [vocab, width].
+            # Also accept the transposed layout the original adapter expected.
+            return x @ (head.T if head.shape[1] == x.shape[-1] else head)
         return self._invoke(
             self._logits,
             {"x": x, "globals": globals_, "weights": globals_},
@@ -681,16 +697,18 @@ class AlbatrossBackend(PackBackend):
             raise BackendNotAvailableError(
                 "RWKV-7 Albatross packs must declare positive n_embd and vocab_size"
             )
-        for name, expected in (
-            ("emb.weight", [declared_vocab, declared_embd]),
-            ("head.weight", [declared_embd, declared_vocab]),
-            ("ln_out.weight", [declared_embd]),
-            ("ln_out.bias", [declared_embd]),
+        for name, allowed_shapes in (
+            ("emb.weight", ([declared_vocab, declared_embd],)),
+            ("head.weight", ([declared_vocab, declared_embd], [declared_embd, declared_vocab])),
+            ("blocks.0.ln0.weight", ([declared_embd],)),
+            ("blocks.0.ln0.bias", ([declared_embd],)),
+            ("ln_out.weight", ([declared_embd],)),
+            ("ln_out.bias", ([declared_embd],)),
         ):
             actual = [int(value) for value in by_name[name].shape]
-            if actual != expected:
+            if actual not in allowed_shapes:
                 raise BackendNotAvailableError(
-                    f"Albatross tensor {name!r} has shape {actual}, expected {expected}"
+                    f"Albatross tensor {name!r} has shape {actual}, expected {allowed_shapes}"
                 )
         missing_by_layer: list[str] = []
         for layer_id in layer_ids:
@@ -699,9 +717,14 @@ class AlbatrossBackend(PackBackend):
                 for entry in manifest.tensors
                 if entry.name.startswith(f"blocks.{layer_id}.")
             }
+            # Block 0 produces v_first and does not consume these value
+            # residual adapters. Later blocks need all three.
+            required = _REQUIRED_LAYER_SUFFIXES
+            if layer_id != 0:
+                required += ("att.v0", "att.v1", "att.v2")
             missing_by_layer.extend(
                 f"blocks.{layer_id}.{suffix}"
-                for suffix in _REQUIRED_LAYER_SUFFIXES
+                for suffix in required
                 if suffix not in present
             )
         if missing_by_layer:
@@ -856,6 +879,7 @@ class AlbatrossBackend(PackBackend):
         metrics: MetricsCollector,
         *,
         control: Any | None = None,
+        project_logits: bool = True,
     ) -> tuple[Any, _AlbatrossState]:
         if self._adapter is None:
             raise RuntimeError("Albatross adapter is not loaded")
@@ -874,7 +898,7 @@ class AlbatrossBackend(PackBackend):
             )
             row = metrics.start_layer(layer_id)
             row.compute_ms += (time.perf_counter() - started) * 1000.0
-        logits = self._adapter.logits(x, self._globals)
+        logits = self._adapter.logits(x, self._globals) if project_logits else None
         return logits, _AlbatrossState(state)
 
     def prefill_text(
@@ -899,18 +923,19 @@ class AlbatrossBackend(PackBackend):
             runtime = _AlbatrossState(self._adapter.zero_state())
             last = 0
         token_ids = self._encode(text)
-        if not token_ids:
+        if not token_ids and initial_state is None:
             token_ids = [0]
         control = make_generation_control(
             cancel_event=cancel_event,
             deadline=deadline,
         )
         logits: Any | None = runtime.pending_logits
-        for token_id in token_ids:
+        for index, token_id in enumerate(token_ids):
             if control is not None:
                 control.check()
             logits, runtime = self._layer_step(
-                int(token_id), runtime, provider, metrics, control=control
+                int(token_id), runtime, provider, metrics, control=control,
+                project_logits=index == len(token_ids) - 1,
             )
             last = int(token_id)
         runtime.pending_logits = logits

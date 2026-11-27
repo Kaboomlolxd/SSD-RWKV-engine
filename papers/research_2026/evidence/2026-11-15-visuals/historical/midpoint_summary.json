@@ -1,0 +1,191 @@
+{
+  "scope": "Complementary replication on midpoint windows from the same public WikiText-2 and Penn Treebank files; 1024 next-token targets; quantize then dense native upload; no packed throughput claim.",
+  "window_rule": "start_i=floor((i+0.5)*(L-161)/4) for i=0..3, fixed before candidate evaluation; endpoints differ from round 2.",
+  "window_count": 8,
+  "scored_targets_per_candidate": 1024,
+  "results": [
+    {
+      "mode": "dense_roundtrip",
+      "mean_nll": 3.4521188843288564,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 0.0,
+      "delta_nll_bootstrap95": [
+        0.0,
+        0.0
+      ],
+      "mean_kl": 0.0,
+      "maximum_kl": 0.0,
+      "maximum_state_relative_l2": 0.0
+    },
+    {
+      "mode": "controls_u8_g128",
+      "mean_nll": 3.6519266010534936,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 0.19980771672463749,
+      "delta_nll_bootstrap95": [
+        0.10954880815040474,
+        0.2883799993173325
+      ],
+      "mean_kl": 0.21469237519107953,
+      "maximum_kl": 7.070728076373804,
+      "maximum_state_relative_l2": 0.368947769771094
+    },
+    {
+      "mode": "controls_u8_g128_dense_norm",
+      "mean_nll": 3.455534920403733,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 0.003416036074876838,
+      "delta_nll_bootstrap95": [
+        0.000234086388370082,
+        0.00657312213941358
+      ],
+      "mean_kl": 0.0033760835647084517,
+      "maximum_kl": 0.7840329713590619,
+      "maximum_state_relative_l2": 0.08278291602519325
+    },
+    {
+      "mode": "controls_u8_g32_dense_norm",
+      "mean_nll": 3.4519497511179655,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": -0.00016913321089095934,
+      "delta_nll_bootstrap95": [
+        -0.004444017062900055,
+        0.003984752455570506
+      ],
+      "mean_kl": 0.001307315610191054,
+      "maximum_kl": 0.058418690912103416,
+      "maximum_state_relative_l2": 0.04857481136784475
+    },
+    {
+      "mode": "lut_fp32_g128",
+      "mean_nll": 11.134383731794772,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 7.682264847465917,
+      "delta_nll_bootstrap95": [
+        7.29762517545761,
+        8.11515899646113
+      ],
+      "mean_kl": 6.164342739201719,
+      "maximum_kl": 17.25316900700841,
+      "maximum_state_relative_l2": 1.2391746548654865
+    },
+    {
+      "mode": "lut_repairs_g128",
+      "mean_nll": 6.252907241203422,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 2.800788356874566,
+      "delta_nll_bootstrap95": [
+        2.4596896053945883,
+        3.1488556878369263
+      ],
+      "mean_kl": 3.086462223077247,
+      "maximum_kl": 13.1952226077489,
+      "maximum_state_relative_l2": 0.9883582360142046
+    },
+    {
+      "mode": "u8_g64",
+      "mean_nll": 3.453187608337005,
+      "mean_reference_nll": 3.4521188843288564,
+      "delta_nll": 0.0010687240081486693,
+      "delta_nll_bootstrap95": [
+        -0.0013996356636185522,
+        0.003425876161716529
+      ],
+      "mean_kl": 0.0005243571322498819,
+      "maximum_kl": 0.005580058351185266,
+      "maximum_state_relative_l2": 0.017904864931342815
+    }
+  ],
+  "paired_contrasts": [
+    {
+      "candidate": "lut_repairs_g128",
+      "reference": "lut_fp32_g128",
+      "mean_delta_nats": -4.881476490591351,
+      "bootstrap95": [
+        -5.183759506882211,
+        -4.526364079087484
+      ],
+      "window_deltas": [
+        -5.300848770245849,
+        -5.363305465130421,
+        -4.643773942908018,
+        -5.389415375574727,
+        -5.017922576091613,
+        -3.893200461526151,
+        -4.591321792563324,
+        -4.852023540690704
+      ],
+      "windows_with_lower_loss": 8,
+      "scope": "Paired window bootstrap conditional on the eight midpoint windows."
+    },
+    {
+      "candidate": "controls_u8_g128_dense_norm",
+      "reference": "controls_u8_g128",
+      "mean_delta_nats": -0.19639168064976065,
+      "bootstrap95": [
+        -0.2855549122090651,
+        -0.10496584614860813
+      ],
+      "window_deltas": [
+        -0.18436091255855303,
+        -0.07303342878940411,
+        0.028148058001442156,
+        -0.11597254178615124,
+        -0.21191923725401063,
+        -0.351775106537338,
+        -0.3762772136524486,
+        -0.2859430626216217
+      ],
+      "windows_with_lower_loss": 7,
+      "scope": "Paired window bootstrap conditional on the eight midpoint windows."
+    },
+    {
+      "candidate": "controls_u8_g32_dense_norm",
+      "reference": "controls_u8_g128_dense_norm",
+      "mean_delta_nats": -0.0035851692857677975,
+      "bootstrap95": [
+        -0.00947769595141581,
+        0.00304332451201008
+      ],
+      "window_deltas": [
+        0.008678001039912786,
+        -0.0067524647369396895,
+        -0.004395504472285872,
+        -0.0014959285448599147,
+        -0.015875295922879396,
+        -0.010474245391949744,
+        0.011962136844843485,
+        -0.010328053101984036
+      ],
+      "windows_with_lower_loss": 6,
+      "scope": "Paired window bootstrap conditional on the eight midpoint windows."
+    },
+    {
+      "candidate": "u8_g64",
+      "reference": "dense_roundtrip",
+      "mean_delta_nats": 0.0010687240081486693,
+      "bootstrap95": [
+        -0.0013996356636185522,
+        0.003425876161716529
+      ],
+      "window_deltas": [
+        0.0018558682238172253,
+        -0.004060598219946865,
+        -0.0005814740818506081,
+        0.005584501534471542,
+        0.002163602214276139,
+        0.002613773674453146,
+        -0.0042930656720301386,
+        0.005267184391998914
+      ],
+      "windows_with_lower_loss": 3,
+      "scope": "Paired window bootstrap conditional on the eight midpoint windows."
+    }
+  ],
+  "interpretation": [
+    "The large U8 group-128 control penalty repeats on midpoint windows.",
+    "Dense normalization reduces that penalty to a small loss change on both pilots.",
+    "The two-bit LUT repair layout remains far from the native reference, despite improving on the un-repaired LUT layout.",
+    "U8 group-64 remains close to the native reference in this bounded text study."
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "configuration": "resident_fp16",
+  "limit_bytes": 3758096384,
+  "job_peak_commit_bytes": 6274482176,
+  "process_peak_commit_bytes": 6272208896,
+  "elapsed_with_startup_s": 18.820690700027626,
+  "returncode": 1,
+  "job_messages": [
+    {
+      "code": 6,
+      "process_id": 27632
+    },
+    {
+      "code": 6,
+      "process_id": 32796
+    },
+    {
+      "code": 6,
+      "process_id": 13224
+    },
+    {
+      "code": 10,
+      "process_id": 13224
+    },
+    {
+      "code": 7,
+      "process_id": 13224
+    },
+    {
+      "code": 7,
+      "process_id": 27632
+    }
+  ],
+  "complete": false,
+  "events": [
+    {
+      "event": "loading",
+      "memory": {
+        "rss": 216494080,
+        "peak_rss": 216494080,
+        "commit": 298045440,
+        "peak_commit": 298045440,
+        "private": 298045440
+      }
+    }
+  ]
+}

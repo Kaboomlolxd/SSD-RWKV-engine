@@ -10,9 +10,10 @@ backend dispatch.
 
 The project is CPU-first. The default real-CPU backend is `rwkvcpp` (rwkv.cpp
 GGML); `chatrwkv` is the compatibility/reference path for RWKV-7 PyTorch and
-DeepEmbed variants. Synthetic packs provide the dependency-light correctness
-golden path. CUDA, GDS, XPU, MPS, and Albatross remain hardware-gated and are
-not certified by the local release gate.
+DeepEmbed variants. Experimental Intel Arc XPU compute is available through
+`chatrwkv` for ordinary RWKV-7 packs. Synthetic packs provide the
+dependency-light correctness golden path. CUDA, GDS, MPS, and Albatross remain
+hardware-gated and are not certified by the local release gate.
 
 ## Current release posture
 
@@ -60,36 +61,45 @@ python -m rwkv_ssd.tools.make_synthetic_pack --output .\demo_pack
 python -m app.cli --model .\demo_pack --backend synthetic --mode resident --prompt "Hello" --max-tokens 16
 ```
 
-For a real RWKV checkpoint, make a pack and check which CPU backends your machine can use. Checkpoints, packs, tokenizers, and GGML files are supplied by the operator and stay outside this repository:
+For real model development, start with the **0.01B RWKV-7 checkpoint**.
+The [local checkpoint guide](docs/MODEL_IMPORT.md#local-development-with-one-pack)
+lists the three checkpoints kept in the development workspace. A fresh clone
+doesn't include their weights; point the command at your local checkpoint.
+From the repository root:
 
 ```powershell
-rwkv-ssd-pack `
-  --input C:\models\rwkv-model.pth `
-  --output C:\prepared\rwkv-model.pack `
-  --model-family auto `
-  --pack-layout layer_grouped
-rwkv-ssd doctor `
-  --pack C:\prepared\rwkv-model.pack `
-  --checkpoint C:\models\rwkv-model.pth
+git submodule update --init -- test_model/ChatRWKV
+$checkpoint = '.\test_model\rwkv7-g1d-0.01b-bench.pth'
+$pack = '.\rwkv7-0.01b.pack'
+rwkv-ssd-pack --input $checkpoint --output $pack --model-family rwkv7 --pack-codec none
+rwkv-ssd doctor --pack $pack --checkpoint $checkpoint
 ```
 
-Doctor reports the host CPU and RAM, pack integrity, and backend files it can find. It recommends `rwkvcpp` when its native library and matching GGML model are available. That is the faster native CPU path. `chatrwkv` is the PyTorch reference path and needs ChatRWKV plus the original checkpoint. Doctor never changes the backend selection for you.
+Doctor reports the host CPU and RAM, pack integrity, and backend files it can find. It recommends `rwkvcpp` when its native library and matching GGML model are available. That is the faster native CPU path. Ordinary RWKV-7 can stream directly from the pack through ChatRWKV. CPU resident reference runs still need the original checkpoint. Doctor never changes the backend selection for you.
 
 Run one prompt from the terminal:
 
 ```powershell
-rwkv-ssd --model C:\prepared\rwkv-model.pack `
-  --backend chatrwkv --checkpoint C:\models\rwkv-model.pth `
-  --mode streaming --prompt "Hello" --max-tokens 32
+rwkv-ssd --model $pack --backend chatrwkv `
+  --mode streaming --decode-disk-cache 0 --prompt "Hello" --max-tokens 32
 ```
 
-After selecting a model with `--model` or `--config`, run `rwkv-ssd` without a prompt in a terminal to start an interactive chat. Use `--prompt-file PATH` for a one-shot prompt from a UTF-8 text file. For scripts, pass `--prompt` or `--prompt-file`; the command will not wait for input when stdin is piped.
+Keep the checkpoint and generate one pack at a time. An old pack directory
+containing only a manifest and metadata needs its weights rebuilt. Setting
+`--decode-disk-cache 0` prevents this run from writing decoded layers to disk.
+
+Omit `--prompt` and `--max-tokens` from the command above to start an
+interactive chat in a terminal. Use `--prompt-file PATH` for a one-shot prompt
+from a UTF-8 text file. For scripts, pass `--prompt` or `--prompt-file`.
 
 ### Local browser chat
 
-Copy [`rwkv-ssd.example.yaml`](rwkv-ssd.example.yaml) to `rwkv-ssd.yaml`, edit the pack, checkpoint, and backend paths, then run:
+After building the small pack above, copy
+[`rwkv-ssd.example.yaml`](rwkv-ssd.example.yaml) to `rwkv-ssd.yaml` in the
+repository root. Adjust the paths if your files live elsewhere, then run:
 
 ```powershell
+Copy-Item -LiteralPath .\rwkv-ssd.example.yaml -Destination .\rwkv-ssd.yaml
 ./run-rwkv-ssd.ps1
 ```
 
@@ -97,7 +107,31 @@ The script starts the service on `127.0.0.1` and opens the browser. You can also
 
 Use `--mode streaming` when the full model does not fit comfortably in RAM. Cache, residency, codec, and I/O tuning lives in the advanced notes in [`docs/PRESETS.md`](docs/PRESETS.md), [`docs/BACKENDS.md`](docs/BACKENDS.md), and [`docs/MODEL_IMPORT.md`](docs/MODEL_IMPORT.md).
 
-This getting-started path covers RWKV CPU inference. CUDA and other accelerator paths remain hardware-gated.
+### Intel Arc GPU
+
+For ordinary RWKV-7, install a [PyTorch build with Intel XPU support](https://docs.pytorch.org/docs/stable/notes/get_start_xpu.html)
+and select `chatrwkv` explicitly. The example uses the 2.9B BF16 pack from the
+local Arc 140V benchmark. Replace its path with your own prepared pack:
+
+```powershell
+$python = '.\.venv-xpu\Scripts\python.exe'
+& $python -m app.cli --model '.\arc_xpu_2.9b_bf16.pack' `
+  --backend chatrwkv --device xpu --strategy 'xpu bf16' `
+  --mode resident --prompt 'Hello' --max-tokens 32
+```
+
+`resident` reads the pack at startup and keeps the model in the Arc's shared
+system memory for decode. Use `--mode streaming` when that memory is needed by
+other work; streamed mode makes more SSD and staging work part of each token
+and can be much slower. The 2.9B BF16 comparison measured 10.45 tokens/s on
+Arc versus 3.06 on CPU in resident mode; strict Arc streaming of that pack
+was about 0.29 tokens/s in two warm requests. A follow-up with the same pack
+kept 12 of its 32 blocks resident and reached 0.55 tokens/s while streaming
+the remaining blocks. The [partial profile command](docs/ACCELERATORS.md#intel-arc--xpu)
+uses the existing pack without a decoded disk cache. The XPU path remains
+experimental and has not passed the full release quality and thermal gates. See
+[`docs/ACCELERATORS.md`](docs/ACCELERATORS.md) for its limits and the latest
+local comparison.
 
 ## Where to read next
 
@@ -133,6 +167,13 @@ and [`docs/REPO_HYGIENE.md`](docs/REPO_HYGIENE.md).
 
 See [`REPO_LAYOUT.md`](REPO_LAYOUT.md) for the compact file map and
 [`archive/README.md`](archive/README.md) for the archive policy.
+
+## Research archive
+
+The [technical reports, drafts and saved results](papers/README.md) document
+earlier CPU serving, deployment and precision experiments. Journal submission
+is no longer planned. The [reproduction guide](papers/research_2026/REPRODUCE.md)
+distinguishes saved result analysis from reruns that need rebuilt model files.
 
 ## Validation
 

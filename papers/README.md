@@ -1,16 +1,41 @@
-# Paper set
+# Research archive
 
-Manuscripts and technical notes for the SSD-RWKV project. **Not the inference engine**. See [`../ENGINE.md`](../ENGINE.md).
+These reports, drafts and saved measurements document the earlier SSD-RWKV
+experiments. Journal submission is no longer planned. For current engine
+development, start with the [project quick start](../README.md#quick-start).
+The old model packs, converted models and bulky local study outputs were
+removed. See the [reproduction guide](research_2026/REPRODUCE.md) for the
+distinction between inspecting saved results and rerunning an experiment.
 
 ## Manuscript hierarchy
 
-The cumulative manuscript is [`research_2026/main_technical_report.pdf`](research_2026/main_technical_report.pdf), with its editable source in `research_2026/sources/main_technical_report.md`. It contains the measured findings, negative results and claim boundaries from the project. Appendix F connects the earlier design notes and explains which proposals remain unverified.
+The [J.UCS reading copy](research_2026/jucs/README.md) focuses the research article on how to spend a fixed precision budget. A [separate frozen calibration study](research_2026/evidence/2026-11-24-calibrated-allocation/README.md) supplies the data-dependent comparator and grammatical task. The longer technical report contains the related deployment and batch experiments. These versions describe the same research.
 
-The focused precision manuscript is the only companion that may stand on its own. It studies the same precision evidence as the main report, so it is not an independent replication. See [`research_2026/`](research_2026/).
+The primary manuscript is [SSD-RWKV: Precision allocation and resource tradeoffs in CPU recurrent inference](research_2026/main_technical_report.pdf), with [editable source](research_2026/sources/main_technical_report.md). The 24 November revision combines the precision and engine studies and adds a matched complete-pack normalization experiment. It reports that retaining normalization lets a g32 pack pass a fixed multi-step quality gate that uniform U8 fails, without reducing selected-window NLL. Precision allocation leads the results, followed by complete inference and shared execution. Supporting analyses and reproduction details are in Appendices A-C.
 
-Papers 1 through 4 and BlockPack are connected technical notes. Their equations and unresolved design questions inform Appendix F; their scenario calculations do not establish measured system performance. BlockPack's Windows replication remains withdrawn, and the note does not claim Engram-equivalent behavior.
+The earlier focused precision manuscript is retained as a working note.
+Papers 1 through 4 and BlockPack remain separate design notes; their
+scenario outputs are not additional measurements in the combined paper.
 
-The five appendices A through E contain the project's supporting measured evaluations. Their limits remain explicit: the studies do not jointly establish a quality-qualified compact model running against physical SSD traffic under a total-memory budget.
+The [practical claim ledger](research_2026/PRACTICAL_CLAIMS.md) links the
+current deployment claims to their measurements. The report compares actual
+2.9B execution quality, complete requests and process working set, and now
+records an integrated normalization-preserving pack alongside its matched
+uniform-U8 diagnostic.
+Shared-session evidence now includes every-session token and state checks.
+
+The [journal plan](research_2026/JOURNAL_PLAN.md) and
+[independent manuscript review](research_2026/REVIEW_AND_BRAINSTORM.md) record
+the previous venue assessment, fee options and experiment priorities. A
+separate [short software-paper draft](software_2026/paper.md) describes the
+engine. JOSS and JMLR MLOSS eligibility is blocked by the custom SSD-RWKV
+Engine License 1.0; see the current [software licensing summary](../docs/LICENSING.md).
+The earlier [editorial build and evidence audit](research_2026/evidence/2026-11-24-editorial-audit/manuscript_audit.json)
+records that pre-follow-up PDF review and saved-evidence reanalysis. The subsequent [equal-budget study](research_2026/evidence/2026-11-24-matched-budget/README.md) compares both checkpoints on four additional files. The [native format audit](research_2026/evidence/2026-11-24-native-inventory/README.md) identifies a concrete route to investigate the FP16 installation dependency.
+
+Papers 1 through 4 and BlockPack document the design questions listed below. Their scenario calculations do not establish measured system performance. BlockPack's Windows replication remains withdrawn, and the note does not claim Engram-equivalent behavior.
+
+Appendix A gives additional precision analysis, Appendix B summarizes supplemental systems results, and Appendix C maps results to their evidence. The studies do not jointly establish a quality-qualified compact model running against physical SSD traffic under a total-memory budget.
 
 The historical model notes include small standard-library calculation scripts:
 `paper1_o1_streaming_foundation_model.py`, `paper2_compression_thermal_model.py`,
@@ -42,9 +67,10 @@ provenance and are not used by the build.
 
 5. [`blockpack_engram_paper.tex`](blockpack_engram_paper.tex) proposes a BlockPack layout for Engram lookups. It does not yet show a globally consistent layout with output-equality evidence.
 
-These notes are retained because they document the design path and make the missing experiments concrete. They are not separate submission manuscripts in the current paper set.
+These notes document the design path and the experiments that would be needed
+to evaluate those proposals.
 
-## Ideas Deliberately Not Promoted To Standalone Papers Yet
+## Further design ideas
 
 - Ouroboros weight-sharing architecture
 - deeper computational-storage / in-storage selective-scan proposals

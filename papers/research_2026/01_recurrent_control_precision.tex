@@ -24,7 +24,7 @@
 \setlist{nosep,leftmargin=*}
 \title{Preserving normalization precision in RWKV-7 control quantization}
 \author{Jincheng Shen}
-\date{30 October 2026}
+\date{12 November 2026}
 \begin{document}
 \maketitle
 \begin{center}
@@ -32,35 +32,8 @@
 \copyright\ 2026 Jincheng Shen. This manuscript and its author-created figures are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International (CC BY 4.0)}. Software and third-party materials retain their separate licenses.
 \end{center}
 \begin{abstract}
-We test whether a small set of normalization tensors should retain its native precision when recurrent controls are quantized. In one 0.1B RWKV-7 checkpoint, normalization accounts for 1.05\% of the tested control elements but produces the largest measured divergence under a one-family-at-a-time two-bit treatment. Grouped-U8 quantization of all controls at group size 128 increases next-token loss by 0.1628 and 0.1998 nats per target on two selected-window pilots; preserving normalization reduces these changes to -0.0021 and 0.0034. A follow-up on three new evaluation files reduces a +0.203589 penalty to +0.001056 across 12 windows, with lower loss than all-U8 in every window. A shorter 2.9B check finds a -0.970192 paired change across six selected windows. These results strengthen the case for preserving normalization in the tested configurations. They do not establish quality equivalence, generalize across model populations or measure packed execution efficiency.
+We study how normalization precision affects quantization of RWKV-7 recurrent controls. The experiment changes control representations while holding projection matrices, input tokens and the native evaluator fixed. On a 0.1B checkpoint, preserving normalization reduces the group-128 U8 loss penalty from 0.2036 to 0.0011 nats per target across 12 selected windows from three text sources. A shorter six-window check on a 2.9B checkpoint reduces the penalty from 0.9744 to 0.0042. The policy removes 99.48\% and 99.57\% of these measured penalties for 2.88\% and 1.43\% more encoded control bytes. A new 0.1B component experiment uses six disjoint windows with longer contexts and 512 targets each. At equal encoded control bytes, preserving normalization biases leaves a 0.0127-nat penalty, compared with 0.1376 for preserving affine scales. The source normalization values are BF16; restoring them through BF16 is exact, and FP16 rounding adds only 0.000031 nats per target. These results support allocating precision by control function. They concern the tested affine-U8 representation and source values, rather than a general requirement for FP32 normalization or a complete compressed model's deployment efficiency.
 \end{abstract}
-\section{Evidence ledger}
-
-\begin{center}\small
-
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-
-\toprule
-
-Result & Recorded evidence & Scope & Interpretation \\
-
-\midrule
-
-Family sensitivity & One-family-at-a-time LUT2 intervention & Six control families; 390 fixed-trace positions per treatment & Normalization has the largest tested mean and maximum KL despite only 1.05\% of control elements \\
-
-Endpoint pilot & Candidate-minus-reference loss records & Eight selected windows; 1,024 scored targets per candidate & Dense normalization changes the group-128 U8 penalty from +0.1628 to -0.0021 nats per target \\
-
-Midpoint pilot & Paired per-window loss records & Eight selected windows; same 1,024-target structure & Dense normalization changes the penalty from +0.1998 to +0.0034 and beats all-U8 in seven windows \\
-
-Group-size contrast & Exploratory dense-normalization comparison & Endpoint and midpoint windows & Group 32 has no consistent measured advantage after normalization is preserved \\
-
-\bottomrule
-
-\end{tabularx}\end{center}
-
-The ledger distinguishes a measured numerical intervention from a general quantization method. All rows share one checkpoint, one evaluator and selected windows; the intervals are conditional window-bootstrap intervals rather than population confidence intervals.
-
-
 \section{Introduction}
 
 Recurrent language models update a fixed-size state at each token. Their weights include large projection matrices and smaller tensors that control normalization, mixing, decay, adaptation and gating. A storage policy based only on tensor size can overlook the numerical role of those controls. Repeated state updates make this a practical question even when a tensor occupies few bytes.
@@ -69,25 +42,78 @@ Recurrent language models update a fixed-size state at each token. Their weights
 This paper asks whether preserving normalization precision can reduce the loss penalty of grouped control quantization in RWKV-7. We first intervene on one control family at a time. We then compare normalization precision and group size while holding the checkpoint, native evaluator, large matrices and input tokens fixed. The unit of evidence is a matched numerical intervention in one implementation.
 
 
-The main result is a paired intervention: preserving normalization removes most of the measured group-128 U8 penalty on both selected-window pilots. A preceding family ablation identifies normalization as the most sensitive of six tested families under the selected two-bit treatment. A 30 October follow-up on three new text sources reproduces the contrast on the 0.1B checkpoint and tests it on a 2.9B checkpoint. After normalization is preserved, neither follow-up supports a consistent further benefit from reducing group size to 32. The accompanying artifact records tensor inventories, input identities, per-target measurements and analysis procedures.
+The main result is a paired intervention. Preserving normalization removes most of the measured group-128 U8 penalty on both selected-window pilots. A preceding family ablation identifies normalization as the most sensitive of six tested families under the selected two-bit treatment. A 30 October follow-up on three new evaluation files repeats the contrast on the 0.1B checkpoint and tests it on a 2.9B checkpoint. The 0.1B studies show no consistent further benefit from reducing group size to 32 after normalization is preserved. An analogous group-32 control intervention was not evaluated on 2.9B. The artifact records tensor inventories, input identities and per-target measurements.
+
+
+\section{Study overview}
+
+\begin{center}\small
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+
+\toprule
+
+Study & Model and sample & Purpose \\
+
+\midrule
+
+Family development & 0.1B; six prompts, 390 fixed-trace positions & Diagnose sensitivity under one-family LUT2 interventions. \\
+
+Endpoint and midpoint pilots & 0.1B; eight windows and 1,024 targets per pilot & Compare preservation and group size; some endpoint treatments are exploratory. \\
+
+October follow-up & 0.1B: 12 windows, 3,072 targets. 2.9B: six windows, 768 targets. & Test the fixed preservation contrast on three new evaluation files. \\
+
+November components & 0.1B; six fresh windows, 3,072 targets per policy & Separate scale, bias and location; check floating-point source restoration. \\
+
+\bottomrule
+
+\end{tabularx}\end{center}
+
+All studies share an evaluator and a policy developed on the small checkpoint. The later protocols were fixed before their candidate scoring, after earlier results were known. Intervals resample selected windows, not a model population.
 
 
 \section{Related work}
 
-RWKV and RWKV-7 describe recurrent language models and their state updates \cite{rwkv,rwkv7}. RWKVQuant already studies quantization tailored to the RWKV family, including scalar and vector representations and activation-aware choices \cite{rwkvquant}. Quamba and Quamba2 study quantization in selective state-space models \cite{quamba,quamba2}. These works make nonuniform sensitivity in recurrent models an established research concern.
+RWKV and RWKV-7 define the recurrent architectures considered here \cite{rwkv,rwkv7}. Earlier work already studies low-bit recurrent language models \cite{recurrentquant}. The relevant question is therefore which numerical choices require special treatment in this architecture.
 
 
-Our experiment isolates control families through a common native evaluator and then tests one preservation rule. It does not introduce sensitivity-aware quantization in general. We do not reproduce RWKVQuant or the Quamba methods, so the results give no ranking against them. The contribution is the measured contrast and its reproducible scope.
+RWKVQuant is the closest methodological comparison \cite{rwkvquant}. It selects scalar or vector quantization through coarse and fine weight-distribution proxies and optimizes codebooks for element-wise multiplication. It also identifies nonlinear operators that obstruct parameter fusion in RWKV. Our experiment fixes the grouped-U8 codec and changes only the set of controls that retains native precision. This narrower intervention measures a component effect; it does not reproduce RWKVQuant's calibration, hybrid representation or complete-model evaluation. A direct comparison would need the same checkpoint, calibration data, evaluation windows and complete encoded byte budget.
+
+
+Quamba studies sensitivity of selective-scan inputs and outliers in outputs. Its recipe combines input scaling with a Hadamard transform of outputs \cite{quamba}. Quamba2 adds sorting, clustering and per-state-group quantization for Mamba variants at several weight and activation precisions \cite{quamba2}. MambaQuant uses variance-aligned rotations, including a Karhunen-Loeve transformation and a smoothing-based rotation \cite{mambaquant}. These studies establish that recurrence and operator structure matter for quantization. Their architectures, activation treatments and execution paths differ from the RWKV-7 control intervention here, so their published accuracy or latency values are not matched baselines.
+
+
+GPTQ, AWQ and SmoothQuant provide general post-training quantization context \cite{gptq,awq,smoothquant}. We neither introduce sensitivity-aware quantization nor demonstrate superiority to these methods. The contribution is a measured normalization-preservation effect, its representation cost and the component experiments that delimit it.
+
+
+\section{Numerical question}
+
+Let $F_\theta$ be the fixed native evaluator and let $Q_g$ denote the grouped-U8 encode, decode and native-conversion path with group size $g$. A policy selects which control tensors pass through $Q_g$. The comparison holds every other model parameter fixed. It estimates the change in teacher-forced loss caused by that implemented replacement on specified token windows.
+
+
+For a normalization operation with a fixed input $z$, write its standardized input as $u(z)$ and its affine output as $\gamma\odot u(z)+\beta$. Perturbing only the affine parameters gives the exact local identity
+
+
+\begin{equation}
+\delta y=\delta\gamma\odot u(z)+\delta\beta,\qquad
+\|\delta y\|_\infty\leq
+\|\delta\gamma\|_\infty\|u(z)\|_\infty+\|\delta\beta\|_\infty.
+\end{equation}
+
+This identity explains why tensor size alone does not bound a normalization perturbation. It does not predict the measured loss effect. Later inputs also change, and nonlinear recurrent updates can suppress or enlarge the initial error. Identifying that propagation requires activation and state measurements. We use the identity to motivate separate scale, bias and normalization-location interventions rather than to claim a stability theorem.
 
 
 \section{Experimental design}
 
 \subsection{Checkpoint and numerical path}
 
-We use \path{rwkv7-g1d-0.1b-20260129-ctx8192.pth} and its converted FP16 native model. The checkpoint has 12 blocks. The tested engine revision is \path{8ded4aa7f491843831dd750d1592cdcb5859aa38}. Every large block matrix, embedding and vocabulary head remains at the native reference value in the control experiments.
+The original experiments use \path{rwkv7-g1d-0.1b-20260129-ctx8192.pth} and its converted FP16 native model. The checkpoint has 12 blocks. Their engine revision is \path{8ded4aa7f491843831dd750d1592cdcb5859aa38}. The October follow-up uses a dirty working tree at \path{97bd13cab7a8b30ec6a497949566b3350d15c042} and records its runner hash. The November extension records HEAD \path{e7153ab61455efcade1e97cd4e2958b19271bfc5}, dirty status and hashes of the runner and relevant engine modules. The commit alone therefore does not identify either later working tree. Every large block matrix, embedding and vocabulary head remains at the native reference value in the control experiments.
 
 
 A treatment encodes selected source controls, decodes them, converts the reconstruction through the existing native bridge and uploads a dense tensor. The effective intervention therefore includes the codec and the bridge's native conversion. Before each treatment, all controls return to their reference values. The dense round trip produces zero measured logit and state deviation. The experiment measures numerical effects. It does not exercise a packed control kernel or measure a memory saving.
+
+
+The name FP16 describes the converted model, not every tensor allocation. On the small checkpoint, normalization source tensors have BF16 values and the native bridge stores them in FP32 slots. Preserving native values keeps the source values exact. It does not test a requirement for additional mantissa precision beyond the checkpoint.
 
 
 \subsection{Control families and codecs}
@@ -128,7 +154,7 @@ q=\operatorname{clip}_{[0,255]}\!\left(\operatorname{rint}\frac{255(x-a)}{b-a}\r
 The codec stores FP32 group extrema. A near-constant group uses the implementation's unit-span fallback. It pads a partial group by repeating its final value. We compare group sizes 128 and 32, and either quantize all controls or leave normalization dense. Dense normalization means preserving the reference native value, not introducing a new FP32 runtime treatment.
 
 
-The policy byte comparison needs to count the complete control encoding, not only the 56,832 normalization elements. If native target $i$ has $n_i$ source elements, grouped U8 uses $n_i+8\lceil n_i/128\rceil$ bytes before container headers and alignment: one byte per element and two FP32 extrema per group. The all-U8 policy sums this expression over every target. The dense-norm policy sums it over non-normalization targets and adds the native stored bytes for each normalization target. Its incremental cost is therefore the native normalization bytes minus the grouped-U8 bytes for those targets. The inventory reports source elements, not the full native allocation or packed file layout, so a numeric whole-model saving is not established here. The numerical experiment uploads dense reconstructed tensors for both policies.
+The policy byte comparison needs to count the complete control encoding, not only the 56,832 normalization elements. If native target $i$ has $n_i$ source elements, the engine's grouped U8 uses $8+n_i+8\lceil n_i/128\rceil$ bytes before container alignment: an eight-byte codec header, one byte per element and two FP32 extrema per group. The all-U8 policy sums this expression over every target. The dense-norm policy sums it over non-normalization targets and adds the native stored bytes for each normalization target. Its incremental cost is therefore the native normalization bytes minus the grouped-U8 bytes for those targets. The inventory reports source elements, not the full native allocation or packed file layout, so a numeric whole-model saving is not established here. The numerical experiment uploads dense reconstructed tensors for both policies.
 
 
 \subsection{Development traces and text windows}
@@ -147,49 +173,23 @@ The first pilot uses endpoint-spaced starts from \path{linspace(0,}\ \path{L-161
 
 \subsection{Estimation}
 
-For each window we average the 128 target losses. Candidate-minus-reference changes and direct policy contrasts both weight the eight windows equally. The primary contrast is
+For window $w$ with $m_w$ scored targets, define $\bar\ell_{w,p}$ as the mean negative log probability under policy $p$. Candidate-minus-reference changes and direct policy contrasts weight the $W$ windows equally. For a paired comparison of dense normalization and all-control U8, the estimand is
 
 
 \begin{equation}
-D=\frac{1}{8}\sum_{w=1}^{8}\left(\bar\ell_{w,\text{dense norm},128}-\bar\ell_{w,\text{all U8},128}\right),
+D=\frac{1}{W}\sum_{w=1}^{W}\left(\bar\ell_{w,\text{dense norm},128}-\bar\ell_{w,\text{all U8},128}\right),
 \end{equation}
 
-where negative values favor dense normalization. Intervals use 5,000 bootstrap resamples of the eight paired windows, with NumPy generator seed 20261021 and percentile endpoints 2.5\% and 97.5\%. Pairing uses dataset and window identity. These conditional intervals describe sensitivity to the selected windows, not population confidence or quality equivalence. Tokens within a window are not treated as independent samples.
+where negative values favor dense normalization. The pilots use $W=8$, $m_w=128$ and 5,000 paired-window bootstrap resamples with seed 20261021. The October follow-ups use $W=12$, $m_w=256$ for 0.1B and $W=6$, $m_w=128$ for 2.9B, with seed 20261030. All report percentile endpoints at 2.5\% and 97.5\%. Pairing uses dataset and window identity. These conditional intervals describe sensitivity to the selected windows. Tokens within a window are not treated as independent samples.
 
 
-\subsection{Estimand, weighting and multiplicity}
+\subsection{Weighting and exploratory comparisons}
 
-The estimand is the mean paired change in window-level mean next-token loss: each of the eight windows contributes one value. All windows contain 128 scored targets, so equal-window weighting is also equal-target weighting here. The bootstrap resamples windows, not individual tokens, to avoid treating repeated targets from one short context as independent replicates. The reference means are 3.6465 nats per target for the endpoint pilot and 3.4521 for the midpoint pilot.
-
-
-The dense-normalization contrast is reported as a paired descriptive effect, with its interval and the number of windows favoring the candidate. For orientation, the endpoint contrast is -0.1649 nats per target, or -4.52\textbackslash{}\% of the reference mean; the midpoint contrast is -0.1964 nats, or -5.69\textbackslash{}\%. The residual candidate-minus-reference changes are -0.0021 (-0.06\textbackslash{}\%) and +0.0034 (+0.10\textbackslash{}\%), respectively. These percentages are scale summaries, not claims of perceptual or task-level equivalence.
+Within each experiment, windows have equal target counts. Equal-window weighting therefore equals equal-target weighting and assigns equal weight to source files because their window counts also match. Reference means are 3.6465 nats per target for the endpoint pilot and 3.4521 for the midpoint. The paired preservation effects equal -4.52\% and -5.69\% of those means. These percentages describe loss scale, not task-level quality equivalence.
 
 
-The study contains diagnostic family and group-size comparisons in addition to the normalization contrast. We do not apply a multiplicity correction to those exploratory comparisons, and we do not use their intervals as population-level hypothesis tests. As a sensitivity check only, an exact two-sided sign test on the eight paired windows gives $p=0.0078$ for the endpoint 8/8 direction and $p=0.0703$ for the midpoint 7/8 direction. Because the windows were selected from two files and the experiment uses one checkpoint, these values are not generalization evidence; they make the small resampling unit visible.
+Family, group-size and component comparisons are exploratory. We report their effect sizes and window directions without a multiplicity-adjusted confirmatory test. All intervals retain the selected checkpoints and source files. Window bootstrap resampling cannot estimate uncertainty over unseen checkpoints or correct unknown training overlap.
 
-
-\begin{table}[!htbp]
-\centering\small
-\caption{Window-level paired changes for dense normalization at group 128 minus all-control U8 at group 128. Negative values favor dense normalization. The eight windows are the resampling units.}
-\label{tab:window-effects}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Window & Endpoint & Midpoint\\
-\midrule
-WT-0 & $-0.0990$ & $-0.1844$\\
-WT-1 & $-0.2078$ & $-0.0730$\\
-WT-2 & $-0.2402$ & $+0.0281$\\
-WT-3 & $-0.1585$ & $-0.1160$\\
-PTB-0 & $-0.1061$ & $-0.2119$\\
-PTB-1 & $-0.1331$ & $-0.3518$\\
-PTB-2 & $-0.2250$ & $-0.3763$\\
-PTB-3 & $-0.1498$ & $-0.2859$\\
-\midrule
-Mean & $-0.1649$ & $-0.1964$\\
-\bottomrule
-\end{tabular}
-\end{table}
-\FloatBarrier
 
 \section{Results}
 
@@ -242,7 +242,7 @@ U8, group 32, dense norm & $+0.0019\ [-0.0016,0.0054]$ & $-0.0002\ [-0.0044,0.00
 Reference mean loss is 3.6465 nats on endpoint windows and 3.4521 on midpoint windows. Keeping normalization dense reduces the group-128 change to a small value on both. The midpoint residual remains positive, including its conditional interval. The result is a reduction of the penalty and does not demonstrate reference-equivalent quality.
 
 
-The direct midpoint contrast of dense-normalization group 128 minus all-U8 group 128 is -0.1964 nats, with interval [-0.2856, -0.1050]. Dense normalization has lower loss in seven of eight midpoint windows. It has lower loss in all eight endpoint windows, with paired mean -0.1649 and interval [-0.1996, -0.1305]. This paired contrast is the paper's strongest result.
+The direct midpoint contrast of dense-normalization group 128 minus all-U8 group 128 is -0.1964 nats, with interval [-0.2856, -0.1050]. Dense normalization has lower loss in seven of eight midpoint windows. It has lower loss in all eight endpoint windows, with paired mean -0.1649 and interval [-0.1996, -0.1305]. These matched comparisons motivated the later follow-ups.
 
 
 The effect is present in both files, with different magnitudes. The four WikiText-2 windows average -0.1764 nats on the endpoint placement and -0.0863 on the midpoint placement. The four Penn Treebank windows average -0.1535 and -0.3065 nats, respectively. These are file-specific means of the recorded paired window changes; four selected windows in each file do not support a corpus-wide estimate.
@@ -256,28 +256,9 @@ The effect is present in both files, with different magnitudes. The four WikiTex
 \end{figure}
 \FloatBarrier
 
-The paired contrasts below make the scope of the result explicit. The normalization contrast repeats in both window placements. The group-32 versus group-128 contrast after normalization is close to zero. The intervals are conditional on eight selected windows in each pilot.
-
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=\linewidth]{figures/precision_contrasts.pdf}
-\caption{Recorded paired contrasts across the endpoint and midpoint pilots. Negative values favor the candidate named in each contrast. Error bars are conditional 95\% window-bootstrap intervals; the panels do not treat tokens within a window as independent samples.}
-\label{fig:precision-contrasts}
-\end{figure}
-\FloatBarrier
-
 \subsection{Finer groups after normalization preservation}
 
 With normalization dense, group 32 minus group 128 has paired mean +0.0040 nats on endpoint windows and -0.0036 on midpoint windows. Their conditional intervals are [-0.0013, 0.0093] and [-0.0095, 0.0030]. The signs differ, and both intervals span zero. These pilots support preserving normalization before drawing conclusions about a finer control grouping. They do not establish that group 32 is necessary after that preservation.
-
-
-\section{Interpretation and limitations}
-
-The direct policy contrast changes only normalization treatment within a common group-128 configuration. This isolates its effect on the selected-window losses in this evaluator. The family ablation uses a different codec and supplies a diagnostic rather than a numerical explanation of the U8 result. Neither experiment identifies which normalization tensor dominates, whether activation scale explains the effect, or whether recurrence amplifies it. Per-layer interventions and longer trajectories would address those questions.
-
-
-The evidence uses one small checkpoint and one CPU host. The six development prompts are short; text scoring uses 128 targets per reset. The endpoint treatment selection is partly exploratory, and the midpoint windows come from the same two files. There is no independent checkpoint, whole-corpus evaluation, task-accuracy study or calibrated competing-method baseline. The bootstrap does not correct selection bias or establish generalization. Runtime memory, compressed file size and packed inference speed are outside this experiment.
 
 
 \subsection{Follow-up results on new files and a second checkpoint}
@@ -291,7 +272,93 @@ The normalization-only group-128 intervention adds $+0.209402$ nats per target. 
 On the 2.9B checkpoint, the smaller six-window evaluation gives an all-U8 group-128 loss increase of $+0.974424$ nats. The dense-normalization policy has $+0.004232$ nats against native. Its paired contrast against all-U8 is $-0.970192$, interval $[-1.283202,-0.626679]$, with lower loss in all six windows. The dense-normalization residual interval against native is $[-0.000963,0.008092]$. It includes zero, but six windows cannot establish quality equivalence. Results at both model scales point in the same direction. The 2.9B evidence is a short selected-window scale check, not a second independent study.
 
 
-A stronger study should preregister the precision policy, test more checkpoints and independent corpora, score longer contexts and downstream tasks, and compare against a reproduced RWKVQuant baseline at matched complete-model bytes. A packed runtime is also needed before claiming deployment efficiency. The current follow-up does not supply those measurements.
+\subsection{Source sensitivity in the recorded follow-up}
+
+A separate identity-checked reanalysis on 12 November recomputes losses from each recorded target and validates window pairing and control-byte totals. Resampling within each source file, with 5,000 draws and seed 20261112, gives conditional intervals of $[-0.250806,-0.157796]$ for the 0.1B preservation contrast and $[-1.140087,-0.800298]$ for 2.9B. These intervals hold the three source files fixed. They are a sensitivity analysis, not a replacement for the originally specified window bootstrap. The 2.9B interval narrows because the source means differ substantially and their weights are held fixed.
+
+
+Omitting any one source leaves the paired mean negative. The remaining two-source means range from $-0.209575$ to $-0.196738$ on 0.1B and from $-1.207820$ to $-0.838369$ on 2.9B. Thus no single source alone accounts for the aggregate direction. Three files, including two familiar benchmark splits, remain a small and nonrepresentative text sample.
+
+
+\subsection{Normalization components on longer windows}
+
+The 12 November protocol was fixed after the earlier results were inspected and before the new candidate scoring. It selects two seeded windows per source from the same three files, rejecting any overlap with the October 0.1B windows. Each fresh state consumes 256 context tokens and scores 512 targets. There are six windows and 3,072 targets per policy. This changes both the text positions and scoring horizon, so a larger effect than in October cannot be attributed to context length alone.
+
+
+All component policies keep non-normalization controls at grouped U8, group 128. A preserved scale is a normalization \path{weight}; a preserved bias is its \path{bias}. Attention normalization denotes \path{att.ln_x}. Block normalization denotes \path{ln0}, \path{ln1} and \path{ln2}. The reference and two floating-point checks leave all other controls native.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Exploratory 0.1B component interventions on six fresh windows. Loss changes are relative to the same native reference. U8 rows include codec headers; preserved controls use native allocation bytes. FP16 and BF16 rows count hypothetical two-byte normalization values, without a container header. All rows execute dense native uploads.}
+\label{tab:components}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Control policy & Loss change, nats/target & Control bytes\\
+\midrule
+Native & $0$ & 11,222,016\\
+All U8, group 128 & $+0.314384$ & 5,776,936\\
+U8, preserve all normalization & $+0.003139$ & 5,943,288\\
+U8, preserve normalization scales & $+0.137577$ & 5,860,112\\
+U8, preserve normalization biases & $+0.012701$ & 5,860,112\\
+U8, preserve attention normalization & $+0.011736$ & 5,830,888\\
+U8, preserve block normalization & $+0.305369$ & 5,889,336\\
+Native, normalization rounded to FP16 & $+0.000031$ & 11,108,352\\
+Native, normalization through BF16 & $0$ & 11,108,352\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+Full normalization preservation has lower loss than all-U8 in all six windows. Its paired mean is $-0.311246$ nats per target, with ordinary window-bootstrap interval $[-0.402727,-0.218667]$ and source-stratified interval $[-0.362290,-0.260201]$. Each of the four consecutive 128-target segments also has a negative aggregate contrast, between $-0.349580$ and $-0.272030$. These segments share a recurrent trajectory and are not independent replications. They show the direction persists across this scoring horizon; they do not establish monotone error accumulation.
+
+
+Bias preservation leaves a much smaller residual than scale preservation at the same encoded control bytes. Attention-normalization preservation also recovers most of the observed penalty, whereas block-normalization preservation recovers little. The bias and location interventions overlap. Their effects cannot be added or used to identify one dominant tensor without an intersection or per-layer experiment.
+
+
+BF16 reconstruction changes no native control payload, and every recorded target loss equals the native reference. This is a no-change check because the source values are already BF16. FP16 rounding changes three native normalization payloads, with maximum source absolute error no larger than $2.99\times10^{-8}$, and adds $0.0000305$ nats per target. These checks narrow the interpretation to the tested quantizer and value distribution. They do not evaluate low-precision accumulation or change the native runtime's allocation dtype.
+
+
+\section{Precision allocation under a byte budget}
+
+For an implementer, the intervention is a decision about where to spend representation bytes. Let $B_Q$ and $B_P$ be encoded control bytes for uniform U8 and normalization preservation, and let $d_Q$ and $d_P$ be their measured loss increases relative to the same native reference. The byte increment is $(B_P-B_Q)/B_Q$; the fraction of the observed penalty removed is $1-d_P/d_Q$, provided $d_Q>0$. These are descriptive ratios for a specified comparison. Neither is a model-accuracy percentage or a RAM measurement.
+
+
+\begin{table}[!htbp]
+\centering\small
+\caption{The cost of preserving normalization in the October follow-up. The denominator is the all-control U8 representation. Penalty removal refers only to the selected-window loss increase.}
+\label{tab:allocation}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Checkpoint & Extra bytes & Byte increase & Penalty removed & Targets\\
+\midrule
+0.1B & 166,352 & 2.88\% & 99.48\% & 3,072\\
+2.9B & 1,457,328 & 1.43\% & 99.57\% & 768\\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+On the small checkpoint, reducing the remaining U8 groups from 128 to 32 after preserving normalization spends another 1,008,432 encoded control bytes. Its October loss contrast is $-0.00136$ nats per target, while the earlier pilots give contrasts of opposite signs. The evidence favors testing the inexpensive preservation rule before paying for finer groups throughout the controls. It does not establish an optimal policy.
+
+
+The November equal-byte comparison sharpens this decision. The bias and scale policies each occupy 5,860,112 encoded control bytes, yet the bias policy's mean loss penalty is 0.124876 nats lower. Byte count alone cannot rank those two choices. Preserving the complete normalization values has a lower observed mean loss for another 83,176 encoded bytes. This result supports a role-dependent pack policy and a regression check for quantizer changes. Actual resident memory, complete-model quality and request latency require an execution study of the chosen pack.
+
+
+\section{Interpretation and limitations}
+
+The direct policy contrast changes only normalization treatment within a common group-128 configuration. This isolates its effect on the selected-window losses in this evaluator. The family ablation uses a different codec and supplies a diagnostic rather than a numerical explanation of the U8 result. The November interventions locate much of the sensitivity in bias and attention-normalization treatments, but do not identify their intersection, a dominant layer or a recurrence-amplification mechanism. Per-layer interventions and activation measurements would address those questions.
+
+
+The original pilots use one small checkpoint, short development prompts and 128 targets per reset. The endpoint treatment selection is partly exploratory, and the midpoint windows come from the same two files. The October follow-up adds validation files, 256-target windows and a short second-checkpoint check. The November components add a longer horizon on the small checkpoint, using the same three files. All measurements use one CPU host and a shared evaluator. Whole-corpus evaluation, downstream accuracy and calibrated competing-method baselines remain absent. The bootstrap does not correct selection bias, unknown training overlap or dependence within a source file. Runtime memory, complete compressed file size and packed inference speed require separate measurements.
+
+
+A stronger study should freeze the precision policy before new scoring, test more checkpoints and independent corpora, and compare against a reproduced RWKVQuant baseline at matched complete-model bytes. Longer contexts and downstream tasks are also needed. A packed runtime must be evaluated before claiming deployment efficiency.
+
+
+\section{Broader impact}
+
+Precision allocation may reduce representation cost for recurrent inference if subsequent packed-runtime evaluation preserves acceptable quality. The present measurements do not establish energy or environmental savings. Publishing per-target records and failed configurations can help researchers identify degradation before deployment. Lower inference costs can also expand harmful uses of language models. This numerical study does not evaluate those uses or provide task-specific safety guarantees.
 
 
 \section{Reproduction and artifact status}
@@ -323,16 +390,24 @@ The 22 October evidence archive and preprint bundles are older snapshots and do 
 The main technical report summarizes this precision experiment and includes five supporting systems evaluations as appendices. The manuscripts share precision data and are not independent studies.
 
 
+The November protocol, token windows, complete per-target records and identity-checked analyses are under \path{papers/research_2026/evidence/2026-11-12/}. \path{experiments/reproduce_normalization.py} reruns or reanalyzes the frozen study in a new directory. \path{REPRODUCE.md} gives commands and the distinction between native reruns and evidence-only analysis. The November engine run is local, not a clean-machine reproduction. Its source dtypes and native-library identity are recorded separately from the pre-scoring environment.
+
+
 \section{Conclusion}
 
-In the tested RWKV-7 checkpoints, normalization is a small but sensitive part of the control inventory. Preserving native normalization sharply reduces the measured coarse-U8 loss penalty on two selected-window pilots and in follow-ups on new evaluation files. The 2.9B check uses only six windows, and neither scale's result establishes quality equivalence, a general quantization method or an inference speed improvement.
+Preserving source normalization values reduces the tested grouped-U8 loss penalty in two RWKV-7 checkpoints. In the October follow-up, spending 166,352 and 1,457,328 extra encoded control bytes removes more than 99\% of the measured loss increases. On fresh longer 0.1B windows, preserving biases is more effective than preserving affine scales at equal control bytes, and preserving attention normalization recovers most of the penalty. BF16 source values and the nearly unchanged FP16 check rule out a general claim that this result requires FP32 normalization. The practical contribution is a measured precision-allocation rule with an explicit byte cost. Broader checkpoint, downstream and packed-runtime evidence is still required to judge complete deployment choices.
 
 \FloatBarrier
 \begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
 \bibitem{rwkv}B. Peng et al. RWKV: Reinventing RNNs for the Transformer Era. 2023. \href{https://arxiv.org/abs/2305.13048}{arXiv:2305.13048}.
 \bibitem{rwkv7}B. Peng et al. RWKV-7 "Goose" with Expressive Dynamic State Evolution. 2025. \href{https://arxiv.org/abs/2503.14456}{arXiv:2503.14456}.
+\bibitem{recurrentquant}Xu et al. Low-bit Quantization of Recurrent Neural Network Language Models Using Alternating Direction Methods of Multipliers. 2021. \href{https://arxiv.org/abs/2111.14836}{arXiv:2111.14836}.
 \bibitem{rwkvquant}Xu et al. RWKVQuant: Quantizing the RWKV Family with Proxy Guided Hybrid of Scalar and Vector Quantization. 2025. \href{https://arxiv.org/abs/2505.03803}{arXiv:2505.03803}.
 \bibitem{quamba}Chiang et al. Quamba: A Post-Training Quantization Recipe for Selective State Space Models. 2024. \href{https://arxiv.org/abs/2410.13229}{arXiv:2410.13229}.
 \bibitem{quamba2}Chiang et al. Quamba2: A Robust and Scalable Post-training Quantization Framework for Selective State Space Models. 2025. \href{https://arxiv.org/abs/2503.22879}{arXiv:2503.22879}.
+\bibitem{mambaquant}Xu et al. MambaQuant: Quantizing the Mamba Family with Variance Aligned Rotation Methods. 2025. \href{https://arxiv.org/abs/2501.13484}{arXiv:2501.13484}.
+\bibitem{gptq}Frantar et al. GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers. 2022. \href{https://arxiv.org/abs/2210.17323}{arXiv:2210.17323}.
+\bibitem{awq}Lin et al. AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration. 2023. \href{https://arxiv.org/abs/2306.00978}{arXiv:2306.00978}.
+\bibitem{smoothquant}Xiao et al. SmoothQuant: Accurate and Efficient Post-Training Quantization for Large Language Models. 2022. \href{https://arxiv.org/abs/2211.10438}{arXiv:2211.10438}.
 \end{thebibliography}
 \end{document}

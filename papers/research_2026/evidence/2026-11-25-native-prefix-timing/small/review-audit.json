@@ -1,0 +1,296 @@
+{
+  "model": "small",
+  "protocol_sha256": "1903ff7e83dd5977d5b440323f39911c64e56183049be3557744985ac0f56ccd",
+  "rounds": 6,
+  "exact_outputs": true,
+  "cold_provider_bytes_equal_plain": true,
+  "absolute": {
+    "first_token_s": {
+      "plain": {
+        "min": 6.6980876000016,
+        "median": 8.408983349974733,
+        "max": 9.631089599977713
+      },
+      "cold": {
+        "min": 6.508927499991842,
+        "median": 9.010603699978674,
+        "max": 12.736680700036231
+      },
+      "warm": {
+        "min": 1.14848690002691,
+        "median": 1.4435707000084221,
+        "max": 1.5983309000148438
+      }
+    },
+    "request_s": {
+      "plain": {
+        "min": 7.943944400001783,
+        "median": 9.557210900005884,
+        "max": 10.998575899982825
+      },
+      "cold": {
+        "min": 7.863828599976841,
+        "median": 10.55631929996889,
+        "max": 13.99691200000234
+      },
+      "warm": {
+        "min": 2.32912569999462,
+        "median": 2.628549450018909,
+        "max": 3.0745004999917
+      }
+    },
+    "prefill_s": {
+      "plain": {
+        "min": 6.696080100024119,
+        "median": 8.407065149978735,
+        "max": 9.628620499977842
+      },
+      "cold": {
+        "min": 6.50654749997193,
+        "median": 9.008327399991686,
+        "max": 12.734122499998193
+      },
+      "warm": {
+        "min": 1.1465514000155963,
+        "median": 1.4417750999855343,
+        "max": 1.5963592999614775
+      }
+    },
+    "provider_bytes": {
+      "plain": {
+        "min": 544192512,
+        "median": 544192512.0,
+        "max": 544192512
+      },
+      "cold": {
+        "min": 544192512,
+        "median": 544192512.0,
+        "max": 544192512
+      },
+      "warm": {
+        "min": 544192512,
+        "median": 544192512.0,
+        "max": 544192512
+      }
+    }
+  },
+  "paired": {
+    "plain_over_cold_first_token": {
+      "min": 0.5723620048051113,
+      "median": 0.9873286873698424,
+      "max": 1.0807887154835145
+    },
+    "plain_over_warm_first_token": {
+      "min": 4.844209070838774,
+      "median": 5.928907235658242,
+      "max": 6.772066572942514
+    }
+  },
+  "per_round": [
+    {
+      "index": 0,
+      "label": "repeated_context",
+      "order": [
+        "plain",
+        "warm",
+        "cold"
+      ],
+      "sha256": "847358dba56bd6ffc5fb0586082137297e4f21655070551a4a42465804b8e0b1",
+      "log_sha256": "549f51d67bdda849e0a5b26d98ef8bf6b128ed148b062d06512d3e98b456eb81",
+      "plain_tokens": 88,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "plain": 6.6980876000016,
+        "warm": 1.14848690002691,
+        "cold": 6.508927499991842
+      },
+      "request_s": {
+        "plain": 7.943944400001783,
+        "warm": 2.32912569999462,
+        "cold": 7.863828599976841
+      },
+      "prefill_s": {
+        "plain": 6.696080100024119,
+        "warm": 1.1465514000155963,
+        "cold": 6.50654749997193
+      },
+      "provider_bytes": {
+        "plain": 544192512,
+        "warm": 544192512,
+        "cold": 544192512
+      }
+    },
+    {
+      "index": 1,
+      "label": "second_question",
+      "order": [
+        "cold",
+        "warm",
+        "plain"
+      ],
+      "sha256": "a6baaf2d777bc0062aaace413a807c8cd0e7c43645d40d51facbe43752957d51",
+      "log_sha256": "8e83ea18ec2d772c501a0ca7b4170cb07b63ced904addf8c411266dd4ac9b742",
+      "plain_tokens": 92,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "cold": 8.46362749999389,
+        "warm": 1.382769100018777,
+        "plain": 8.789954300038517
+      },
+      "request_s": {
+        "cold": 9.486019200005103,
+        "warm": 2.4416009000269696,
+        "plain": 9.784322799998336
+      },
+      "prefill_s": {
+        "cold": 8.462119399977382,
+        "warm": 1.3810479999519885,
+        "plain": 8.788125299965031
+      },
+      "provider_bytes": {
+        "cold": 544192512,
+        "warm": 544192512,
+        "plain": 544192512
+      }
+    },
+    {
+      "index": 2,
+      "label": "repeated_context",
+      "order": [
+        "warm",
+        "cold",
+        "plain"
+      ],
+      "sha256": "2c8452092ee638e50cc0a85608513201afb1a105b31626b001da7cbde7db6fac",
+      "log_sha256": "3800bf858a13b9e165f40bb5239ef044bcd16ced8bbc2080af5b0d959a031264",
+      "plain_tokens": 88,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "warm": 1.5048879999667406,
+        "cold": 12.736680700036231,
+        "plain": 7.289992100035306
+      },
+      "request_s": {
+        "warm": 2.986648299964145,
+        "cold": 13.99691200000234,
+        "plain": 8.683939600014128
+      },
+      "prefill_s": {
+        "warm": 1.5027569000376388,
+        "cold": 12.734122499998193,
+        "plain": 7.288199500006158
+      },
+      "provider_bytes": {
+        "warm": 544192512,
+        "cold": 544192512,
+        "plain": 544192512
+      }
+    },
+    {
+      "index": 3,
+      "label": "second_question",
+      "order": [
+        "plain",
+        "cold",
+        "warm"
+      ],
+      "sha256": "8ea9fde1dad02f84c9519ae959f07905643a435ae0a52d84aff67256b873f798",
+      "log_sha256": "6e9309d89976638d631c7f09156164c365c5b3ecf86099a3d1a24f84c1f4be2c",
+      "plain_tokens": 92,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "plain": 8.614414599956945,
+        "cold": 9.110039599996526,
+        "warm": 1.5043722999980673
+      },
+      "request_s": {
+        "plain": 10.059687400003895,
+        "cold": 10.74640919995727,
+        "warm": 2.815498000010848
+      },
+      "prefill_s": {
+        "plain": 8.612192699976731,
+        "cold": 9.107667599979322,
+        "warm": 1.5025022000190802
+      },
+      "provider_bytes": {
+        "plain": 544192512,
+        "cold": 544192512,
+        "warm": 544192512
+      }
+    },
+    {
+      "index": 4,
+      "label": "repeated_context",
+      "order": [
+        "cold",
+        "plain",
+        "warm"
+      ],
+      "sha256": "669817a02ebcf96b38ec53445a66b28cd66dcc47b179f2dd948c2b13cb00a252",
+      "log_sha256": "3ef427c5dd7b53692d5d984aeabb5274bdbfa76a97d0fe0a29675750cb2bae13",
+      "plain_tokens": 88,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "cold": 12.425105999980588,
+        "plain": 8.203552099992521,
+        "warm": 1.211380900000222
+      },
+      "request_s": {
+        "cold": 13.63832679996267,
+        "plain": 9.330099000013433,
+        "warm": 2.3717059000045992
+      },
+      "prefill_s": {
+        "cold": 12.42310869996436,
+        "plain": 8.201937599980738,
+        "warm": 1.2096533000003546
+      },
+      "provider_bytes": {
+        "cold": 544192512,
+        "plain": 544192512,
+        "warm": 544192512
+      }
+    },
+    {
+      "index": 5,
+      "label": "second_question",
+      "order": [
+        "warm",
+        "plain",
+        "cold"
+      ],
+      "sha256": "ed2e30bd4774c5995e0b6af2c7488e724cad1d2ddd70b803225d08ade1edf111",
+      "log_sha256": "914e8a1c3c22eb7c4bb405d126d299e10d842361343e3caa7a3e6fc1eff8ceff",
+      "plain_tokens": 92,
+      "cached_prefix_tokens": 80,
+      "snapshot_bytes": 2433024,
+      "first_token_s": {
+        "warm": 1.5983309000148438,
+        "plain": 9.631089599977713,
+        "cold": 8.911167799960822
+      },
+      "request_s": {
+        "warm": 3.0745004999917,
+        "plain": 10.998575899982825,
+        "cold": 10.366229399980512
+      },
+      "prefill_s": {
+        "warm": 1.5963592999614775,
+        "plain": 9.628620499977842,
+        "cold": 8.908987200004049
+      },
+      "provider_bytes": {
+        "warm": 544192512,
+        "plain": 544192512,
+        "cold": 544192512
+      }
+    }
+  ],
+  "scope": "Fresh process per round. Same two-token request in each arm. Warm state primed with the other question outside the timed requests; cold cache starts empty. 64-bit Windows, one CPU host, warmed process and filesystem, no HTTP. The timed request includes tokenization, lookup, prefill and decode; warm priming and startup are separate. Logical provider bytes are not device reads. Process peak counters are cumulative, not per-arm memory attribution."
+}

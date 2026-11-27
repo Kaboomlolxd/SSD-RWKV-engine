@@ -1,0 +1,88 @@
+{
+  "pack": "arc_xpu_2.9b_bf16.pack",
+  "block": 5,
+  "device": "xpu:0",
+  "steps": 12,
+  "scope": "one modified FFN pair; existing pack; resident replacement quality only",
+  "manifest_sha256": "e75c6464d057adc0927517e0e8e6b01324782e17355b8a85ff7ca21722e559d6",
+  "calibration": [
+    "The city was quiet before dawn, with only delivery trucks passing the bakery.",
+    "For each item in the array, look up its key, compare the value, and record the result.",
+    "The natural history museum opened a new exhibit on butterflies and tropical plants."
+  ],
+  "probes": [
+    {
+      "text": "The weather today is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The capital of Canada is",
+      "next_id": null,
+      "prefix_tokens": null
+    },
+    {
+      "text": "The river was already high when the first warning arrived. The bridge keeper called the town hall, then walked the length of",
+      "next_id": 22590,
+      "prefix_tokens": 24
+    }
+  ],
+  "results": [
+    {
+      "method": "littlebit",
+      "fit_s": 5.380592999979854,
+      "projections": [
+        {
+          "bits_per_weight": 0.5499835205078125,
+          "packed_bytes": 1802186,
+          "resident_bytes": 27980800,
+          "rank": [
+            656,
+            437
+          ],
+          "relative_weight_error": 0.8451840309651614
+        },
+        {
+          "bits_per_weight": 0.5499835205078125,
+          "packed_bytes": 1802186,
+          "resident_bytes": 27980800,
+          "rank": [
+            656,
+            437
+          ],
+          "relative_weight_error": 0.853094488231475
+        }
+      ],
+      "probes": [
+        {
+          "prefix_tokens": null,
+          "kl": 0.010885098949074745,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": null,
+          "kl": 0.003093247301876545,
+          "top_match": true
+        },
+        {
+          "prefix_tokens": 24,
+          "kl": 0.019944582134485245,
+          "top_match": true,
+          "dense_nll": 0.15036560595035553,
+          "candidate_nll": 0.21810607612133026,
+          "downstream_state_error": 0.0718728110888228
+        }
+      ]
+    },
+    {
+      "method": "littlebit2",
+      "fit_s": 0.0036909000482410192,
+      "skipped_reason": "latent alignment supports up to 50 iterations and rank 384"
+    },
+    {
+      "method": "btc",
+      "fit_s": 3.200001083314419e-05,
+      "skipped_reason": "invalid width/scale span or matrix larger than 4M weights"
+    }
+  ]
+}

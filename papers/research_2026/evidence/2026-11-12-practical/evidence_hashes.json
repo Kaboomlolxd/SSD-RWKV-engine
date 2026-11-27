@@ -1,0 +1,17 @@
+{
+  "analysis.json": "94a5aec7ec00f831531344a306bea32268c9c3ea65e773d527b8b41d1d9b85a7",
+  "protocol.json": "881b6ccd833e69d3cd068bd27919e0298da20a0bd8903249d6dbb565154cbd3f",
+  "quality_fp16_resident.json": "2fe5955180853fd8be0d8b32a2885054d596bf0eaab551295b609dd84dcceecd",
+  "quality_g32_streaming.json": "62f11eef950e472ba40d7ed8a441a922d7776f803998ec88535e7211536edc08",
+  "quality_q4k_resident.json": "c5fda888d740bbe28e33e0228eca9a2f51efcbdf04346a8feafb1e95fa37e1e4",
+  "timing_0_fp16_resident.json": "30217bbd490898fbe6d864be788ddbd97cb11f18a84c446b56f0c8a572626135",
+  "timing_0_g32_streaming.json": "0644e23af4ff0ab7bae08099b42a2d5b61bea137c6e6e223c78ecf2a63b31a8e",
+  "timing_0_q4k_resident.json": "c82cf1f63a8b3f00a6591697698be858912ff724fbf80a9cc1458ce5adc40d82",
+  "timing_1_fp16_resident.json": "15c1d6bf26e434fdebdcec588522807098910e8ae83729f1d7e40bb3859b3b1f",
+  "timing_1_g32_streaming.json": "3eccc2ecb6981e889a3974d2eb075abffb8de2b1444ca11e46e17f2847a975a2",
+  "timing_1_q4k_resident.json": "673a49320109b882d6df7ed1f5a6e5f5af44abfce070287fc4d46e8ab5649473",
+  "timing_2_fp16_resident.json": "cd3b3f50db6bbe2a53a8a5aceb26d2d7d9bc170cf2e0431a26912ffed52e8d85",
+  "timing_2_g32_streaming.json": "c78e3a352ec99b44579e9de1dc0d1882349af695e14635cf46cfe1aec86818f2",
+  "timing_2_q4k_resident.json": "176be6c214059f56340a53dad59783918318dab125cdfa0bce6fe61ef60021be",
+  "windows.json": "91abf75f7dc6b46aae5fa28073391b208e61565bbdc9b7c8566aeceafdb54883"
+}

@@ -1,0 +1,4 @@
+{
+  "description": "32-layer RWKV-7 on Intel Arc: keep blocks 0-10 and the final block resident; stream the other 20.",
+  "resident_layer_ids": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+}

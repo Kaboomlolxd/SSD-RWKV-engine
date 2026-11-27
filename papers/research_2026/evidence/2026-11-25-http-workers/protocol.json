@@ -1,0 +1,66 @@
+{
+  "study": "Local HTTP worker-pool concurrency and memory",
+  "frozen_on": "2026-11-25",
+  "question": "For a real RWKV-7 CPU model served through the engine's OpenAI-compatible completion API, how do worker count and simultaneous client count affect request completion time, queue wait, aggregate throughput, output parity and reported worker RSS?",
+  "primary_outcomes": [
+    "Wave wall time for 1, 2, 4 and 8 simultaneous HTTP requests",
+    "Per-request client latency and server-reported queue wait",
+    "Aggregate generated tokens per second",
+    "Exact decoded-text parity across worker counts",
+    "Per-worker RSS reported by /health"
+  ],
+  "model": {
+    "family": "standard RWKV-7 G1D",
+    "size": "0.1B",
+    "checkpoint": "test_model/rwkv7-g1d-0.1b-20260129-ctx8192.pth",
+    "pack": "test_model/runtime_pack",
+    "codec": "BF16 uncompressed records"
+  },
+  "execution": {
+    "backend": "ChatRWKV",
+    "device": "CPU",
+    "mode": "streaming",
+    "greedy": true,
+    "api": "POST /v1/completions, stream=false",
+    "workers": [1, 2, 4],
+    "simultaneous_requests_per_wave": [1, 2, 4, 8],
+    "replicate_waves": 3,
+    "max_new_tokens": 4,
+    "max_queue": 16,
+    "request_timeout_seconds": 300,
+    "thread_policy": "Use engine and PyTorch defaults; do not set OMP/MKL/RWKV thread overrides.",
+    "prompts": [
+      "Hello. Reply in one short sentence.",
+      "Explain why a recurrent model keeps state between tokens.",
+      "Give one practical use for a small language model.",
+      "Describe a careful scientific measurement in plain language.",
+      "What tradeoff does lower memory use create for inference speed?",
+      "Write a concise note about a rainy afternoon.",
+      "Name one way to make a software experiment reproducible.",
+      "Why might a server process several independent requests together?"
+    ]
+  },
+  "warmup": "For each worker count, start a fresh local server, wait until all configured workers are healthy, then send one discarded simultaneous warmup wave with request count equal to worker count. Measure three waves at each request concurrency, alternating prompt order by replicate.",
+  "analysis": {
+    "unit": "One synchronized HTTP request wave; queue and completion latency are client-visible.",
+    "summary": "Report all three wave times and per-request latencies; give medians and descriptive p50/p95. Use one-worker outputs as the per-prompt greedy reference. Treat workers and prompts as fixed study conditions, not independent hosts.",
+    "scope_limits": [
+      "one Windows CPU host and one checkpoint",
+      "one backend and BF16 pack",
+      "four-token completions and a fixed simultaneous wave arrival pattern",
+      "no persistent chat session or arrival process",
+      "no physical SSD traffic, energy, or external network load",
+      "RSS is worker process RSS; it excludes a claim about total system memory"
+    ]
+  },
+  "deviations": [
+    {
+      "date": "2026-11-25",
+      "description": "The first 1-worker execution completed its request waves but the reporting script aborted because per-request queue wait was read from a field absent from the response metrics. No results file was written and no data from that attempt are included. Its server log is preserved as failed-initial-run-server-workers-1.log. The runner now reads the service /metrics queue percentiles and writes a partial record after each completed wave."
+    },
+    {
+      "date": "2026-11-25",
+      "description": "A complete pre-fix pilot returned zero completion_tokens in the OpenAI usage fields and server token counter, although exact four-token completions were decoded and all requests succeeded. Root cause: the process-worker bridge calls InferenceEngine.generate_tokens(), which did not update metrics.tokens_generated. The engine now records the returned token-list length in that API wrapper. The pre-fix pilot is preserved as results-pre-token-metric-fix.json and its server logs; it is excluded from the primary study. The full protocol is being rerun with the fix in place."
+    }
+  ]
+}

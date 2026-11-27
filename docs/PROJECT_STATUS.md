@@ -9,7 +9,39 @@ For the full architecture/path matrix, working-tree risks, and production
 readiness decision, see [`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md). This file
 remains the shorter recommendation page.
 
-Updated: 2026-09-01
+Updated: 2026-11-26
+
+## Local development setup
+
+The workspace keeps one `.pth` checkpoint each for 0.01B, 0.1B, and 2.9B.
+Previous pack weights, GGML conversions, and bulky study outputs were removed.
+Build the smallest pack needed for the work using the
+[model import guide](MODEL_IMPORT.md#local-development-with-one-pack).
+Measurements below describe the original runs; their artifact names identify
+what was measured and do not imply the weights are still on disk.
+
+## 25 November service follow-up
+
+A new local HTTP study exercises the OpenAI-compatible completion API on the
+standard RWKV-7 0.1B BF16 pack with 1, 2 and 4 spawned ChatRWKV CPU workers.
+At four simultaneous requests, four workers reached 2.20 aggregate tok/s
+versus 1.27 for one worker; at eight simultaneous requests, 2.03 versus 1.36.
+All 45 measured requests per configuration returned four generated tokens,
+outputs matched exactly across worker counts, and no requests failed or were
+rejected. Four workers used about 4.03 GB total worker RSS, compared with
+1.03 GB for one. This is fixed-wave, warm-cache evidence on one host; it is not
+a service-level objective or a total-system-memory guarantee. Full results
+and limitations are in
+[`papers/research_2026/evidence/2026-11-25-http-workers/RESULTS.md`](../papers/research_2026/evidence/2026-11-25-http-workers/RESULTS.md).
+
+The study exposed zero-token metrics on the worker-backed `generate_tokens()`
+path. The request boundary now records the actual returned token-list length;
+the corrected HTTP run verified both response usage and server totals. It
+also showed that the prior manifest-based ChatRWKV CPU estimate (0.552 GB per
+worker) was low relative to approximately 1.01 GB observed RSS. A local
+backend-specific allowance now estimates 1.089 GB per worker for the measured
+pack. This is an admission estimate, not an enforced memory limit; additional
+host/model measurements are still needed for a general worker memory claim.
 
 ## Current recommendation
 
@@ -28,7 +60,7 @@ baseline when the full checkpoint fits in RAM.
 
 The current CPU path is release-safe within the tested model/pack boundary:
 the four-way ChatRWKV/rwkv.cpp conformance harness passes exact greedy
-token/text parity on the checked-in 0.1B fixture, including provider streaming;
+token/text parity on the 0.1B model used for validation, including provider streaming;
 that fixture's minimum native top-10 overlap is 0.90, KL stays below 0.005,
 and relative state error stays below 0.016. Separately, the current 2.9B
 grouped-U8 g32 certificate covers three prompts plus eight teacher-forced
@@ -178,46 +210,66 @@ The spread is expected on these very short CPU runs.
 | ChatRWKV/rwkv.cpp four-way parity | Exact greedy token/text match on checked-in 0.1B prompts; configurable logit/state guardrails pass | `bench/bench_backend_conformance.py`, `tests/test_parity_conformance.py` |
 | Archived non-RWKV adapters | Retained as research fixtures only; excluded from the maintained engine, CLI, HTTP, and F-tier product contract | `rwkv_ssd/backends/sequence.py`, archived backend modules |
 | HTTP process workers | Bounded spawned pool, session routing/state envelopes, cancellation/restart/metrics contract covered by synthetic integration tests | `app/worker_pool.py`, `tests/test_worker_pool.py`, `tests/test_serve.py` |
-| Intel XPU | LUT decode works; BF16 matrix compute unavailable | Intel Arc 140V, `torch 2.13.0+xpu`; see below |
+| Intel XPU | Experimental RWKV-7 dense BF16 compute and pack path; not release-qualified | Intel Arc 140V, `torch 2.13.0+xpu`; see below |
 | CUDA/GDS | Roadmap/research only | `docs/ACCELERATORS.md`, `docs/SSD_EXPLOITATION.md` |
 | rwkv.cpp | Supported CPU backend; grouped-U8 native path is CPU-only and quality-qualified per pack | `docs/BACKENDS.md` |
 
 ## XPU status
 
-The XPU environment is restored at `.venv-xpu` using the local Python 3.12
-runtime and its existing XPU package set. The verified runtime is:
+The local `.venv-xpu` environment now executes RWKV-7 matrices on the Arc GPU.
+The verified runtime is:
 
 - Intel Arc 140V GPU, 16 GB shared/system-visible memory
-- Python 3.12.10 from the venv launcher
+- Python 3.12.13
 - `torch 2.13.0+xpu`
 - `torch.xpu.is_available() == True`, one device detected
-- `xpu_compute_available == False`: the synchronized BF16 matrix probe fails
-  with `could not make an engine with allocator`
-- XPU smoke tests: **17 passed**
+- synchronized BF16, FP16 and FP32 matrix probes pass
+- a resident RWKV-7 2.9B BF16 inference smoke passed with exact greedy token
+  equality against the CPU ChatRWKV run
 
-The supported split is therefore CPU model computation plus XPU LUT2 decode.
-The engine intentionally disables CPU fused GEMV on XPU; it uses accelerator-
-side LUT gathering followed by a CPU Torch forward pass. Grouped LUT2 gather
-parity passes, but grouped-U8 remains outside this accelerator path.
+XPU compute uses the ChatRWKV pack-built skeleton and ordinary Torch forward
+operations. `rwkvcpp` remains the CPU/native backend. DeepEmbed qkv/DEA and
+grouped-U8 XPU execution are not supported. The Arc path is still experimental:
+one short resident-mode comparison is not a quality, thermal, or
+SSD-streaming release gate. Resident mode loads weights from the pack into
+shared system memory before decode; it does not demonstrate per-token disk
+reads.
 
-### XPU tok/s measurements
+### Arc 140V resident smoke
 
-These are short, single-sample decode-only measurements with
-`RWKV_TRINITY_XPU_AUTO=1`, `RWKV_TRINITY_XPU_MIN_NUMEL=1`, `mmap`, and CPU
-`bf16` model compute. F6 is a resident CPU reference and does not use XPU
-decode. Full JSON evidence is in
+This diagnostic used the same 2.9B RWKV-7 checkpoint, prompt, 16 greedy
+tokens and BF16 ChatRWKV path on CPU and XPU. After one warm-up request, two
+measured requests had matching token IDs:
+
+| Device | Load time | Median decode rate | Median request rate | Process RSS |
+|---|---:|---:|---:|---:|
+| CPU, resident checkpoint | 29.01 s | 3.06 tok/s | 2.82 tok/s | 11.41 GiB |
+| Arc 140V, resident pack | 27.12 s | 10.45 tok/s | 9.75 tok/s | 8.23 GiB |
+
+This is a small one-host diagnostic, not a release benchmark. The complete
+record and pack hashes are in
+[`bench/results/xpu_arc140v_rwkv7_20261126.json`](../bench/results/xpu_arc140v_rwkv7_20261126.json).
+Separate strict Arc streaming on the same pack stayed near 0.29 decode tok/s
+after removing redundant host copies. It read about 5.23 GB of logical weight
+payload per sweep, with no provider layer cache. See the
+[streaming diagnostic](../bench/results/xpu_arc140v_rwkv7_streaming_20261126.json)
+for the before/after and page cache limits.
+
+The earlier July XPU numbers below are a separate CPU-compute plus XPU-LUT2
+decode experiment; they are not XPU model-compute measurements.
+
+### Historical CPU-compute/XPU-decode measurements
+
+These single-sample results used `RWKV_TRINITY_XPU_AUTO=1`,
+`RWKV_TRINITY_XPU_MIN_NUMEL=1`, `mmap`, and CPU `bf16` model computation. F6
+is a resident CPU reference. They are retained as historical decode-placement
+evidence, not as the current Arc compute result. Full JSON evidence is in
 [`bench/results/xpu_chatrwkv_lut2_20260721.json`](../bench/results/xpu_chatrwkv_lut2_20260721.json).
 
 | Model / pack | F6 resident | F1 strict | F3 hot3 |
 |---|---:|---:|---:|
 | 0.1B LUT2 | 20.14 tok/s | 10.26 tok/s | 13.63 tok/s |
 | 2.9B all-LUT2 | 2.79 tok/s | 0.54 tok/s | 0.69 tok/s |
-
-The 2.9B result does not justify enabling XPU by default: F1 is effectively
-the same as the CPU result, and the F3 difference is from a very short two-
-token run. The normal BF16 pack remains the talking-app recommendation. The
-native-safe grouped pack was not rerun on XPU because its 3.69 GB traffic is
-grouped-U8, for which no XPU direct decode path is implemented.
 
 ## Production entry points
 
@@ -236,9 +288,8 @@ reporting rules. See [`README.md`](README.md) for the documentation map.
 
 ## Work queue
 
-1. Resolve the Intel BF16 matrix-engine failure with a compatible Torch/
-   oneAPI/driver pairing, then measure XPU model compute separately from LUT
-   decode.
+1. Measure sustained Arc decode, prompt prefill and large-model SSD-streaming
+   separately; repeat parity and quality checks after the device route.
 2. Continue reducing the CPU grouped-U8 GEMV/state-update floor and profile
    the vocabulary head separately; native rwkv.cpp is ~2.62 tok/s warm at its
    best measured thread count and still far from 15 tok/s.

@@ -4,8 +4,10 @@ The following current manuscripts, their editable manuscript sources, and their
 author-created figures are licensed under the Creative Commons Attribution 4.0
 International License (CC BY 4.0):
 
-  SSD-RWKV: Architecture and bounded evaluations of memory-conscious recurrent
-  inference, including Appendices A-E.
+  SSD-RWKV: A systems study of memory-conscious recurrent inference,
+  including Appendices A-F. This is the revised title of the report formerly
+  listed as Architecture and bounded evaluations of memory-conscious
+  recurrent inference.
 
   Preserving normalization precision in RWKV-7 control quantization.
 

@@ -1,0 +1,16 @@
+{
+  "checkpoint": "large",
+  "source_sha256": "3d118ed77fe94e63e6fc0a6afd5a4fac49fe70da4e3d9d91b628951bb55dd798",
+  "codec_map_sha256": "ac5b48c450df8b91b291b8b813a700034ba13276aa91e0d79a289bbdc22678fb",
+  "packer_sha256": "94000f123431d91027e42081918cdfaa30d026d23d2e303213869f163b3cdee6",
+  "bytes": 3688271880,
+  "cli_weight_sha256": "aaf9c8a071abb54e459b671e2d573851b9cf82f12511ba2cc19977affb5225e9",
+  "study_weight_sha256": "aaf9c8a071abb54e459b671e2d573851b9cf82f12511ba2cc19977affb5225e9",
+  "dense_names_match": true,
+  "complete_tensor_entries_match": true,
+  "tensors": 1062,
+  "cli_manifest_sha256": "7ac3cb2de482432dbae6b2b6b18a970a32e28131117bd621137850f435226264",
+  "study_manifest_sha256": "0d472d0e21791f1af6807770bbb72784b59e7c04db52af1995f20a46fbc1a7c6",
+  "differing_meta_fields": [],
+  "scope": "Weight file and tensor records; JSON provenance fields may differ. No new certificate or inference."
+}

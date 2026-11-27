@@ -1,0 +1,198 @@
+{
+  "pack": "arc_xpu_0.1b.pack",
+  "device": "xpu:0",
+  "torch": "2.13.0+xpu",
+  "prompt": "The weather today is",
+  "max_tokens": 6,
+  "fitting": {
+    "version": 1,
+    "block": 5,
+    "manifest_sha256": "b7138d5ac4bb3ff5ef79525d520759db67d736a43a72200515da00f20afc6696",
+    "fit_and_prepare_s": 8.880833099945448,
+    "projections": [
+      {
+        "name": "blocks.5.ffn.key.weight",
+        "source_sha256": "acc5c9316922f057edb3f179ab5f462d0360d2793f112c82b168e5b44c2cf7be",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.828355294479791,
+        "ranks": [
+          192,
+          128
+        ]
+      },
+      {
+        "name": "blocks.5.ffn.value.weight",
+        "source_sha256": "69035b3a60080fc02a95ba6d63d3a89577e0263d182ad7709d1b05e156c89477",
+        "dense_bytes": 4718592,
+        "packed_bytes": 169600,
+        "resident_factor_bytes": 2457600,
+        "bits_per_weight": 0.5750868055555556,
+        "relative_frobenius_error": 0.828276511234283,
+        "ranks": [
+          192,
+          128
+        ]
+      }
+    ],
+    "saved_factor_file_bytes": 494335
+  },
+  "factor_dtype": "bf16",
+  "same_prompt": {
+    "prompt": "The weather today is",
+    "kl_dense_to_littlebit": 0.9336265325546265,
+    "top10_overlap": 0.3,
+    "argmax_equal": false
+  },
+  "quality_prompts": [
+    {
+      "prompt": "The weather today is",
+      "kl_dense_to_littlebit": 0.9336265325546265,
+      "top10_overlap": 0.3,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "The capital of Canada is",
+      "kl_dense_to_littlebit": 1.1553523540496826,
+      "top10_overlap": 0.4,
+      "argmax_equal": false
+    },
+    {
+      "prompt": "def factorial(n):",
+      "kl_dense_to_littlebit": 1.0611412525177002,
+      "top10_overlap": 0.6,
+      "argmax_equal": false
+    }
+  ],
+  "greedy_ids_equal": false,
+  "logical_provider_bytes_saved": [
+    66078208,
+    66078208,
+    66078208,
+    66078208
+  ],
+  "median_decode_tok_s": {
+    "dense": 6.424908855662588,
+    "littlebit": 7.128252375082243
+  },
+  "trials": {
+    "dense": [
+      {
+        "ids": [
+          32386,
+          30475,
+          45,
+          21265,
+          308,
+          4418
+        ],
+        "wall_s": 0.996864200104028,
+        "prefill_s": 0.16598659998271614,
+        "decode_s": 0.8285544000100344,
+        "logical_provider_bytes": 1269782528
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45,
+          21265,
+          308,
+          4418
+        ],
+        "wall_s": 0.9387358999811113,
+        "prefill_s": 0.1263088999548927,
+        "decode_s": 0.8104149999562651,
+        "logical_provider_bytes": 1269782528
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45,
+          21265,
+          308,
+          4418
+        ],
+        "wall_s": 1.4062271000584587,
+        "prefill_s": 0.3344286000356078,
+        "decode_s": 1.0698449000483379,
+        "logical_provider_bytes": 1269782528
+      },
+      {
+        "ids": [
+          32386,
+          30475,
+          45,
+          21265,
+          308,
+          4418
+        ],
+        "wall_s": 1.4069892999250442,
+        "prefill_s": 0.164760300074704,
+        "decode_s": 1.2373105000006035,
+        "logical_provider_bytes": 1269782528
+      }
+    ],
+    "littlebit": [
+      {
+        "ids": [
+          332,
+          21365,
+          65037,
+          47,
+          261,
+          46
+        ],
+        "wall_s": 1.0275902000721544,
+        "prefill_s": 0.15746520005632192,
+        "decode_s": 0.8671745000174269,
+        "logical_provider_bytes": 1203704320
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          65037,
+          47,
+          261,
+          46
+        ],
+        "wall_s": 0.963060799986124,
+        "prefill_s": 0.14321889996062964,
+        "decode_s": 0.817719200043939,
+        "logical_provider_bytes": 1203704320
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          65037,
+          47,
+          261,
+          46
+        ],
+        "wall_s": 0.9176393001107499,
+        "prefill_s": 0.15692990005481988,
+        "decode_s": 0.7574817999266088,
+        "logical_provider_bytes": 1203704320
+      },
+      {
+        "ids": [
+          332,
+          21365,
+          65037,
+          47,
+          261,
+          46
+        ],
+        "wall_s": 1.2849173999857157,
+        "prefill_s": 0.15036219998728484,
+        "decode_s": 1.1322897999780253,
+        "logical_provider_bytes": 1203704320
+      }
+    ]
+  }
+}

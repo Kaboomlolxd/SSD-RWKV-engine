@@ -89,7 +89,7 @@ class ChatRWKVBackend(RecurrentBackend):
 
     def load(
         self,
-        model_path: str,
+        model_path: str | None,
         strategy: str,
         device: str,
         *,
@@ -109,9 +109,17 @@ class ChatRWKVBackend(RecurrentBackend):
                 "into test_model/ChatRWKV or set CHATRWKV_ROOT."
             )
 
-        ckpt = Path(model_path)
-        if not ckpt.is_file() and Path(f"{model_path}.pth").is_file():
+        ckpt = Path(model_path) if model_path else None
+        if ckpt is not None and not ckpt.is_file() and Path(f"{model_path}.pth").is_file():
             ckpt = Path(f"{model_path}.pth")
+        if ckpt is None and not (
+            skeleton_load
+            and pack_dir is not None
+            and pack_meta
+            and pack_meta.get("rwkv_version") == 7
+            and not pack_meta.get("deepembed")
+        ):
+            raise ValueError("ChatRWKV requires a checkpoint for this model or mode.")
 
         # DeepEmbed is a RWKV-7-derived model contract with an extra DEA/qkv
         # path and context-indexed tables.  The ordinary ChatRWKV RWKV class
@@ -124,11 +132,11 @@ class ChatRWKVBackend(RecurrentBackend):
             else None
         )
         checkpoint_tensors: dict[str, Any] | None = None
-        if not deepembed and ckpt.is_file() and not pack_meta:
+        if not deepembed and ckpt is not None and ckpt.is_file() and not pack_meta:
             checkpoint_tensors = load_checkpoint_tensors(ckpt)
             deepembed_variant = detect_deepembed_variant(checkpoint_tensors)
             deepembed = deepembed_variant is not None
-        elif deepembed and deepembed_variant is None and ckpt.is_file():
+        elif deepembed and deepembed_variant is None and ckpt is not None and ckpt.is_file():
             # Older packs predate the variant field.  Inspecting the local
             # checkpoint makes the safe choice possible without guessing.
             checkpoint_tensors = load_checkpoint_tensors(ckpt)
@@ -156,8 +164,10 @@ class ChatRWKVBackend(RecurrentBackend):
         if strategy.strip().lower() in ("cpu fp32", "cuda fp16", "auto", ""):
             if pack_meta and pack_meta.get("primary_dtype"):
                 dtype = str(pack_meta["primary_dtype"])
-                kind = "bf16" if dtype == "bfloat16" else "fp32"
+                kind = {"bfloat16": "bf16", "float16": "fp16"}.get(dtype, "fp32")
                 strategy = f"{dev_label} {kind}"
+            elif ckpt is None:
+                strategy = f"{dev_label} fp32"
             else:
                 print("Reading checkpoint for strategy...", file=sys.stderr, flush=True)
                 tensors = checkpoint_tensors or load_checkpoint_tensors(ckpt)
@@ -211,6 +221,7 @@ class ChatRWKVBackend(RecurrentBackend):
             from rwkv_ssd.runtime.deepembed import DeepEmbedReferenceModel, DeepEmbedSidecar
 
             candidates = [pack_dir / "DeepEmbed.bin"] if pack_dir is not None else []
+            assert ckpt is not None
             candidates.append(ckpt.with_name("DeepEmbed.bin"))
             sidecar_path = next((path for path in candidates if path.is_file()), None)
             if sidecar_path is None:
@@ -271,10 +282,12 @@ class ChatRWKVBackend(RecurrentBackend):
                 flush=True,
             )
             if checkpoint_tensors is None:
+                assert ckpt is not None
                 checkpoint_tensors = load_checkpoint_tensors(ckpt)
             self._model = DeepEmbedReferenceModel(checkpoint_tensors, sidecar)
             print("DeepEmbed reference model ready.", file=sys.stderr, flush=True)
         else:
+            assert ckpt is not None
             base = model_path_base(ckpt)
             print(f"Loading RWKV weights: {base}.pth [{strategy}] ...", file=sys.stderr, flush=True)
             if self._rwkv7:
@@ -442,6 +455,7 @@ class ChatRWKVBackend(RecurrentBackend):
         if self._model is None or self._pipeline is None:
             raise RuntimeError("backend not loaded")
         if self._deepembed_streaming_reference:
+            request_started = time.perf_counter()
             from rwkv_ssd.runtime.deepembed import is_deepembed_tensor_name
             from rwkv_ssd.runtime.generation_control import make_generation_control
             from rwkv_ssd.backends.rwkv7_forward import _remember_rwkv7_state
@@ -484,12 +498,15 @@ class ChatRWKVBackend(RecurrentBackend):
             for _ in range(max(0, int(max_tokens))):
                 if control is not None:
                     control.check()
+                token_started = time.perf_counter()
                 next_id = sample_torch(
                     logits,
                     temperature=temperature,
                     greedy=greedy,
                 )
                 output.append(next_id)
+                if metrics is not None and len(output) == 1:
+                    metrics.ttft_s = time.perf_counter() - request_started
                 if control is not None:
                     _remember_rwkv7_state(model, state, context_last, logits)
                     control.emit(next_id)
@@ -502,13 +519,9 @@ class ChatRWKVBackend(RecurrentBackend):
                 )
                 if metrics is not None:
                     metrics.tokens_generated = len(output)
+                    metrics.token_latencies_ms.append((time.perf_counter() - token_started) * 1000.0)
             if metrics is not None:
                 metrics.decode_wall_s = time.perf_counter() - decode_started
-                metrics.token_latencies_ms.extend(
-                    [metrics.decode_wall_s * 1000.0 / len(output)] * len(output)
-                    if output
-                    else []
-                )
             _remember_rwkv7_state(model, state, context_last, logits)
             return output
         from rwkv_ssd.backends.rwkv7_forward import greedy_token_ids_streaming

@@ -1,0 +1,102 @@
+{
+  "records": [
+    {
+      "configuration": "stream_dense_head",
+      "cap_gib": 3.5,
+      "before_complete": false,
+      "after_complete": false,
+      "after_job_memory_limit_message": true,
+      "before_job_reported_peak_gib": 3.8257369995117188,
+      "after_job_reported_peak_gib": 3.543720245361328,
+      "after_process_peak_working_set_gib": 0.503936767578125,
+      "reference_cap_gib_for_token_comparison": 5.0,
+      "matched_token_ids": null,
+      "client_latency_s": [],
+      "before_access_violation": false,
+      "after_access_violation": false,
+      "after_explicit_native_allocation_diagnostic": false,
+      "raw_before_sha256": "8519f9b97f4bd6257a564214dc763406d1e8bacd2505fd44b512d69cdabf998f",
+      "raw_after_sha256": "d9e9f9edaa2563953e2706bc2f67c13bc45d07a44001db22582042c8d610c0ff"
+    },
+    {
+      "configuration": "resident_fp16",
+      "cap_gib": 3.5,
+      "before_complete": false,
+      "after_complete": false,
+      "after_job_memory_limit_message": true,
+      "before_job_reported_peak_gib": 5.843345642089844,
+      "after_job_reported_peak_gib": 5.84356689453125,
+      "after_process_peak_working_set_gib": 0.20162582397460938,
+      "reference_cap_gib_for_token_comparison": 5.0,
+      "matched_token_ids": null,
+      "client_latency_s": [],
+      "before_access_violation": true,
+      "after_access_violation": false,
+      "after_explicit_native_allocation_diagnostic": true,
+      "raw_before_sha256": "5b2ddb1ea45b82bb6fdd267edb413b81dee1fdf16b4b1be6a293ff06a7b7ba80",
+      "raw_after_sha256": "e1e4bd2f432f6e4d1f808045372318b87a84c68c601e14a8b645696d32a41133"
+    },
+    {
+      "configuration": "stream_packed_head",
+      "cap_gib": 3.5,
+      "before_complete": false,
+      "after_complete": false,
+      "after_job_memory_limit_message": true,
+      "before_job_reported_peak_gib": 4.021614074707031,
+      "after_job_reported_peak_gib": 3.7386207580566406,
+      "after_process_peak_working_set_gib": 0.5034103393554688,
+      "reference_cap_gib_for_token_comparison": 5.0,
+      "matched_token_ids": null,
+      "client_latency_s": [],
+      "before_access_violation": false,
+      "after_access_violation": false,
+      "after_explicit_native_allocation_diagnostic": false,
+      "raw_before_sha256": "e3989ccfef0e525e5277912d505434d30958812f480b826efc218cb05d451d8b",
+      "raw_after_sha256": "10bfd31c353edf7b4a38b6eef98266e74dee234edfac43b3cf5909dda60e44e1"
+    },
+    {
+      "configuration": "stream_packed_head",
+      "cap_gib": 5.0,
+      "before_complete": true,
+      "after_complete": true,
+      "after_job_memory_limit_message": false,
+      "before_job_reported_peak_gib": 4.060527801513672,
+      "after_job_reported_peak_gib": 3.7401123046875,
+      "after_process_peak_working_set_gib": 5.20220947265625,
+      "reference_cap_gib_for_token_comparison": 5.0,
+      "matched_token_ids": true,
+      "client_latency_s": [
+        25.829884700011462,
+        46.73193240002729,
+        67.24619149998762
+      ],
+      "before_access_violation": false,
+      "after_access_violation": false,
+      "after_explicit_native_allocation_diagnostic": false,
+      "raw_before_sha256": "622b90c32b925b37db1815b40516af43fc305989cf153f6f5d37fbf6eca38ed0",
+      "raw_after_sha256": "e1976d837d26ac8edae2a7f7fbda624d1ad973dc12f3a5b5490769d5350f6000"
+    },
+    {
+      "configuration": "stream_dense_head",
+      "cap_gib": 5.0,
+      "before_complete": true,
+      "after_complete": true,
+      "after_job_memory_limit_message": false,
+      "before_job_reported_peak_gib": 4.381656646728516,
+      "after_job_reported_peak_gib": 4.381649017333984,
+      "after_process_peak_working_set_gib": 5.944160461425781,
+      "reference_cap_gib_for_token_comparison": 5.0,
+      "matched_token_ids": true,
+      "client_latency_s": [
+        26.463096799969207,
+        46.498612500028685,
+        66.3392937000026
+      ],
+      "before_access_violation": false,
+      "after_access_violation": false,
+      "after_explicit_native_allocation_diagnostic": false,
+      "raw_before_sha256": "42324ff16e0e70013ee0f3a2b30b733d1b020412a2af9e3680d7c60172e6c526",
+      "raw_after_sha256": "720c0a50314b5352551504021f78c398d03c1923681c769f1b8360f728a0bc0c"
+    }
+  ]
+}

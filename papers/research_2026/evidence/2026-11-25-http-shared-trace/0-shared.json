@@ -1,0 +1,39 @@
+{
+  "replicate": 0,
+  "mode": "shared",
+  "error": "server exited with code 1 before healthy: <urlopen error timed out>",
+  "server_exit_before_cleanup": 1,
+  "job_limit_bytes": 6442450944,
+  "job_peak_commit_bytes": 999682048,
+  "process_peak_commit_bytes": 997408768,
+  "job_messages": [
+    {
+      "code": 6,
+      "pid": 41716
+    },
+    {
+      "code": 6,
+      "pid": 44092
+    },
+    {
+      "code": 6,
+      "pid": 44728
+    },
+    {
+      "code": 7,
+      "pid": 44728
+    },
+    {
+      "code": 7,
+      "pid": 41716
+    },
+    {
+      "code": 7,
+      "pid": 44092
+    },
+    {
+      "code": 4,
+      "pid": null
+    }
+  ]
+}

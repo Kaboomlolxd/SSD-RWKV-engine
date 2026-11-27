@@ -1,5 +1,47 @@
 # Zenodo and arXiv submission guide
 
+> Archived plan from November 2026. Journal submission is no longer planned.
+> See the [research archive](../README.md) for current context.
+
+## Current manuscript plan, 25 November 2026
+
+For J.UCS, start with the [engine systems reading copy](jucs/README.md). The extended technical report contains the full evaluation and supplements. The builder uses the official V5 journal style and leaves publication identifiers unset. The author must verify the AI disclosure and contact details and choose a stable public artifact before submission. The source and data licenses remain separate; the journal research article does not depend on changing the engine license.
+
+Use the [draft cover letter](jucs/engine_cover_letter.md) with the reviewed
+artifact URL. Before creating a public record, review the archive's
+diagnostic paths and metadata. Deposit the source and evidence without
+model files. Refer to the same version from the preprint, extended report
+and GitHub README. A separate clean-host replication is the most useful
+additional validation for this systems paper.
+
+Use the [current review archive and source overlay](jucs/README.md) to
+rehearse that handoff. A reviewer can start with the offline audit, then
+recreate the 0.1B BF16 payload for a native trial. The 2.9B deployment
+materials include the measured manifest, certificate and plan, plus a
+[pinned checkpoint and reconstruction recipe](REPRODUCE.md#reconstruct-the-29b-pack-for-the-native-studies).
+Include the standalone runtime source snapshot in the deposit: the main
+repository is public, but anonymous GitHub access did not resolve its
+pinned native fork during the review audit.
+For an independent timing check, record both arms of the same experiment
+on the new machine, with its hardware and thread settings.
+
+Prepare one combined research manuscript and its supporting artifact. The
+precision results now form part of `main_technical_report.pdf`; the earlier
+focused draft is a working note. The default build produces the combined
+paper. The two-manuscript records and overlap wording below describe the
+historical 22 October packages, not the current submission plan.
+
+For journal positioning, see [JOURNAL_PLAN.md](JOURNAL_PLAN.md). The named
+preprints in this directory are not anonymous TMLR submissions. A separate
+copy must follow TMLR's current format and anonymity requirements, including
+supplementary artifacts. JOSS and JMLR MLOSS require an OSI-approved engine
+license; the custom SSD-RWKV Engine License 1.0 does not qualify. JOSS also
+requires adequate public development history, research-impact evidence, an
+AI-usage disclosure and a software-focused article. Manuscript CC BY 4.0
+does not relicense the software. The 12 November experiments and later
+editorial revisions are absent from the historical packages described
+below. See [the venue review](REVIEW_AND_BRAINSTORM.md).
+
 ## Prepared records
 
 The packages listed below were prepared on 22 October 2026. They predate the

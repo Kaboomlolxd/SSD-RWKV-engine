@@ -1,0 +1,216 @@
+{
+  "passed": true,
+  "token_ids": [
+    22590,
+    56778,
+    64482,
+    21286,
+    22590
+  ],
+  "exact_token_and_reader_work_match": true,
+  "per_run": [
+    {
+      "replicate": 0,
+      "mode": "buffered",
+      "seconds": 40.66960109997308,
+      "first_token_s": 13.610019699961413,
+      "idle_seconds": 3.000875999976415,
+      "idle_disk_bytes": 274432,
+      "disk_bytes": 20022784,
+      "disk_ops": 439,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 0.0010204063527529655,
+      "sha256": "fda942f9148238d2c251f7caca53d5fc3e6bd50a6192d3d679d3035dd92a4f63",
+      "log_sha256": "bd5d8f5d7a2a880b67dd087ff7b2e74334f58386fcfafd9f61990d51d8ce2369"
+    },
+    {
+      "replicate": 0,
+      "mode": "direct",
+      "seconds": 38.09515900001861,
+      "first_token_s": 12.775991500006057,
+      "idle_seconds": 3.002139399992302,
+      "idle_disk_bytes": 65536,
+      "disk_bytes": 19623803904,
+      "disk_ops": 19032,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 1.0000734247954752,
+      "sha256": "a5fca921d9631d9e0f0d707cdf937b1e37a98b7930a896cc854ee83fe8ed8b46",
+      "log_sha256": "e60aed3c16e04a45572b4f57c5cdcb7a2041b5c96ec0d22da50cb0634442060c"
+    },
+    {
+      "replicate": 1,
+      "mode": "direct",
+      "seconds": 39.04518159996951,
+      "first_token_s": 13.399145699979272,
+      "idle_seconds": 3.0008852999890223,
+      "idle_disk_bytes": 0,
+      "disk_bytes": 19623691776,
+      "disk_ops": 19017,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 1.0000677104990257,
+      "sha256": "0cc2dbb3c7696cc0f85be0b64ba93f995f2f064eb81c3f8b03a80ed4e59f2da3",
+      "log_sha256": "c204bcf24c19e790bf7644b06599fde2959a967cc63fca2becd81b3c239d17ac"
+    },
+    {
+      "replicate": 1,
+      "mode": "buffered",
+      "seconds": 32.42597989999922,
+      "first_token_s": 9.452486100024544,
+      "idle_seconds": 3.0007606000290252,
+      "idle_disk_bytes": 102400,
+      "disk_bytes": 2531328,
+      "disk_ops": 80,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 0.00012900219929963078,
+      "sha256": "3b7908d6f260ae5a1e87246a9f3d7a7378042db122f7680f08f82814fb0aef3a",
+      "log_sha256": "1f895765c5a39f48324db4ec14c11b4360e6e4e73cb7fa971b4c88252ca7de90"
+    },
+    {
+      "replicate": 2,
+      "mode": "buffered",
+      "seconds": 33.70106349996058,
+      "first_token_s": 9.893365799973253,
+      "idle_seconds": 3.0005812000017613,
+      "idle_disk_bytes": 135168,
+      "disk_bytes": 7897088,
+      "disk_ops": 156,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 0.0004024534631871976,
+      "sha256": "48a325f15bc42651d06f461e7ae71026929d4d08c122bd203f32c3ed751df638",
+      "log_sha256": "aa8602b50781ef6056c22c08d16c37588d25da0494d7ea9b7de816252b91f611"
+    },
+    {
+      "replicate": 2,
+      "mode": "direct",
+      "seconds": 37.340203600004315,
+      "first_token_s": 11.172991700004786,
+      "idle_seconds": 3.0007157000363804,
+      "idle_disk_bytes": 2185216,
+      "disk_bytes": 19659593728,
+      "disk_ops": 19826,
+      "reads": {
+        "calls": 4800,
+        "requested_bytes": 19622363136,
+        "returned_bytes": 19622363136,
+        "delivered_bytes": 19621773312
+      },
+      "logical_provider_bytes": 19621773312,
+      "disk_to_reader_ratio": 1.0018973551626764,
+      "sha256": "910b8efa1eb32c9e93f489bf6a557c726dd045c742a9f77488cc1fae4525518d",
+      "log_sha256": "4f0cecb74000c3795137e3436e8e202b2e0e50955f421ac4649564ba652a64c3"
+    }
+  ],
+  "pairs": [
+    {
+      "replicate": 0,
+      "direct_over_buffered_wall": 0.9366986144362215,
+      "direct_minus_buffered_device_bytes": 19603781120
+    },
+    {
+      "replicate": 1,
+      "direct_over_buffered_wall": 1.204132665238914,
+      "direct_minus_buffered_device_bytes": 19621160448
+    },
+    {
+      "replicate": 2,
+      "direct_over_buffered_wall": 1.1079829454060994,
+      "direct_minus_buffered_device_bytes": 19651696640
+    }
+  ],
+  "summary": {
+    "buffered": {
+      "seconds": {
+        "median": 33.70106349996058,
+        "min": 32.42597989999922,
+        "max": 40.66960109997308
+      },
+      "first_token_s": {
+        "median": 9.893365799973253,
+        "min": 9.452486100024544,
+        "max": 13.610019699961413
+      },
+      "idle_disk_bytes": {
+        "median": 135168,
+        "min": 102400,
+        "max": 274432
+      },
+      "disk_bytes": {
+        "median": 7897088,
+        "min": 2531328,
+        "max": 20022784
+      },
+      "disk_ops": {
+        "median": 156,
+        "min": 80,
+        "max": 439
+      },
+      "disk_to_reader_ratio": {
+        "median": 0.0004024534631871976,
+        "min": 0.00012900219929963078,
+        "max": 0.0010204063527529655
+      }
+    },
+    "direct": {
+      "seconds": {
+        "median": 38.09515900001861,
+        "min": 37.340203600004315,
+        "max": 39.04518159996951
+      },
+      "first_token_s": {
+        "median": 12.775991500006057,
+        "min": 11.172991700004786,
+        "max": 13.399145699979272
+      },
+      "idle_disk_bytes": {
+        "median": 65536,
+        "min": 0,
+        "max": 2185216
+      },
+      "disk_bytes": {
+        "median": 19623803904,
+        "min": 19623691776,
+        "max": 19659593728
+      },
+      "disk_ops": {
+        "median": 19032,
+        "min": 19017,
+        "max": 19826
+      },
+      "disk_to_reader_ratio": {
+        "median": 1.0000734247954752,
+        "min": 1.0000677104990257,
+        "max": 1.0018973551626764
+      }
+    }
+  }
+}
