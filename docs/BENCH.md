@@ -4,7 +4,10 @@
 > [`../bench/README.md`](../bench/README.md). Current interpretation and latest
 > results live in [`PROJECT_STATUS.md`](PROJECT_STATUS.md).
 
-**Active:** only three scripts in [`../bench/`](../bench/). Archived benches live in [`../archive/bench/`](../archive/bench/) (codec matrices, Trinity microbenches, legacy scenarios).
+See the [active benchmark catalog](../bench/README.md) and the
+[Albatross CUDA streaming runbook](../bench/README.md#profile-albatross-cuda-streaming)
+for current commands. Historical codec matrices, Trinity microbenchmarks,
+and legacy scenarios live in [`../archive/bench/`](../archive/bench/).
 
 > **Release baseline (July 2026):** the historical `trinity_lut2_*` and
 > shadow-pack payloads were removed because they fail real-model generation-quality

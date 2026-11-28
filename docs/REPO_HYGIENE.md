@@ -16,6 +16,9 @@ tool allows it.
   development workspace keeps one `.pth` each for 0.01B, 0.1B, and 2.9B.
 - `simulations/`, `research/`, `storage_bench/`: research code, separate from
   production inference code.
+- `backends/albatross_ref/`: ignored external checkout for the
+  [Albatross CUDA adapter](BACKENDS.md#nvidia-albatross). The engine bridge and
+  revision-pinned Colab notebook are tracked in the main repository.
 
 ## Generated directories
 

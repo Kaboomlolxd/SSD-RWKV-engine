@@ -13,33 +13,46 @@ the model format, device, pack codec, and quality gate listed below.
 | `chatrwkv` | CPU PyTorch | yes | yes, including F tiers | RWKV-7 reference and compatibility path |
 | `chatrwkv` | Intel XPU | experimental | RWKV-7 pack path | Local Arc 140V resident BF16 smoke passed; hardware-gated |
 | `synthetic` | CPU | yes | yes | Deterministic CI/golden backend |
-| `albatross` | CUDA | yes, through the pack provider | yes, layer-wise | Built-in bridge to the external `faster3a_2607` CUDA kernels |
+| `albatross` | NVIDIA CUDA | experimental | experimental, layer-wise | Built-in bridge to the external `faster3a_2607` CUDA kernels |
 | `rwkv-fla`, `rwkv_lightning`, `web-rwkv` | external | n/a | n/a | Integration references/proxies |
 
-CUDA, GDS, MPS, and Albatross remain hardware-gated. Intel XPU has a local
-Arc 140V RWKV-7 BF16 smoke, but it is still experimental and is not a release
-qualification. See [`ACCELERATORS.md`](ACCELERATORS.md) for the exact scope
-and the distinction between resident GPU decode and SSD streaming. The built-in
-Albatross bridge loads the external `faster3a_2607` CUDA kernels and executes
-each RWKV-7 block using weights supplied by the engine's pack provider. It
-keeps the embedding, output head, and recurrent state on the GPU. Prefill
-processes up to 128 tokens per layer sweep. Decode sweeps the pack for each
-emitted token. A CUDA-enabled PyTorch build and a matching CUDA compiler are
-required to build the extensions on first use.
+See [accelerator status](ACCELERATORS.md) for hardware coverage and validation.
+
+## NVIDIA Albatross
+
+The built-in adapter loads the external `faster3a_2607` CUDA kernels and runs
+ordinary RWKV-7 blocks supplied by `ManifestWeightProvider`. The embedding,
+output head, and recurrent state stay on the GPU. In streaming mode, each
+prefill chunk of up to 128 tokens makes one layer sweep and decode makes one
+sweep per emitted token. The provider reads through host memory and transfers
+weights to CUDA. GPUDirect Storage is a separate milestone. Use a raw,
+layer-grouped RWKV-7 pack for the first run. DeepEmbed requires the
+appropriate ChatRWKV reference path.
+
+On an NVIDIA host, use a CUDA-enabled PyTorch build, a compatible CUDA
+toolkit with `nvcc`, a host C++ compiler, and Ninja. The CUDA extensions
+compile on first use. Clone the [pinned Albatross revision](https://github.com/BlinkDL/Albatross/tree/545dd1870ea6cf424d7f7d4da16b7f87491405db)
+from the SSD-RWKV root or checkout that revision in an existing clone.
 
 ```powershell
 git clone https://github.com/BlinkDL/Albatross.git backends/albatross_ref
 git -C backends/albatross_ref checkout 545dd1870ea6cf424d7f7d4da16b7f87491405db
 $env:ALBATROSS_VARIANT = 'faster3a_2607'
+$env:RWKV_CACHE_FORMAT = 'none'
 python -m app.cli --model C:\path\to\runtime_pack --backend albatross `
-  --mode streaming --device cuda --strategy 'cuda fp16' --decode-disk-cache 0
+  --mode streaming --device cuda --strategy 'cuda fp16' `
+  --io-backend pread --decode-disk-cache 0 `
+  --prompt 'The weather today is' --max-tokens 4
 ```
 
 Set `ALBATROSS_ROOT` when the external checkout lives elsewhere. The bridge
 uses FP16 activations and selects FP16 WKV state on compute capability 8.0 or
-newer. Older GPUs attempt the FP32-state route. Set `ALBATROSS_WKV_MODE` to
-`fp16` or `fp32io16` to choose explicitly. Third-party layer adapters can
-still be selected through `ALBATROSS_VARIANT`.
+newer. Older GPUs such as the T4 attempt the FP32-state route with FP16
+activations. Set `ALBATROSS_WKV_MODE` to `fp16` or `fp32io16` to choose
+explicitly. `ALBATROSS_VARIANT` also accepts a third-party layer adapter
+module. The default setup uses the built-in adapter and the upstream
+checkout's RWKV vocabulary. The source checkpoint is only needed to create
+the pack or run the optional upstream resident comparison.
 
 ### Albatross Colab diagnostics
 
@@ -48,14 +61,23 @@ Select an NVIDIA runtime and run all cells. A CUDA smoke test verifies that
 the adapter generates with finite logits and reads from the pack provider.
 The full run then reports warm and best-effort cold pack prefill and decode,
 tokens per second, CUDA memory, storage reads, kernel and transfer attribution,
-and an HTTP trace. The upstream resident comparison uses the same checkpoint
-and WKV mode. Set `MODEL_SIZE` to `2.9B` in the notebook for the larger pack.
+and an HTTP trace. The optional upstream resident comparison follows the
+streaming test and uses the same checkpoint and WKV mode. Start with the
+default `MODEL_SIZE = "0.1B"`. Set it to `"2.9B"` for a larger run with about
+12 GB of local disk space for the checkpoint and pack together.
 
-Warm runs can read from Linux's page cache. The cold run advises eviction for
-the pack files and records Linux process storage-read bytes to show whether
-the subsequent read reached backing storage. Generated reports, compiler logs,
-and Perfetto traces go in the ZIP. Set `HF_TOKEN` in Colab Secrets with write
-access to upload the report and ZIP to a private dataset.
+Warm runs can read from Linux's page cache. The cold run advises eviction
+before each unprofiled request and records process storage-read bytes to
+check for reads from backing storage. Later sweeps in the same request can
+reuse OS-cached pages. Read the [benchmark reporting guide](../bench/README.md#profile-albatross-cuda-streaming)
+when interpreting these counters and timings.
+
+Colab generates a Markdown report and a ZIP with JSON measurements, compiler
+logs, and Perfetto traces. To upload them, add a write-enabled `HF_TOKEN` in
+Colab Secrets and grant the notebook access. The default destination is
+`<your-hf-username>/ssd-rwkv-albatross-profiles`. The notebook checks the
+dataset's privacy before uploading and prints the run link. The runtime also
+provides a ZIP download.
 
 ## Default selection
 

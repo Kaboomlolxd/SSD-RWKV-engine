@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Experimental Albatross CUDA streaming:** the built-in `faster3a_2607`
+  bridge runs RWKV-7 blocks from the pack provider with chunked prefill and
+  per-token layer sweeps. The [Colab workflow](docs/BACKENDS.md#albatross-colab-diagnostics)
+  runs the streaming smoke before profiling warm and cold starts. NVIDIA
+  parity and throughput qualification are pending.
 - **CPU decode cleanup:** grouped-U8 decode now gathers complete codebook
   groups with NumPy instead of dispatching once per group (**5.05×** on the
   current 4.2M-element A/B probe); fixed-nibble U4 unpacking also avoids

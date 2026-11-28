@@ -135,11 +135,11 @@ measurements, and new quantization codecs without measured quality evidence.
 | **F1–F4 vs F5 gap** | **Closed for the native rwkv.cpp gate** — the current 0.1B and 2.9B cold/warm acceptance matrices meet the requested ratios and memory budgets. The older ChatRWKV/Python-dispatch figures in this historical table remain useful for explaining why the native layer-local path was required. |
 | M2.5 prefix state cache | **Done** |
 | Low-RAM / 200B thesis path | **Partial** — `--ram-budget-gb`, partial hot3, and byte LRU are shipped; small-model over-throttling was fixed. Large-model/200B qualification remains open. |
-| **M6 GPU compute** (Albatross / FLUTE CUDA / rwkv_lightning) | **Not started** — **next major track** |
+| **M6 GPU compute** (Albatross / FLUTE CUDA / rwkv_lightning) | Built-in Albatross layer adapter implemented on 28 November. NVIDIA validation pending |
 | **rwkvcpp phase 1** (resident ggml CPU) | **Done** — DLL wired, `bench_backend_compare.py`, ~59 tok/s 0.1B resident |
 | **rwkvcpp streaming (M5)** | **Done for the native layer ABI** — bounded layer plan, dense/grouped-U8 uploads, chunked prefill, provider scheduling, reusable scratch, optional fixed upload slots, and F-tier metrics are implemented; longer 2.9B quality certification remains open. |
 | **M6a-M6c + sharded pack** (multi-SSD) | 7B+ packs on multi-socket with NVMe bifurcation | M6-class future |
-| **M6b GPU↔SSD** (GDS / DeepNVMe patterns, layer swapper) | **Research** — |
+| **M6c storage overlap** (GDS / DeepNVMe patterns, layer swapper) | Research |
 | Intel iGPU / XPU Trinity decode | **Experimental** — `RWKV_TRINITY_DECODE_DEVICE=xpu` |
 | M7 HTTP serve | **Done** — bounded spawned workers, state envelopes, cancellation, restart, and aggregated metrics |
 | Bench profiles (quick / default / full) | **Done** — `bench/_bench_profiles.py` (with `FULL` constant fix) |
@@ -210,9 +210,9 @@ See [`CHANGELOG.md`](../CHANGELOG.md) for full history.
 
 | Sub-track | Goal | Status |
 |-----------|------|--------|
-| **M6a** | CUDA resident forward — Albatross / rwkv_lightning / ChatRWKV GPU | Not started |
+| **M6a** | CUDA forward through the built-in Albatross `faster3a_2607` bridge, with SSD pack streaming and a resident reference | Implemented. [NVIDIA smoke, parity, and timing pending](BACKENDS.md#albatross-colab-diagnostics) |
 | **M6b** | **FLUTE fused LUT2 GEMM on GPU** — no full bf16 `W` in VRAM | Not started |
-| **M6c** | **GPU layer streaming from SSD** — ZeRO-Inference pattern; overlap fetch L+1 while compute L | Research — DeepNVMe GDS + pinned H2D |
+| **M6c** | Overlap fetch L+1 with GPU compute L | Research. The baseline Albatross provider path stages through host memory |
 | **M6d** | Intel iGPU / XPU Trinity decode (`RWKV_TRINITY_XPU_*`) | Experimental dev only |
 | **M6e** | CUDA graphs / single native forward when layers promoted to VRAM | After M6a |
 

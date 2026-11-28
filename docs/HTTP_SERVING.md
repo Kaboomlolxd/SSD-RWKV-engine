@@ -73,6 +73,25 @@ generation latency, cancellations, failures, worker health, and per-worker
 RSS. Generation responses also include structured engine metrics when the
 backend produces them.
 
+## Profile the Albatross loopback path
+
+After the [CUDA streaming smoke](BACKENDS.md#albatross-colab-diagnostics)
+passes, use the Colab notebook or run this from a configured NVIDIA host.
+The profiler starts an in-process loopback service and marks HTTP handling,
+engine generation, provider activity, and CUDA events.
+
+```bash
+mkdir -p tmp
+python bench/profile_system.py --pack ./rwkv7-cuda.pack \
+  --backend albatross --device cuda --strategy 'cuda fp16' \
+  --mode streaming --io-backend pread --tokens 4 \
+  --report tmp/albatross-http.json --timeline tmp/albatross-http.trace.json
+```
+
+The loopback run covers one engine. Multi-worker CUDA serving and portable
+state snapshots remain outside its validation scope.
+[Understand the profiler timings](../bench/README.md#profile-an-existing-pack).
+
 Bind the service to localhost or a protected private network. TLS, external
 rate limiting, and multi-host deployment are intentionally outside this local
 serving surface.

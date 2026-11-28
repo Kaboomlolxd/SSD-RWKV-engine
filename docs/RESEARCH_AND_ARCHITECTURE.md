@@ -12,7 +12,8 @@ lower latency, lower memory use, or better pack quality.
 - F1-F5 residency policies, provider caching, asynchronous reads, and state
   parking.
 - Trinity and grouped-U8 pack codecs with explicit quality and size gates.
-- Native `rwkv.cpp`, ChatRWKV reference, and external Albatross parity work.
+- Native `rwkv.cpp`, ChatRWKV reference, and the built-in Albatross bridge
+  with an upstream CUDA resident parity workflow.
 
 Research utilities are not production features merely because they exist.
 Promotion requires deterministic CPU tests, a documented artifact contract,
@@ -20,10 +21,10 @@ measured end-to-end results, and parity against a trusted RWKV reference.
 
 ## Hardware boundary
 
-The local release gate is CPU-only. CUDA, GDS, physical multi-SSD scaling, and
-Albatross execution require separate hardware qualification. Synthetic tests
-can validate interfaces and failure behavior, but they cannot certify GPU
-correctness or throughput.
+The local release gate is CPU-only. Albatross interface tests cover the
+adapter's block and state handoff. CUDA correctness, parity, throughput
+and VRAM need an NVIDIA run. GDS and physical multi-SSD scaling also need
+their own hardware evidence. [Albatross profiling procedure](BACKENDS.md#albatross-colab-diagnostics).
 
 ## Verification
 

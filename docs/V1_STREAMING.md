@@ -4,6 +4,10 @@
 
 ChatRWKV RWKV-7 keeps weights in a flat dict `model.z`. Streaming reads middle block tensors from `weights.bin` each token (or retains a bounded LRU in `z`).
 
+The NVIDIA Albatross backend shares the pack provider. Its built-in
+`faster3a_2607` bridge runs one supplied block at a time on CUDA.
+[Albatross streaming setup](BACKENDS.md#nvidia-albatross).
+
 ## Code map
 
 | Piece | Location |

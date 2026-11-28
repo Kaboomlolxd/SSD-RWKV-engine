@@ -9,7 +9,7 @@ For the full architecture/path matrix, working-tree risks, and production
 readiness decision, see [`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md). This file
 remains the shorter recommendation page.
 
-Updated: 2026-11-26
+Updated: 2026-11-28
 
 ## Local development setup
 
@@ -211,8 +211,24 @@ The spread is expected on these very short CPU runs.
 | Archived non-RWKV adapters | Retained as research fixtures only; excluded from the maintained engine, CLI, HTTP, and F-tier product contract | `rwkv_ssd/backends/sequence.py`, archived backend modules |
 | HTTP process workers | Bounded spawned pool, session routing/state envelopes, cancellation/restart/metrics contract covered by synthetic integration tests | `app/worker_pool.py`, `tests/test_worker_pool.py`, `tests/test_serve.py` |
 | Intel XPU | Experimental RWKV-7 dense BF16 compute and pack path; not release-qualified | Intel Arc 140V, `torch 2.13.0+xpu`; see below |
-| CUDA/GDS | Roadmap/research only | `docs/ACCELERATORS.md`, `docs/SSD_EXPLOITATION.md` |
+| NVIDIA CUDA / Albatross | Experimental built-in `faster3a_2607` pack adapter. NVIDIA parity and throughput are pending | [Backend setup](BACKENDS.md#nvidia-albatross), [benchmark procedure](../bench/README.md#profile-albatross-cuda-streaming) |
+| GPUDirect Storage | Research. The current Albatross provider path stages through host memory | [SSD streaming frontier](SSD_STREAMING_FRONTIER.md#linuxnvidia-only-validation) |
 | rwkv.cpp | Supported CPU backend; grouped-U8 native path is CPU-only and quality-qualified per pack | `docs/BACKENDS.md` |
+
+## NVIDIA Albatross status
+
+The engine uses the upstream `faster3a_2607` kernels to run ordinary RWKV-7 on
+CUDA with per-block weights supplied through the pack provider. The Colab
+workflow starts with CUDA generation and checks pack reads and finite logits.
+It then profiles warm and cold starts on the 0.1B or 2.9B checkpoint, with an
+optional same-checkpoint resident comparison.
+
+On 28 November, all 16 focused tests passed. A CPU run on Linux confirmed
+that advisory eviction could produce backing-storage reads while preserving
+greedy IDs. The default Python suite reported 603 passed and 12 skipped, with
+two pre-existing failures in the CLI prompt-file smoke and the mixed-codec
+layer fixture. The CUDA kernels, numerical parity, throughput, and VRAM use
+still need an NVIDIA run. [Run the Colab diagnostics](BACKENDS.md#albatross-colab-diagnostics).
 
 ## XPU status
 
@@ -277,6 +293,7 @@ evidence, not as the current Arc compute result. Full JSON evidence is in
 |---|---|
 | Run the application | `python -m app.cli --help` |
 | CPU/RWKV real-model throughput | `bench/bench_f1_f3.py` or `bench/bench_throughput.py` |
+| Experimental NVIDIA CUDA stream profiling | [Albatross Colab and Linux commands](../bench/README.md#profile-albatross-cuda-streaming) |
 | RAM/F-tier frontier | `bench/bench_io_ceiling.py` |
 | Streaming/storage matrix | `bench/bench_streaming_matrix.py` |
 | Synthetic regression | `bench/bench_generate.py` |
@@ -293,7 +310,8 @@ reporting rules. See [`README.md`](README.md) for the documentation map.
 2. Continue reducing the CPU grouped-U8 GEMV/state-update floor and profile
    the vocabulary head separately; native rwkv.cpp is ~2.62 tok/s warm at its
    best measured thread count and still far from 15 tok/s.
-3. Keep CUDA/XPU hardware-gated work separate from the CPU release path.
+3. Run the NVIDIA CUDA smoke and verify warm/cold throughput, kernel/copy
+   traces, and output parity with the same resident checkpoint.
 4. Treat the old all-LUT2 2.9B pack as an archived reproduction artifact; new
    native-safe packs should use the grouped-U8 matrix policy.
 5. Move only clearly stale scripts/results into `archive/` after references

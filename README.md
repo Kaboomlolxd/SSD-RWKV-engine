@@ -1,6 +1,9 @@
 # SSD-RWKV
 
-A CPU inference engine for packed RWKV language models. It loads model weights through a bounded provider while keeping recurrent state in memory.
+A CPU-first inference engine for packed RWKV language models. It streams model
+weights through a bounded provider while keeping recurrent state in memory.
+The experimental Albatross backend runs ordinary RWKV-7 on NVIDIA CUDA with
+weights streamed from a runtime pack.
 
 ## Try it
 
@@ -13,6 +16,14 @@ python -m app.cli --model demo_pack --backend synthetic --mode resident --prompt
 ```
 
 For a real checkpoint, see the [model import guide](docs/MODEL_IMPORT.md). Check available CPU backends with `rwkv-ssd doctor`.
+
+## NVIDIA CUDA streaming
+
+Start with the 0.1B CUDA smoke test, then select
+`MODEL_SIZE = "2.9B"` to measure a larger SSD workload. The notebook reports
+warm and cold-start timings, GPU memory, storage reads, and kernel traces.
+CUDA parity and throughput still need an NVIDIA run.
+[Open the Colab notebook](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb) or follow the [local setup](docs/BACKENDS.md#nvidia-albatross).
 
 ## Papers
 
@@ -27,7 +38,6 @@ These reports are not peer reviewed. Their measurements concern specific RWKV-7 
 - [Backend setup](docs/BACKENDS.md)
 - [Benchmarking](bench/README.md)
 - [Experimental accelerator setup](docs/ACCELERATORS.md)
-- [Albatross CUDA inference from SSD in Colab](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb)
 - [Reproduction guide](papers/research_2026/REPRODUCE.md)
 
 ## License

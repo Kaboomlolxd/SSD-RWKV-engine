@@ -153,6 +153,15 @@ python bench/bench_backend_compare.py --max-tokens 16 --samples 3 --threads 8 `
   --json-out bench/results/chatrwkv_vs_rwkvcpp_0.1b.json
 ```
 
+## Albatross streaming baseline
+
+For the first NVIDIA measurements, use a raw layer-grouped RWKV-7 pack with
+the built-in adapter, `--mode streaming`, and `--io-backend pread`. The
+profiler uses `cache_format=none`, disables decoded disk caching and
+prefetch, and records logical provider bytes and CUDA allocator counters.
+Keep the CPU F-tier measurements with their original backend and pack.
+[Albatross CUDA benchmark commands](../bench/README.md#profile-albatross-cuda-streaming).
+
 ## Historical notes (0.1B prefetch bugs — fixed)
 
 * **F-1:** no-cache path issued `prefetch_ahead` unconditionally → skip when `stream_layer_cache=False`.

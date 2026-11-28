@@ -168,6 +168,16 @@ raw mmap remains the hot-path default. No additional safe CPU optimization was
 promoted after these A/B measurements; the remaining work is qualification and
 hardware-gated acceleration.
 
+## NVIDIA Albatross follow-up (2026-11-28)
+
+The built-in `faster3a_2607` bridge now connects upstream CUDA kernels to the
+pack provider. The adapter runs each supplied block and retains global
+weights and recurrent state on CUDA. The Colab notebook starts with a pack
+streaming smoke and follows it with warm and cold baselines, storage
+accounting, and CUDA tracing. Focused CPU regressions passed. An NVIDIA run
+is still required to qualify execution, parity, throughput, and VRAM use.
+[Albatross setup and Colab procedure](BACKENDS.md#nvidia-albatross).
+
 ## Scope and environment
 
 The original evaluation was performed against a heavily dirty worktree. The
@@ -186,7 +196,7 @@ Observed environment:
 | CUDA / XPU / MPS | Unavailable in this environment |
 | ChatRWKV | Available through the pinned ChatRWKV submodule |
 | rwkv.cpp | DLL available at backends\rwkvcpp_ref\build\bin\librwkv.dll |
-| Albatross | Unavailable and not wired into this environment |
+| Albatross | Outside the original CPU run |
 | madvise / posix_fadvise / io_uring | Unavailable |
 
 This is meaningful CPU coverage, but it is not a hardware certification for GPU or accelerator paths.
@@ -283,6 +293,10 @@ The corresponding bench/results/rwkvcpp-quality-lut2-symmetric-g64.json artifact
 
 ## Backend and storage assessment
 
+This table records the original evaluation. See the
+[November Albatross follow-up](#nvidia-albatross-follow-up-2026-11-28)
+for the current CUDA adapter status.
+
 | Backend or mode | Verified result | Production assessment |
 |---|---|---|
 | ChatRWKV + raw/FP16 grouped packs | Real 0.1B inference works; grouped FP16 has exact resident parity in the tested case | Best current reference path; limited CPU/0.1B evidence only |
@@ -294,7 +308,7 @@ The corresponding bench/results/rwkvcpp-quality-lut2-symmetric-g64.json artifact
 | Mamba2 pack backend | Common generation/streaming/state/sampling/cancellation/metrics contract and qualified layer-stationary batch path pass self-reference tests | CPU/reference surface; broader checkpoint and performance qualification remains open |
 | Transformer/Llama pack backend | Common generation/streaming/KV-state/sampling/cancellation/metrics contract and qualified equal-length batch path pass self-reference tests | CPU/reference surface; model-format coverage remains capability-gated |
 | CUDA / XPU / MPS | Not available for this evaluation | No production claim can be made |
-| Albatross | Not available and not wired | Experimental/unavailable |
+| Albatross | Outside the original CPU evaluation | See the [November follow-up](#nvidia-albatross-follow-up-2026-11-28) |
 
 The engine has a reasonably rich storage strategy surface: resident weights, partial residency, strict SSD streaming, bounded/fused provider caching, mmap/read-style I/O, prefetch, and state parking/caching. The important remaining issue is not feature count; it is proving the same model quality and operational behavior across every advertised combination.
 

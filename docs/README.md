@@ -10,7 +10,7 @@ full remediation record is [`ENGINE_EVALUATION_REPORT.md`](ENGINE_EVALUATION_REP
 
 | Question | Document |
 |---|---|
- | What should I use now? | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) |
+| What should I use now? | [`PROJECT_STATUS.md`](PROJECT_STATUS.md) |
 | How do I import and prepare a model? | [`MODEL_IMPORT.md`](MODEL_IMPORT.md) |
 | Which local checkpoint should I use and how do I avoid disk caches? | [Local development with one pack](MODEL_IMPORT.md#local-development-with-one-pack) |
 | What is implemented, tested, and production-fit by path? | [`REPOSITORY_AUDIT.md`](REPOSITORY_AUDIT.md) |
@@ -20,6 +20,7 @@ full remediation record is [`ENGINE_EVALUATION_REPORT.md`](ENGINE_EVALUATION_REP
 | How do I run a benchmark? | [`../bench/README.md`](../bench/README.md) |
 | How should results be reported? | [`../bench/RESULTS.md`](../bench/RESULTS.md) |
 | Is a GPU/accelerator supported? | [`ACCELERATORS.md`](ACCELERATORS.md) |
+| How do I run RWKV-7 on NVIDIA CUDA with SSD-backed weights? | [Albatross setup](BACKENDS.md#nvidia-albatross) and [CUDA streaming benchmarks](../bench/README.md#profile-albatross-cuda-streaming) |
 | What bugs were fixed? | [`BASELINE_BUGS.md`](BASELINE_BUGS.md) and [`../CHANGELOG.md`](../CHANGELOG.md) |
 | What remains open? | [`GOALS_AND_MILESTONES.md`](GOALS_AND_MILESTONES.md) and [`IDEAS.md`](IDEAS.md) |
 | What SSD deployment ideas are active? | [`SSD_EXPLOITATION.md`](SSD_EXPLOITATION.md), [`SSD_HEALTH.md`](SSD_HEALTH.md), and [`OPPORTUNITY_ATLAS.md`](OPPORTUNITY_ATLAS.md) |

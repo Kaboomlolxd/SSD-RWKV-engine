@@ -292,7 +292,7 @@ forces pins.
 | F2-fix | F2 prefetch blocks main thread | **Closed (June 29, F-2).** `begin_layer` and `prefetch_entries` now check `fut.done()` and only call `fut.result()` when the worker is already done. Otherwise the future is abandoned and the main thread falls through to the disk-read path. F2 should now match F1 (6.9 tok/s) on 0.1B. | **done** |
 | F3-fix | F2 provider cache too small (hardcoded 2) | **Closed (June 29, F-3).** Five sites in `throughput_defaults.py` hardcoded `max_provider_cache_layers=2`. On a 12-layer model a 2-layer LRU has a 16.7% hit rate and the management overhead exceeds the savings. Fixed by leaving the value at `0` so the `resolve_max_provider_cache_layers` resolver picks the right value (full cache for n>=8 decoupled). F2 went from 4.3-7.7 tok/s to 6.5-8.3 tok/s; F2 is now a valid Pareto point at low RAM, beating F1. | **done** |
 | G | Bridge breakdown on F1-F4 | Still open — with bridge at 0% (post-fix F-1) the per-layer Python timer is less urgent; the bridge was mostly Python dispatch. CUDA graphs (M6e) is the right tool. | **deferred** |
-| H | M6 GPU track | F5 ceiling on CPU is ~7-9 tok/s. Real tok/s is on GPU: M6a (Albatross / rwkv_lightning) → M6b (FLUTE fused LUT2 GEMM) → M6c (GDS layer swapper). See and. | **open** |
+| H | M6 GPU track | The historical F5 CPU ceiling motivated the CUDA work. The current Albatross bridge is implemented and [awaits NVIDIA measurements](BACKENDS.md#albatross-colab-diagnostics). FLUTE and storage overlap remain research milestones. | **hardware qualification open** |
 
 ## What about the `fb` path? (fixed)
 

@@ -245,15 +245,17 @@ Measure what you control. Report **per-layer** and **per-token** breakdowns, not
 
 | Sub | Item | Acceptance |
 |-----|------|------------|
-| **M6a** | CUDA resident forward — **Albatross `faster3a_2605`**, **rwkv_lightning**, or ChatRWKV CUDA | Greedy parity with CPU resident; record GPU tok/s |
+| **M6a** | Dense CUDA execution. The built-in Albatross `faster3a_2607` adapter streams RWKV-7 from the pack provider, with an upstream resident comparison in Colab | Verify CUDA execution and pack reads, check same-checkpoint greedy parity, and record prefill, decode throughput, and VRAM |
 | **M6b** | **FLUTE-style fused LUT2 GEMM on GPU** — dequant+matmul without full bf16 `W` in VRAM | Match CPU fused numerics within tolerance; ≥2× vs dequant→GEMM on GPU |
-| **M6c** | **GPU layer streaming from SSD** — ZeRO-Inference / DeepNVMe pattern | Overlap layer *k+1* fetch (GDS or aio→pinned→H2D) with layer *k* compute; metrics show overlap |
+| **M6c** | Overlap storage reads and CUDA compute on the existing layer-streaming path | Measure layer *k+1* fetch (GDS or async host staging and H2D) overlapping layer *k* compute |
 | **M6d** | Intel **iGPU / XPU** Trinity LUT decode (dev only) | Document vs CPU gather on same layer; not production bar |
 | **M6e** | CUDA graph or single native forward when all layers in VRAM | After promote / full VRAM resident |
 
 **DeepNVMe-inspired (M6c):** Linux libaio or **NVIDIA GDS** (`gds_handle`) for NVMe→VRAM DMA; pinned buffer pool; queue-depth tuning (`ds_nvme_tune` analogue). See DNV-10, DNV-1, DNV-2.
 
 **Borrow path:** Wrap **rwkv_lightning** if it ships CUDA batch + state cache + HTTP without forking.
+
+[Run the current Albatross validation](BACKENDS.md#albatross-colab-diagnostics).
 
 **Exit:** GPU tok/s measured on same checkpoint as CPU F5/F6; streaming-from-SSD path documented with read/h2d/compute breakdown.
 

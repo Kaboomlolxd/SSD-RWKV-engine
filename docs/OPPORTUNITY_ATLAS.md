@@ -44,7 +44,7 @@ relative 1–5 inputs. It ranks experiments, not roadmap commitments.
 | 9 | Real weight-stationary multi-session batching | 5 | 3 | 4 | 3.8 | **CPU-tested ChatRWKV and rwkv.cpp implementations**; broader qualification open | backend batch/state API | parity, sweeps/session and tok/s |
 | 10 | Topology-aware sharding | 5 | 2 | 4 | 2.5 | placement prototype; hardware-gated | diagnostic/placement plan | capped two-tier emulation, then physical NUMA/PCIe/multi-SSD |
 | 11 | CUDA fused packed-block execution | 5 | 2 | 5 | 2.0 | open, Linux/NVIDIA-gated; LUT2 reserved | CUDA provider/kernel ABI | parity and kernel throughput vs decode→GEMM |
-| 12 | GPU read/decode/H2D/compute pipeline | 5 | 2 | 5 | 2.0 | staging foundation; hardware-gated | GPU swapper/provider events | median/p95 stages, VRAM/RSS, GDS vs pinned bounce |
+| 12 | GPU read/decode/H2D/compute pipeline | 5 | 2 | 5 | 2.0 | built-in Albatross dense CUDA streaming baseline. Overlap and NVIDIA measurements pending | GPU swapper/provider events | median/p95 stages, VRAM/RSS, GDS vs pinned host staging |
 
 The first hardware-independent implementation slice deliberately does not edit
 LUT2 codecs or kernels.
@@ -152,7 +152,7 @@ metadata. These are Windows CPU/filesystem numbers, not a production p95 claim.
 | Quantization/quality | activation scaling, mixed-bit allocation, residuals, paired layers, transforms, precision overlays, certificates | recurrent error makes this evidence-gated; sequence/state gates are mandatory |
 | Pack/storage | content store, COW overlays, cold compression, topology maps, recovery shards, remote snapshots, profile compiler | reuse/compiler are additive; reliability follows hot-path proof |
 | Memory/session | state parking, prefix reuse, migration, batching/coalescing, resident adapters, branches, time travel | distinctive RWKV advantage; migration/DAGs are lower risk than state prediction |
-| Backend ecosystem | rwkv.cpp slots, Albatross, runtime probes, provider ABI, native execution plan | native CPU slots prove the contract before GPU |
+| Backend ecosystem | rwkv.cpp slots, Albatross, runtime probes, provider ABI, native execution plan | the [Albatross profiler](BACKENDS.md#albatross-colab-diagnostics) extends measurement to the built-in CUDA pack adapter |
 | Serving/product | QoS, admission/fairness, observability, bundles, decision traces | useful after planner decisions are measurable and stable |
 | Radical research | learned residency, token precision, request compilation, activation reuse, model filesystem, P2P, CXL, RWKV/GQA | interesting but later; most expand scope or require new hardware/data |
 

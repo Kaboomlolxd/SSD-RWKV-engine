@@ -178,7 +178,7 @@ CPU presets prove **streaming correctness** and **RAM→tok/s frontier**. **Disc
 
 | Track | Mechanism | DeepNVMe / industry analogue | Status |
 |-------|-----------|------------------------------|--------|
-| **M6a** | CUDA resident/layer-wise forward through Albatross | Standard GPU infer | Adapter wired; CUDA qualification pending |
+| **M6a** | CUDA forward through the built-in Albatross `faster3a_2607` pack adapter | Host-staged layer streaming | Implemented. [CUDA smoke, parity, and timing pending](BACKENDS.md#albatross-colab-diagnostics) |
 | **M6b** | **FLUTE fused LUT2 GEMM on GPU** | FLUTE WQGEMM, Marlin, bitsandbytes NF4 | Not started — closes Trinity decode on GPU without full `W` |
 | **M6c** | Layer *k+1* weight fetch while compute *k* on GPU | ZeRO-Inference + **DeepNVMe GDS** NVMe→VRAM | Research — |
 | **M6d** | Intel iGPU XPU LUT gather (dev) | Marginal gather offload | Experimental `RWKV_TRINITY_XPU_*` |
@@ -314,7 +314,7 @@ Everything below is **shipped in `rwkv_ssd/`** unless marked *gate only* or *sim
 | **rwkvcpp resident (phase 1)** | `backends/rwkvcpp.py`, ggml FP16 | **done** — CPU native graph |
 | **rwkvcpp pack bridge (M5)** | `GgmlWeightBridge` + same F1–F5 presets | **done** — provider/cache/prefetch parity plus opt-in fixed native upload slots |
 | Engine io_uring | `storage_bench/` research (Linux) | **P2** — DNV-6 |
-| **M6 Albatross CUDA** | `backends/albatross.py` layer-wise provider adapter | **M6a — wired; CUDA qualification pending** |
+| **M6 Albatross CUDA** | `rwkv_ssd/backends/albatross_2607.py` runs upstream kernels using one provider-supplied block at a time | **M6a implemented. NVIDIA validation pending** |
 | **FLUTE CUDA kernel** | Trinity LUT2 on GPU | **M6b** |
 | **GDS / DeepNVMe layer swapper** | NVMe→VRAM streaming | **M6c** — DNV-10 |
 | Simulation multipliers | `simulations/` — do not stack into tok/s |
@@ -522,7 +522,9 @@ MTP, n-gram weight cache — **done (gate/cache)** — `--ngram-weight-cache`; `
 
 ### GPU (M6 — primary tok/s)
 
-5. **M6a** — CUDA resident baseline (Albatross or rwkv_lightning); greedy parity vs ChatRWKV CPU F6.
+5. **M6a** — run the Albatross pack-streaming smoke on CUDA. Profile warm and
+   cold starts and compare greedy IDs and final top-five logits ranks against
+   the same upstream resident checkpoint and WKV mode.
 6. **M6b** — Port **FLUTE-style** fused LUT2 GEMM to CUDA (Trinity 2-bit + 4-entry codebook); target ≥2× vs dequant→GEMM.
 8. **M6e** — CUDA graphs when promote fills VRAM.
 

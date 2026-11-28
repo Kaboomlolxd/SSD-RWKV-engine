@@ -402,6 +402,10 @@ The CPU path also includes bounded prototypes for the next research tranche:
 
 ## Linux/NVIDIA-only validation
 
+- Albatross dense CUDA streaming through the pack provider. The baseline
+  profiles explicit offset reads, host-to-device copies and CUDA kernels,
+  with advisory page-cache eviction for cold requests.
+  [Run the Albatross CUDA profiles](../bench/README.md#profile-albatross-cuda-streaming).
 - GPUDirect Storage and NVMe-to-VRAM paths;
 - CUDA packed kernels and real copy/compute stream overlap;
 - Linux `io_uring` and `O_DIRECT` experiments;

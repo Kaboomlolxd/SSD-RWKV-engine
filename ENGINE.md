@@ -23,7 +23,7 @@ provider bytes, cache hits, and compute are recorded in `MetricsCollector`.
 | `rwkvcpp` | Default real-CPU RWKV backend; native GGML resident and provider bridge | CPU/native validation only; matching GGML model required |
 | `chatrwkv` | RWKV-7 PyTorch reference on CPU; experimental pack compute on Intel Arc XPU | Local BF16 Arc results in [Accelerator support](docs/ACCELERATORS.md); DeepEmbed qkv/DEA stays on CPU |
 | `synthetic` | Small deterministic pack and streaming golden tests | CI/reference only |
-| `albatross` | External layer-wise CUDA adapter over the shared pack provider | Hardware-gated; not locally certified |
+| `albatross` | Built-in layer-wise adapter using external Albatross `faster3a_2607` kernels | Experimental. NVIDIA parity and performance runs pending |
 
 The supported runtime surface is deliberately RWKV-only. The obsolete generic
 sequence-model executors and their state/fixture plumbing were removed so the
@@ -32,6 +32,17 @@ CLI, service, snapshots, and performance work share one coherent model contract.
 Capabilities are declared in `rwkv_ssd/backends/capabilities.py` and selected
 through `rwkv_ssd/backends/factory.py`. Do not infer production support from a
 backend being importable; use `rwkv-ssd-preflight` and the capability probe.
+
+### Albatross execution path
+
+`rwkv_ssd/backends/albatross.py` binds the pack provider to the built-in
+`albatross_2607.py` adapter. The adapter materializes the current block in
+the upstream FP16 layout and calls the attention and channel-mix kernels.
+The first block's value projection and recurrent state carry through the
+sweep. The embedding and head stay on the GPU, and the body weights follow
+the configured residency policy. Streaming prefill reads each block once
+per chunk of up to 128 tokens. Decode reads each block once per token sweep.
+[Run or profile the CUDA adapter](docs/BACKENDS.md#nvidia-albatross).
 
 ## Runtime modes
 

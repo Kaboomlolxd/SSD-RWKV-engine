@@ -115,9 +115,9 @@ CPU runtime plumbing.
 
 ## P1 — product quality
 
-9. **Albatross `faster3a_2605`** — **hardware-gated**; keep the adapter boundary
-   documented and qualify only on a CUDA host. **`rwkv_lightning`** remains the
-   higher-level alternative (batch + cache + HTTP bundled).
+9. **Albatross `faster3a_2607`** — run the built-in pack adapter on an NVIDIA
+   host and verify CUDA execution, parity, throughput, and memory.
+   [Colab validation procedure](BACKENDS.md#albatross-colab-diagnostics).
 10. **Residency profiles** — **done on CPU** — JSON profiles describe which
     layers/tensors stay resident versus stream, with cache and residency kept
     as separate concepts.
@@ -363,7 +363,7 @@ model.
 | **web-rwkv** NF4/INT8 resident vs FP16 stream | Size/latency trade documented |
 | **rwkv_lightning** HTTP throughput vs CLI | Overhead % for same prompt |
 | **runai-model-streamer** vs `pack_runtime` cold-start | Time-to-first-token on same checkpoint |
-| Albatross `faster3a_2605` vs ChatRWKV resident | Parity + speed table |
+| Albatross `faster3a_2607` pack streaming and same-checkpoint CUDA resident reference | Greedy and top-five parity, warm/cold speed, and VRAM |
 | **Compression Trinity vs borrowed codec ladder** | Trinity wins ≥1.3× on measured storage ratio with ≤10% dequant overhead regression in `bench_io` + a simple forward pass. Compare against rwkv_lightning FP5 and RWKV-Infer HQQ4 on the same ≤3B RWKV-7 checkpoint. If pass, move to P2.b; if fail, document result and shelve Trinity. |
 
 ---

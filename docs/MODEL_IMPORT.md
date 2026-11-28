@@ -66,6 +66,7 @@ packed runtime is RWKV-focused:
 | Family | Input preparation | Runtime path | Boundary |
 |---|---|---|---|
 | RWKV-5/6/7 | `.pth`, `.pt`, or safetensors | `chatrwkv` reference; `rwkvcpp` when a matching GGML model/native build is supplied | RWKV-7 streaming is the qualified reference path; other versions need their own qualification |
+| Ordinary RWKV-7 on NVIDIA | Raw, layer-grouped runtime pack for the initial evaluation | `albatross` with the pinned external CUDA kernels | Experimental. The built-in adapter expects attention head size 64 and its CUDA qualification is pending |
 An unsupported or ambiguous architecture remains `unknown` and fails
 preflight. Do not force an unrelated family to make a pack appear valid.
 
@@ -164,6 +165,23 @@ streaming and partial modes, and also in resident mode on Intel Arc. These
 modes still need the ChatRWKV library and its tokenizer. CPU resident
 ChatRWKV, legacy models, and DeepEmbed continue to use the original checkpoint.
 See [backend prerequisites](BACKENDS.md) for the native rwkv.cpp options.
+
+### Prepare a pack for NVIDIA Albatross
+
+Use an ordinary RWKV-7 checkpoint. The Colab notebook builds and verifies
+the same kind of pack automatically for its pinned 0.1B and 2.9B models.
+
+```bash
+python -m rwkv_ssd.tools.pack_runtime \
+  --input /path/to/rwkv7.pth --output ./rwkv7-cuda.pack \
+  --model-family rwkv7 --pack-layout layer_grouped --pack-codec none
+python -m rwkv_ssd.tools.verify_pack ./rwkv7-cuda.pack
+```
+
+Pass the pack directory as `--model` when launching the built-in
+`albatross` backend. It gets the RWKV vocabulary from the upstream checkout.
+The original checkpoint is needed for building the pack or for the optional
+upstream resident benchmark. See the [CUDA toolchain and launch command](BACKENDS.md#nvidia-albatross).
 
 ## Reproducibility checklist
 

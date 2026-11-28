@@ -6,19 +6,34 @@ The engine separates three concerns that are easy to conflate:
 2. decoding a packed layer onto that device; and
 3. running the RWKV recurrent kernels on that device.
 
-The Intel path below is the first integrated GPU implementation. The NVIDIA
-adapter is wired to the same pack provider and still needs hardware validation.
+Intel XPU and NVIDIA Albatross both use the shared pack provider. The NVIDIA
+path has a built-in layer adapter and a Colab profiler. Its first NVIDIA
+correctness and performance measurements are pending.
 
 ## Current status
 
 | Platform | Status | Recommended path |
 |---|---|---|
 | Intel Arc discrete or Intel integrated GPU | Experimental, implemented | `--backend chatrwkv --device xpu --strategy "xpu bf16"` |
-| NVIDIA | Built-in Albatross layer adapter; CUDA timing requires an NVIDIA runtime | `--backend albatross --device cuda --mode streaming` with the [Albatross checkout](BACKENDS.md#albatross-colab-diagnostics) |
+| NVIDIA | Experimental, implemented. CUDA validation pending | `--backend albatross --device cuda --mode streaming` with the [Albatross checkout](BACKENDS.md#nvidia-albatross) |
 | AMD integrated GPU / APU | Planned | ROCm/HIP Torch path after an APU-capable wheel and driver matrix exist |
 | Apple M-series | Planned | Torch MPS path; no Metal-specific engine code is wired yet |
 | Snapdragon / ARM PCs | Planned | Architecture-neutral Torch CPU first, then QNN/ExecuTorch or an equivalent accelerator backend |
 | `rwkv.cpp` on non-CPU accelerators | Not the current XPU path | Keep using `chatrwkv` for Intel XPU; SYCL/other native backends need separate work |
+
+## NVIDIA CUDA / Albatross
+
+The `faster3a_2607` bridge runs ordinary RWKV-7 attention and channel-mix
+kernels on CUDA. Streaming supplies the current block through host memory and
+keeps the global weights and recurrent state on the GPU. The first run builds
+the upstream extensions. Use an L4 or A100 to exercise native FP16 WKV state.
+A T4 can attempt `fp32io16`, which uses FP32 WKV state and FP16 activations.
+
+The Colab notebook tests the streaming adapter first, then records unprofiled
+throughput, storage reads, device allocations, and kernel/copy traces. The
+warm/cold comparison uses the same pack and explicit offset-read path.
+The optional upstream resident run supplies a same-checkpoint comparison.
+[Set up Albatross](BACKENDS.md#nvidia-albatross) or [open Colab](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb).
 
 ## Intel Arc / XPU
 

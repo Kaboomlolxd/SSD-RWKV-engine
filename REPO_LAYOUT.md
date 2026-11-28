@@ -8,11 +8,11 @@ ignored; metadata and source commands remain reviewable.
 rwkv_ssd/           Engine library: runtime, codecs, providers, backends, tools
 app/                CLI and local HTTP serving surface
 tests/              Unit, regression, and opt-in real-model gates
-bench/              Active benchmarks and result metadata
+bench/              Active benchmarks, Colab diagnostics, and result metadata
 deploy/             Deployment examples and residency profiles
 docs/               Current status, contracts, runbooks, research, roadmap
 archive/            Superseded docs, legacy benches, and old experiments
-backends/           Vendored rwkv.cpp reference backend
+backends/           rwkv.cpp reference and local external backends
 operator-models/    User-supplied checkpoints and prepared packs (outside Git)
 research/           Small architecture/state reference models, not production backends
 storage_bench/      Linux storage ceiling research artifact
@@ -28,6 +28,7 @@ papers/             Archived technical reports, drafts and saved results
 | Current recommendation | [`docs/PROJECT_STATUS.md`](docs/PROJECT_STATUS.md) |
 | Full path/readiness audit | [`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) |
 | Backend contracts and rwkv.cpp | [`docs/BACKENDS.md`](docs/BACKENDS.md) |
+| NVIDIA streaming adapter and notebook | [`rwkv_ssd/backends/albatross_2607.py`](rwkv_ssd/backends/albatross_2607.py), [Albatross setup](docs/BACKENDS.md#nvidia-albatross), [`bench/albatross_colab.ipynb`](bench/albatross_colab.ipynb) |
 | RAM/speed tiers and environment variables | [`docs/PRESETS.md`](docs/PRESETS.md) |
 | Pack streaming and cache details | [`docs/SSD_STREAMING_FRONTIER.md`](docs/SSD_STREAMING_FRONTIER.md) |
 | Benchmark catalog | [`bench/README.md`](bench/README.md) |
@@ -88,8 +89,8 @@ throughput or structural verification alone.
    [`docs/README.md`](docs/README.md); do not create another status table.
 3. Superseded plans and exploratory benches move under `archive/` and retain
    their original date/context.
-4. CUDA/XPU/MPS/Albatross claims must remain marked hardware-gated until a
-   matching runner and quality gate exists.
+4. Qualify CUDA, XPU, MPS, and storage acceleration claims with a matching
+   hardware run, quality gate, and reproducible workload.
 
 5. Use [`docs/REPOSITORY_AUDIT.md`](docs/REPOSITORY_AUDIT.md) for the
    architecture/path matrix, evidence boundaries, working-tree risks, and

@@ -1,6 +1,6 @@
 # Repository audit
 
-Audit date: **2026-11-26**
+Audit date: **2026-11-26**. Albatross follow-up: **2026-11-28**.
 Scope: working tree at `main`, including the Python engine, local serving
 surface, native/submodule paths, pack and quantization flow, benchmarks,
 deployment examples, tests, research artifacts, and documentation.
@@ -36,15 +36,15 @@ The release boundary is therefore:
 | `rwkvcpp` grouped-U8 streaming | **Amber** | Default compact direction; short-smoke certified and native memory/throughput-gated, but long-run quality is open. |
 | Local HTTP service | **Amber** | Bounded local service with workers, sessions, cancellation, and metrics; not an internet-facing deployment. |
 | XPU | **Amber** | Arc 140V matrix compute and resident RWKV-7 BF16 decode now pass a local smoke; streaming, quality, and thermal qualification remain open. |
-| CUDA/GDS/MPS | **Red** | Roadmap/research boundary; no local production gate. |
-| Albatross | **Amber/red** | Layer-wise CUDA pack adapter is wired to the shared provider and F1-F5 lifecycle; external checkout, compatible variant, CUDA, tokenizer, and quality/throughput gates remain required. |
+| GDS/MPS | **Red** | Research boundary. No local production gate. |
+| NVIDIA CUDA / Albatross | **Amber/red** | The built-in `faster3a_2607` adapter uses the shared provider. CPU regression checks passed. NVIDIA execution and release qualification are pending. |
 
 The three issues that must be closed before calling this a reproducible public
 release are:
 
-1. Publish the dependency/submodule state. `.gitmodules` is now committed and
-   the submodules are cleanly pinned locally, but no remote is configured for
-   the newly created nested commits.
+1. Publish the dependency/submodule state. The rwkv.cpp fork push was
+   unavailable when the native changes were published. The parent repo
+   preserves those changes as a [patch against the pinned revision](BACKENDS.md#rwkvcpp).
 2. Extend the grouped-U8 default certificate to held-out prompts and sustained
    generation, then record the exact checkpoint, tokenizer, pack, native ABI,
    and host in a release artifact.
@@ -94,7 +94,7 @@ and [strict streaming diagnostic](../bench/results/xpu_arc140v_rwkv7_streaming_2
 | Dense materialization ignored ready raw prefetch; a dense view could retain an oversized layer after cache eviction | Reuse a covering, compatible span and retain the dense view only while its tensors are still cached. A ready future is drained only once. |
 | Striped coalesced reads appeared in layer rows but not in the request total | Count delivered logical payload bytes in both places. Physical stripe reads may include additional alignment bytes. |
 | YAML `decode_disk_cache: 0` could resolve as `auto`, and strict cache mode inherited automatic decoded copies | Honor numeric and boolean values. `cache_format: none` now requires explicit enablement for a disk cache. |
-| Albatross projected full vocabulary logits on every prefill token | Project only the final prefill token and preserve state on an empty continuation. CUDA hardware qualification remains open. Prefill still sweeps the pack once per prompt token for adapters with only a token-step hook. |
+| Albatross projected full vocabulary logits on every prefill token | Project only the final prefill logits and preserve state on an empty continuation. The built-in adapter sweeps each layer once per chunk of up to 128 prompt tokens. Third-party adapters can use token-step prefill or opt into chunking. |
 | Removing two weight entries could leave both inside one wide I/O span | The LittleBit probe splits the span around large gaps. The rank 192+128 run verified fewer logical reads but changed the top prediction on all three prompts. |
 | Dense CPU streaming materialized transposed projections and cloned transient weights every sweep | For ordinary uncompressed RWKV-7, borrow the writable layer buffer and attach transient weights directly. CPU uses strided projection views by default. The two-sample 2.9B CPU median decode fell from 21.72 to 6.28 s with matching IDs and read volume. |
 | Arc attachment cloned tensors that were already on the device | Borrow transient device tensors. Attachment time fell without a conclusive whole-request improvement from borrowing alone. Arc continues to use the canonical strides because the 0.1B strided comparison did not match every greedy output. |
@@ -173,7 +173,7 @@ family, device, mode, pack codec, native ABI, and quality certificate.
 | `chatrwkv` | RWKV-7 PyTorch resident and pack-streaming path, F tiers, state cache, batching, DeepEmbed handling, CPU/XPU split. | Strongest reference for pack parity; real fixtures are opt-in/asset-dependent. | More sustained real-model qualification and a fused qkv/DEA production path. |
 | `rwkvcpp` resident | Native GGML resident inference with matching converted `.bin`; explicit native thread policy and state/snapshot bridge. | Native CTest 8/8; local real-model comparisons; backend tests. | Pin and publish the exact native ABI/source revision and conversion recipe. |
 | `rwkvcpp` provider streaming | Layer-local native plan, provider upload, CPU shared-sweep batching, persistent/transient dense borrowing, native cache accounting, grouped-U8 packed-only graph. | 0.1B conformance/F-tier and two-session batch parity gates plus 2.9B native throughput/memory gates. | Long-run quality, broader batch-size/cold-start/prefill/concurrency SLOs, and clean dependency provenance. |
-| `albatross` | External layer-wise CUDA adapter over `ManifestWeightProvider`; dense materialization supports the existing pack codecs and F1-F5 cache lifecycle. | Static/import checks and explicit unavailable errors on CPU; CUDA execution is not locally tested. | Compatible Albatross checkout, greedy parity, sustained quality/throughput, and CUDA memory gates. |
+| `albatross` | Built-in `faster3a_2607` bridge binds one materialized block to upstream kernels at a time. Streaming uses the shared provider, with global weights and recurrent state on CUDA. | Focused CPU tests cover variant selection, FP16 layout conversion, layer and state handoff, and prefill chunking. | [Colab CUDA smoke and profiles](BACKENDS.md#albatross-colab-diagnostics), same-checkpoint parity, sustained quality and throughput, and memory gates. |
 | external engines | `app/lightning_proxy.py` is an HTTP proxy/reference hook, not an in-process backend. | No engine quality claim. | Treat as an integration boundary with its own service/SLO contract. |
 
 ### Device and accelerator paths
@@ -182,7 +182,7 @@ family, device, mode, pack codec, native ABI, and quality certificate.
 |---|---|---|
 | CPU | Primary implementation for ChatRWKV, rwkv.cpp, synthetic, provider, and native grouped-U8. | **Current release scope**, with model/pack-specific qualification. |
 | Intel XPU | Probes runtime and matrix compute separately; ordinary RWKV-7 dense BF16 can run through the pack-built ChatRWKV skeleton on Arc. A local 2.9B resident smoke matched 16 greedy tokens against CPU. | **Experimental/hardware-gated**. The smoke does not qualify SSD-streaming performance, grouped-U8, DeepEmbed qkv/DEA, sustained thermal behavior, or general model quality. |
-| CUDA | Device selection/fallback and some staging/decode abstractions exist; no audited production model/backend gate. | **Roadmap/hardware-gated**. |
+| CUDA | The experimental Albatross adapter and profiler are implemented. A GPU run must verify CUDA execution and pack reads before timings are collected. | **Implemented, NVIDIA qualification pending**. |
 | GDS / io_uring | Documented and simulated/researched, but `check_backends` reports `io_uring_engine: false`; engine I/O is mmap/pread/threaded. | **Research only**. |
 | MPS/Metal | Mentioned in roadmap/vendor references, but no local release gate or engine qualification. | **Unsupported claim**. |
 

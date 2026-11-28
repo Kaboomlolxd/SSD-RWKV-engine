@@ -84,6 +84,49 @@ The latest three-sample 0.1B run matched independent output and measured
 about 2.00× wall-time speedup. It covers native layer-outer/session-inner
 prefill and decode on normal files with a warm page cache.
 
+## Profile Albatross CUDA streaming
+
+The [Colab notebook](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb)
+builds a raw RWKV-7 pack and verifies CUDA, finite logits, and reads through
+the pack provider before collecting performance results. Run the default
+0.1B model first. Use `MODEL_SIZE = "2.9B"` for a larger pack on the same
+runtime. The report includes a warm streaming baseline and trace, a cold
+baseline, and an optional HTTP trace and upstream resident comparison.
+
+To reproduce the inference profiles on Linux with an existing pack, complete
+the [Albatross setup](../docs/BACKENDS.md#nvidia-albatross) and run from the
+engine checkout. Choose fresh output names for each run.
+
+```bash
+mkdir -p tmp
+export ALBATROSS_VARIANT=faster3a_2607
+export RWKV_ACCELERATOR_RAW_SLAB=1
+python bench/profile_inference.py --pack ./rwkv7-cuda.pack \
+  --backend albatross --device cuda --strategy 'cuda fp16' \
+  --mode streaming --io-backend pread --warmup 1 --baseline-runs 3 --tokens 4 \
+  --deep --io-detail --report tmp/albatross-warm.json --timeline tmp/albatross-warm.trace.json
+python bench/profile_inference.py --pack ./rwkv7-cuda.pack \
+  --backend albatross --device cuda --strategy 'cuda fp16' \
+  --mode streaming --io-backend pread --warmup 1 --baseline-runs 3 --tokens 4 \
+  --cold-pack --skip-python --skip-torch --report tmp/albatross-cold.json
+```
+
+- Compare synchronized baseline wall time, prefill/decode time, and decode
+  tokens per second. Keep the GPU, pack hash, prompt, output length, paging
+  policy and WKV state mode fixed. Use the traced pass to attribute layout
+  conversion, H2D copies, kernel launches, waits, and allocator peaks.
+- Logical provider bytes count reads requested by the engine. Linux
+  `linux_process_storage_read_bytes` counts process reads from backing
+  storage. `--cold-pack` advises eviction immediately before each baseline.
+  Check the counter for evidence of storage reads. Subsequent sweeps can
+  reuse pages read earlier in the same request.
+- Compare greedy IDs across profiler passes and use the resident run's IDs
+  and final top-five logits ranks as a short parity check. Release
+  qualification still requires sustained quality and performance.
+
+The report and ZIP can be downloaded from Colab or uploaded to a private
+Hugging Face dataset. See the [Colab upload setup](../docs/BACKENDS.md#albatross-colab-diagnostics).
+
 ## Profile an existing pack
 
 Run `profile_inference.py` to separate uninstrumented request time from Python
@@ -104,8 +147,9 @@ $pack = '.\arc_xpu_2.9b_bf16.pack'
   host read and staging times, logical provider bytes, and physical disk read
   deltas. ChatRWKV clears prefill layer rows before decode. The Windows counter
   is for the disk as a whole. Run `Get-Counter -ListSet PhysicalDisk` if your
-  disk uses another instance. The probe does not clear the OS file cache;
-  omit `--physical-disk` on other OSes.
+  disk uses another instance. Warm baselines use the existing OS file cache.
+  On Linux, use `--cold-pack` with `--mode streaming --io-backend pread` for
+  advisory eviction. `--physical-disk` is a Windows option.
 - **Python profile:** Self time excludes callees; inclusive time includes them.
   A call into a native library or the GPU driver can appear as a single Python
   entry. This captures the calling thread, so use a system profiler for native
