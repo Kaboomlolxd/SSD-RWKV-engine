@@ -71,6 +71,10 @@ aborted with the `find_allocated_name_reference` assertion. If the same
 failure appears with the CUDA 13.0 PyTorch runtime, Colab installs an isolated
 CUDA 13.1.2 compiler and retries for the detected GPU architecture. Subsequent
 CUDA profiles use that compiler and the runtime's original CUDA libraries.
+The four CUDA translation units for the v3a, fast FP16, FP16 WKV, and
+DeltaLog extensions all compiled locally with CUDA 13.1.2 for the L4's
+`sm_89` target. This verifies the compiler recovery, not runtime kernel
+execution.
 See [NVIDIA's minor-version compatibility guide](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html).
 
 Warm runs can read from Linux's page cache. The cold run advises eviction
