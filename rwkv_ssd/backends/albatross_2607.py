@@ -75,7 +75,12 @@ class Albatross2607:
             with _EXTENSION_LOCK:
                 loaded = _LOADED_EXTENSIONS.setdefault(source.parent.resolve(), set())
                 upstream._LOADED_WKV_MODES.update(loaded)
-                upstream.load_extensions(mode)
+                try:
+                    upstream.load_extensions(mode)
+                except (OSError, RuntimeError) as exc:
+                    raise BackendNotAvailableError(
+                        f"Albatross CUDA extension build or load failed for {mode}: {exc}"
+                    ) from exc
                 loaded.add(mode)
             upstream.select_gemm_profile()
         self.upstream = upstream

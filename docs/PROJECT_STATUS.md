@@ -227,8 +227,10 @@ On 28 November, all 16 focused tests passed. A CPU run on Linux confirmed
 that advisory eviction could produce backing-storage reads while preserving
 greedy IDs. The default Python suite reported 603 passed and 12 skipped, with
 two pre-existing failures in the CLI prompt-file smoke and the mixed-codec
-layer fixture. The CUDA kernels, numerical parity, throughput, and VRAM use
-still need an NVIDIA run. [Run the Colab diagnostics](BACKENDS.md#albatross-colab-diagnostics).
+layer fixture. The first Colab L4 attempt reached extension compilation and
+hit an internal NVCC 13.0.88 assertion. The notebook now retries that compiler
+failure with CUDA 13.1.2. CUDA execution, numerical parity, throughput, and
+VRAM use still need an NVIDIA run. [Run the Colab diagnostics](BACKENDS.md#albatross-colab-diagnostics).
 
 ## XPU status
 

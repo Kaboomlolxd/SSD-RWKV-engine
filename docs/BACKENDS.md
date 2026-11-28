@@ -66,6 +66,13 @@ streaming test and uses the same checkpoint and WKV mode. Start with the
 default `MODEL_SIZE = "0.1B"`. Set it to `"2.9B"` for a larger run with about
 12 GB of local disk space for the checkpoint and pack together.
 
+The first L4 run stopped during extension compilation because NVCC 13.0.88
+aborted with the `find_allocated_name_reference` assertion. If the same
+failure appears with the CUDA 13.0 PyTorch runtime, Colab installs an isolated
+CUDA 13.1.2 compiler and retries for the detected GPU architecture. Subsequent
+CUDA profiles use that compiler and the runtime's original CUDA libraries.
+See [NVIDIA's minor-version compatibility guide](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html).
+
 Warm runs can read from Linux's page cache. The cold run advises eviction
 before each unprofiled request and records process storage-read bytes to
 check for reads from backing storage. Later sweeps in the same request can

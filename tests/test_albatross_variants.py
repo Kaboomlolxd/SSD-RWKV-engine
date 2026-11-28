@@ -1,9 +1,11 @@
+from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 import torch
 
+from rwkv_ssd.backends import albatross_2607
 from rwkv_ssd.backends.albatross import AlbatrossBackend, _AlbatrossAdapter, resolve_albatross_variant
 from rwkv_ssd.backends.albatross_2607 import Albatross2607, _Activation
 from rwkv_ssd.runtime.errors import BackendNotAvailableError
@@ -48,6 +50,23 @@ def test_explicit_dotted_adapter_module_can_be_a_nested_file(tmp_path: Path):
     (package / "ssd_adapter.py").touch()
 
     assert resolve_albatross_variant(tmp_path, "faster3a_2607.ssd_adapter") == "faster3a_2607.ssd_adapter"
+
+
+def test_albatross_distinguishes_cuda_build_failure_from_adapter_protocol(tmp_path: Path, monkeypatch):
+    build_error = RuntimeError("Error building extension 'rwkv7_v3a_ops'")
+
+    def load_extensions(mode):
+        assert mode == "fp16"
+        raise build_error
+
+    runner = SimpleNamespace(HEAD_SIZE=64, _LOADED_WKV_MODES=set(), load_extensions=load_extensions)
+    monkeypatch.setattr(albatross_2607, "_load_runner", lambda source: runner)
+    monkeypatch.setattr(torch.cuda, "device", lambda device: nullcontext())
+    monkeypatch.setattr(torch.cuda, "get_device_capability", lambda device: (8, 9))
+    monkeypatch.delenv("ALBATROSS_WKV_MODE", raising=False)
+    with pytest.raises(BackendNotAvailableError, match="CUDA extension build or load failed") as caught:
+        Albatross2607(tmp_path / "runner.py", {"n_layer": 1, "n_embd": 64, "vocab_size": 5}, torch.device("cuda"))
+    assert caught.value.__cause__ is build_error
 
 
 def test_albatross_prepares_layer_in_upstream_layout():
