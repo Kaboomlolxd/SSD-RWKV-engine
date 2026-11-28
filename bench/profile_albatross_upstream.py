@@ -97,6 +97,7 @@ def profile(args):
                 torch.cuda.synchronize()
                 latencies_ms.append((time.perf_counter() - token_started) * 1000.0)
         ended = time.perf_counter()
+        final_top = logits.float().reshape(-1)
         return {
             "ids": ids,
             "wall_s": ended - started,
@@ -106,8 +107,9 @@ def profile(args):
             "peak_extra_allocated_bytes": torch.cuda.max_memory_allocated() - baseline_memory,
             "peak_reserved_bytes": torch.cuda.max_memory_reserved(),
             "prefill_logits_finite": bool(torch.isfinite(prefill_top).all().item()),
-            "final_logits_finite": bool(torch.isfinite(logits).all().item()),
+            "final_logits_finite": bool(torch.isfinite(final_top).all().item()),
             "prefill_top5_ids": prefill_top.topk(5).indices.tolist(),
+            "final_top5_ids": final_top.topk(5).indices.tolist(),
         }
 
     print("Running upstream eager warmup, baselines and serial-prefill check.", flush=True)

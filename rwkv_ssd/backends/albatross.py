@@ -10,7 +10,9 @@ variant must expose a layer-wise adapter with the following small protocol::
     forward_layer(layer_id, x, state, layer_tensors, global_tensors) -> (x, state)
     logits(x, global_tensors) -> Tensor
 
-The adapter may expose ``encode``/``decode`` as well.  A module-level factory
+The adapter may expose ``encode``/``decode`` as well. Expose ``embed_tokens``
+and a ``prefill_chunk_tokens`` limit to opt into layer-wise chunked prefill.
+A module-level factory
 named ``create_ssd_adapter`` (or one of the aliases below) is preferred.  A
 monolithic ``forward``/``generate`` implementation is rejected because it
 would force all weights into VRAM and bypass the SSD tier machinery.
@@ -54,6 +56,7 @@ _VARIANT_PRIORITY = (
     "faster3a_2605",
     "faster3a",
 )
+_BUILTIN_VARIANT = "faster3a_2607"
 _BLOCK_RE = re.compile(r"^blocks\.(\d+)\.")
 _GLOBAL_NAMES = frozenset(
     {
@@ -133,6 +136,8 @@ def resolve_albatross_variant(root: Path, requested: str | None = None) -> str:
         if _variant_source(root, requested) is not None:
             return requested
         if (root / requested / "rwkv7_fast_v3a.py").is_file():
+            if requested == _BUILTIN_VARIANT:
+                return requested
             raise BackendNotAvailableError(
                 f"Upstream Albatross {requested!r} uses a resident CUDA runner. "
                 "Set ALBATROSS_VARIANT to a module exposing the layer-wise SSD adapter."
@@ -161,6 +166,8 @@ def resolve_albatross_variant(root: Path, requested: str | None = None) -> str:
         names = []
     if names:
         return sorted(names)[-1]
+    if (root / _BUILTIN_VARIANT / "rwkv7_fast_v3a.py").is_file():
+        return _BUILTIN_VARIANT
     for candidate in _VARIANT_PRIORITY:
         if (root / candidate / "rwkv7_fast_v3a.py").is_file():
             return resolve_albatross_variant(root, candidate)
@@ -346,6 +353,11 @@ class _AlbatrossAdapter:
         self.device = device
         self._zero = _find_callable(target, ("zero_state", "generate_zero_state", "init_state"))
         self._embed = _find_callable(target, ("embed_token", "embed", "embedding"))
+        self._embed_tokens = _find_callable(target, ("embed_tokens",))
+        self.prefill_chunk_tokens = (
+            max(1, int(getattr(target, "prefill_chunk_tokens", 1)))
+            if self._embed_tokens is not None else 1
+        )
         self._forward_layer = _find_callable(
             target, ("forward_layer", "layer_forward", "block_forward", "forward_block")
         )
@@ -404,6 +416,13 @@ class _AlbatrossAdapter:
             self._embed,
             {"token_id": int(token_id), "globals": globals_, "weights": globals_},
             ((int(token_id), globals_), (globals_, int(token_id)), (int(token_id), globals_["emb.weight"]), (int(token_id),)),
+        )
+
+    def embed_tokens(self, token_ids: list[int], globals_: dict[str, Any]) -> Any:
+        return self._invoke(
+            self._embed_tokens,
+            {"token_ids": token_ids, "globals": globals_, "weights": globals_},
+            ((token_ids, globals_), (token_ids,)),
         )
 
     def forward_layer(
@@ -559,26 +578,37 @@ class _RWKVTokenizer:
             self.idx2token[int(index_text)] = payload
         if not self.idx2token:
             raise BackendNotAvailableError(f"RWKV vocabulary {path} is empty")
+        self.single_byte = {}
+        self.by_prefix: dict[bytes, list[tuple[int, bytes]]] = {}
+        for token_id, payload in self.idx2token.items():
+            if len(payload) == 1:
+                self.single_byte.setdefault(payload, token_id)
+            elif len(payload) > 1:
+                self.by_prefix.setdefault(payload[:2], []).append((token_id, payload))
+        for matches in self.by_prefix.values():
+            matches.sort(key=lambda match: -len(match[1]))
 
     def encode(self, text: str) -> list[int]:
         source = text.encode("utf-8")
         output: list[int] = []
         cursor = 0
         while cursor < len(source):
-            best_id: int | None = None
-            best_length = 0
-            for token_id, payload in self.idx2token.items():
-                if len(payload) > best_length and source.startswith(payload, cursor):
-                    best_id = token_id
-                    best_length = len(payload)
-            if best_id is None:
-                raise ValueError(f"RWKV vocabulary cannot encode byte at offset {cursor}")
-            output.append(best_id)
-            cursor += best_length
+            for token_id, payload in self.by_prefix.get(source[cursor:cursor + 2], ()):
+                if source.startswith(payload, cursor):
+                    output.append(token_id)
+                    cursor += len(payload)
+                    break
+            else:
+                token_id = self.single_byte.get(source[cursor:cursor + 1])
+                if token_id is None:
+                    raise ValueError(f"RWKV vocabulary cannot encode byte at offset {cursor}")
+                output.append(token_id)
+                cursor += 1
         return output
 
     def decode(self, token_ids: list[int]) -> str:
-        payload = b"".join(self.idx2token[int(token_id)] for token_id in token_ids)
+        payload = b"".join(self.idx2token[int(token_id)] for token_id in token_ids
+                           if int(token_id) != 0 or 0 in self.idx2token)
         return payload.decode("utf-8", errors="replace")
 
 
@@ -587,6 +617,7 @@ def _find_vocab(root: Path) -> Path | None:
     candidates = (
         root / "rwkv_vocab_v20230424.txt",
         root / "tokenizer" / "rwkv_vocab_v20230424.txt",
+        root / "faster2_251201" / "reference" / "rwkv_vocab_v20230424.txt",
         root / "rwkv_pip_package" / "src" / "rwkv" / "rwkv_vocab_v20230424.txt",
         here / "test_model" / "ChatRWKV" / "rwkv_pip_package" / "src" / "rwkv" / "rwkv_vocab_v20230424.txt",
         here / "test_model" / "ChatRWKV" / "tokenizer" / "rwkv_vocab_v20230424.txt",
@@ -646,6 +677,10 @@ class AlbatrossBackend(PackBackend):
     @property
     def variant(self) -> str | None:
         return self._variant
+
+    @property
+    def wkv_mode(self) -> str | None:
+        return getattr(self._adapter.target, "wkv_mode", None) if self._adapter else None
 
     def load(self, model_path: str, strategy: str, device: str) -> None:
         del model_path, strategy, device
@@ -764,14 +799,34 @@ class AlbatrossBackend(PackBackend):
                 "Albatross was not found; clone it and set ALBATROSS_ROOT"
             )
         variant = resolve_albatross_variant(root, self._requested_variant)
+        layer_count = len({
+            int(match.group(1))
+            for entry in manifest.tensors
+            if (match := _BLOCK_RE.match(entry.name)) is not None
+        })
         metadata = dict(manifest.meta)
         metadata["model_family"] = manifest.model_family
         metadata["albatross_variant"] = variant
-        module = _import_variant(root, variant)
+        metadata["n_layer"] = layer_count
         try:
-            adapter = _make_external_adapter(
-                module, metadata=metadata, device=torch_device
-            )
+            if variant == _BUILTIN_VARIANT and _variant_source(root, variant) is None:
+                from rwkv_ssd.backends.albatross_2607 import Albatross2607
+
+                runner = root / variant / "rwkv7_fast_v3a.py"
+                width = int(metadata["n_embd"])
+                for entry in manifest.tensors:
+                    if entry.name.endswith(".att.r_k") and (
+                        entry.numel != width or not entry.shape
+                        or (len(entry.shape) > 1 and entry.shape[-1] != 64)
+                    ):
+                        raise BackendNotAvailableError(
+                            f"Albatross requires RWKV-7 attention head size 64, got {entry.name} shape {entry.shape}"
+                        )
+                target = Albatross2607(runner, metadata, torch_device)
+                adapter = _AlbatrossAdapter(target, metadata=metadata, device=torch_device)
+            else:
+                module = _import_variant(root, variant)
+                adapter = _make_external_adapter(module, metadata=metadata, device=torch_device)
         except BackendNotAvailableError:
             raise
         except Exception as exc:  # pragma: no cover - depends on external checkout
@@ -795,13 +850,7 @@ class AlbatrossBackend(PackBackend):
         self._torch = torch
         self._adapter = adapter
         self._tokenizer = tokenizer
-        self._n_layer = len(
-            {
-                int(match.group(1))
-                for entry in manifest.tensors
-                if (match := _BLOCK_RE.match(entry.name)) is not None
-            }
-        )
+        self._n_layer = layer_count
         self._n_embd = int(manifest.meta.get("n_embd", 0) or 0)
         self._vocab_size = int(manifest.meta.get("vocab_size", 0) or 0)
         self._reindex_manifest(manifest)
@@ -819,10 +868,11 @@ class AlbatrossBackend(PackBackend):
                 self._layer_entries.setdefault(int(match.group(1)), []).append(entry)
 
     def _load_globals(self, provider: WeightProvider) -> None:
-        if len(self._globals) == len(_GLOBAL_NAMES):
+        if self._globals:
             return
         if self._manifest is None:
             raise RuntimeError("Albatross backend is not loaded")
+        globals_: dict[str, Any] = {}
         for layer_id in sorted({entry.layer_id for entry in self._manifest.tensors}):
             entries = [
                 entry
@@ -830,15 +880,17 @@ class AlbatrossBackend(PackBackend):
                 if entry.layer_id == layer_id and entry.name in _GLOBAL_NAMES
             ]
             if entries:
-                self._globals.update(provider.load_layer_tensors_dense(entries))
-        missing = sorted(_GLOBAL_NAMES - self._globals.keys())
+                materialized = provider.load_layer_tensors_dense(entries)
+                globals_.update((entry.name, materialized[entry.name]) for entry in entries if entry.name in materialized)
+        missing = sorted(_GLOBAL_NAMES - globals_.keys())
         if missing:
             raise BackendNotAvailableError(
                 "provider could not materialize Albatross global tensors: "
                 + ", ".join(missing)
             )
         if self._adapter is not None:
-            self._adapter.configure(self._globals)
+            self._adapter.configure(globals_)
+        self._globals = globals_
 
     def prepare_provider(self, provider: WeightProvider, *, config: EngineConfig) -> None:
         """Load globals and honor F5 through the provider-owned dense cache."""
@@ -883,7 +935,7 @@ class AlbatrossBackend(PackBackend):
 
     def _layer_step(
         self,
-        token_id: int,
+        token_id: int | list[int],
         runtime_state: _AlbatrossState,
         provider: WeightProvider,
         metrics: MetricsCollector,
@@ -893,7 +945,12 @@ class AlbatrossBackend(PackBackend):
     ) -> tuple[Any, _AlbatrossState]:
         if self._adapter is None:
             raise RuntimeError("Albatross adapter is not loaded")
-        x = self._adapter.embed(int(token_id), self._globals)
+        if control is not None:
+            control.check()
+        x = (
+            self._adapter.embed_tokens(token_id, self._globals)
+            if isinstance(token_id, list) else self._adapter.embed(token_id, self._globals)
+        )
         state = runtime_state.adapter_state
         for layer_id in sorted(self._layer_entries):
             if control is not None:
@@ -908,6 +965,7 @@ class AlbatrossBackend(PackBackend):
             )
             row = metrics.start_layer(layer_id)
             row.compute_ms += (time.perf_counter() - started) * 1000.0
+            del layer_tensors
         logits = self._adapter.logits(x, self._globals) if project_logits else None
         return logits, _AlbatrossState(state)
 
@@ -921,6 +979,7 @@ class AlbatrossBackend(PackBackend):
         cancel_event: Any | None = None,
         deadline: float | None = None,
     ) -> RecurrentState:
+        started = time.perf_counter()
         self._load_globals(provider)
         if self._adapter is None:
             raise RuntimeError("Albatross adapter is not loaded")
@@ -940,20 +999,22 @@ class AlbatrossBackend(PackBackend):
             deadline=deadline,
         )
         logits: Any | None = runtime.pending_logits
-        for index, token_id in enumerate(token_ids):
-            if control is not None:
-                control.check()
+        chunk_size = self._adapter.prefill_chunk_tokens
+        for index in range(0, len(token_ids), chunk_size):
+            chunk = token_ids[index : index + chunk_size]
             logits, runtime = self._layer_step(
-                int(token_id), runtime, provider, metrics, control=control,
-                project_logits=index == len(token_ids) - 1,
+                chunk if len(chunk) > 1 else chunk[0], runtime, provider, metrics, control=control,
+                project_logits=index + len(chunk) == len(token_ids),
             )
-            last = int(token_id)
+            last = chunk[-1]
         runtime.pending_logits = logits
         state = RecurrentState(last_token_id=last, external_state=runtime)
         self._last_state = RecurrentState(
             last_token_id=state.last_token_id,
             external_state=self._clone_runtime_state(runtime),
         )
+        self._torch.cuda.current_stream(self._device).synchronize()
+        metrics.prefill_wall_s = time.perf_counter() - started
         return state
 
     def decode_greedy(
@@ -968,6 +1029,7 @@ class AlbatrossBackend(PackBackend):
         cancel_event: Any | None = None,
         deadline: float | None = None,
     ) -> list[int]:
+        decode_started = time.perf_counter()
         if not isinstance(state.external_state, _AlbatrossState):
             raise ValueError("Albatross state has an incompatible representation")
         self._load_globals(provider)
@@ -1011,6 +1073,10 @@ class AlbatrossBackend(PackBackend):
             last_token_id=(output[-1] if output else state.last_token_id),
             external_state=self._clone_runtime_state(runtime),
         )
+        self._torch.cuda.current_stream(self._device).synchronize()
+        metrics.decode_wall_s = time.perf_counter() - decode_started
+        if output and metrics.token_latencies_ms:
+            metrics.ttft_s = metrics.prefill_wall_s + metrics.token_latencies_ms[0] / 1000.0
         return output
 
     def generate_greedy(

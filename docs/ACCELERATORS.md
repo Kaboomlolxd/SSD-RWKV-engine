@@ -14,7 +14,7 @@ adapter is wired to the same pack provider and still needs hardware validation.
 | Platform | Status | Recommended path |
 |---|---|---|
 | Intel Arc discrete or Intel integrated GPU | Experimental, implemented | `--backend chatrwkv --device xpu --strategy "xpu bf16"` |
-| NVIDIA | Layer adapter implemented; CUDA execution unverified here | `--backend albatross --device cuda --mode streaming` with a compatible external adapter |
+| NVIDIA | Built-in Albatross layer adapter; CUDA timing requires an NVIDIA runtime | `--backend albatross --device cuda --mode streaming` with the [Albatross checkout](BACKENDS.md#albatross-colab-diagnostics) |
 | AMD integrated GPU / APU | Planned | ROCm/HIP Torch path after an APU-capable wheel and driver matrix exist |
 | Apple M-series | Planned | Torch MPS path; no Metal-specific engine code is wired yet |
 | Snapdragon / ARM PCs | Planned | Architecture-neutral Torch CPU first, then QNN/ExecuTorch or an equivalent accelerator backend |

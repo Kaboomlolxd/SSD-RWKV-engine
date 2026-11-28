@@ -31,6 +31,23 @@ TOP = 18
 MAX_TIMELINE_EVENTS = 12_000
 
 
+def linux_read_bytes() -> int | None:
+    try:
+        rows = Path("/proc/self/io").read_text(encoding="ascii").splitlines()
+        return next(int(row.split()[1]) for row in rows if row.startswith("read_bytes:"))
+    except (OSError, StopIteration, ValueError):
+        return None
+
+
+def evict_pack_pages(paths):
+    for path in paths:
+        with path.open("rb") as pack_file:
+            # Colab may still have dirty pages from pack creation. The kernel
+            # can only discard clean pages in response to DONTNEED.
+            os.fsync(pack_file.fileno())
+            os.posix_fadvise(pack_file.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+
+
 @contextmanager
 def disk_snapshot(instance: str | None):
     """Sample cumulative physical reads with Windows PDH."""
@@ -92,7 +109,7 @@ def disk_snapshot(instance: str | None):
 @contextmanager
 def annotate_engine(deep: bool = False):
     """Add markers only to this benchmark process and only for the Torch pass."""
-    from rwkv_ssd.backends import albatross, rwkv7_batch, rwkv7_forward
+    from rwkv_ssd.backends import albatross, albatross_2607, rwkv7_batch, rwkv7_forward
     from rwkv_ssd.runtime import rwkv7_linear, trinity_accel, trinity_codec, weight_provider
     from rwkv_ssd.runtime.weight_provider import ManifestWeightProvider as Provider
 
@@ -125,7 +142,9 @@ def annotate_engine(deep: bool = False):
                 (albatross.AlbatrossBackend, "_layer_step", "albatross_token_forward"),
                 (albatross._AlbatrossAdapter, "zero_state", "albatross_zero_state"),
                 (albatross._AlbatrossAdapter, "embed", "albatross_embedding"),
+                (albatross._AlbatrossAdapter, "embed_tokens", "albatross_prefill_embedding"),
                 (albatross._AlbatrossAdapter, "forward_layer", "albatross_layer_forward"),
+                (albatross_2607.Albatross2607, "_prepare_block", "albatross_prepare_block"),
                 (albatross._AlbatrossAdapter, "logits", "albatross_output_head"),
                 (Provider, "load_layer_tensors", "load_decode_layer"),
                 (Provider, "load_layer_tensors_materialized", "load_prefill_layer"),
@@ -183,6 +202,7 @@ def request(engine, args, sync, read_disk=None):
         layer["rows"] += 1
     result = {
         "ids": ids,
+        "prompt_tokens": m.prompt_tokens,
         "wall_s": wall_s, "process_cpu_s": process_cpu_s,
         "prefill_s": m.prefill_wall_s, "decode_s": m.decode_wall_s,
         "reported_decode_tokens_per_s": len(ids) / m.decode_wall_s if m.decode_wall_s else None,
@@ -455,6 +475,8 @@ def main():
                         help="Request deterministic Torch operations in this benchmark process")
     parser.add_argument("--deep", action="store_true", help="Add input shapes and host ops by engine stage to the Torch capture")
     parser.add_argument("--io-detail", action="store_true", help="Separate pass timing store calls, sizes and repeat ranges")
+    parser.add_argument("--cold-pack", action="store_true",
+                        help="On Linux, advise eviction of pack pages before each unprofiled baseline")
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--timeline", type=Path, help="Optional bounded Perfetto JSON with engine markers and device events")
     args = parser.parse_args()
@@ -466,6 +488,11 @@ def main():
         parser.error("--timeline requires the Torch pass")
     if args.deep and args.skip_torch:
         parser.error("--deep requires the Torch pass")
+    if args.cold_pack and (
+        sys.platform != "linux" or not hasattr(os, "posix_fadvise")
+        or args.io_backend != "pread" or args.mode != "streaming"
+    ):
+        parser.error("--cold-pack requires Linux and --mode streaming --io-backend pread")
     if sys.platform == "win32" and not args.skip_torch and os.environ.get("RWKV_PROFILE_WORKER") != "1":
         # Some Windows Torch wheels fail in profiler DLL cleanup. Keep
         # that worker separate and account for its real exit status.
@@ -512,12 +539,21 @@ def main():
         report["device_name"] = (
             getattr(torch, device.type).get_device_name(device) if device.type != "cpu" else None
         )
+        provider = None
         if config.backend == "chatrwkv" and config.mode != "resident":
             provider = engine._get_or_create_streaming_provider(model_z=engine.backend._model.z)
             report["layout_views"] = provider.stream_weight_views
             report["borrow_stream_weights"] = provider.borrow_stream_weights
             report["tiled_stream_transpose"] = provider.tiled_stream_transpose
             report["reuse_host_span"] = provider.reuse_host_span
+        elif config.backend == "albatross":
+            started = time.perf_counter()
+            provider = engine._get_or_create_pack_provider()
+            sync()
+            report["provider_prepare_s"] = time.perf_counter() - started
+            report["albatross_variant"] = engine.backend.variant
+            report["albatross_wkv_mode"] = engine.backend.wkv_mode
+        if provider is not None:
             report["raw_accelerator_slab"] = provider._raw_accelerator_slab
             report["raw_accelerator_slab_max_bytes"] = provider._raw_accelerator_slab_max_bytes
         report["deep"] = args.deep
@@ -525,7 +561,30 @@ def main():
         run = lambda: request(engine, args, sync)
         for _ in range(args.warmup):
             run()
-        report["baseline"] = [request(engine, args, sync, read_disk) for _ in range(args.baseline_runs)]
+        if args.cold_pack and (config.mode != "streaming" or config.io_backend != "pread"):
+            raise RuntimeError("Cold pack profiling requires the effective pread streaming path")
+        report["baseline"] = []
+        for _ in range(args.baseline_runs):
+            if args.cold_pack:
+                evict_pack_pages(engine.manifest.shard_files or [engine.manifest.weights_path])
+            before = linux_read_bytes() if sys.platform == "linux" else None
+            row = request(engine, args, sync, read_disk)
+            if before is not None:
+                after = linux_read_bytes()
+                if after is not None:
+                    row["linux_process_storage_read_bytes"] = after - before
+            report["baseline"].append(row)
+        if args.cold_pack:
+            report["page_cache_policy"] = "Advisory pack eviction via POSIX_FADV_DONTNEED before each baseline."
+        if config.backend == "albatross":
+            logits = engine.backend.probe_logits()
+            if logits is not None:
+                logits = logits.float().reshape(-1)
+                finite = bool(torch.isfinite(logits).all().item())
+                report["final_logits"] = {"finite": finite}
+                if finite:
+                    top = logits.topk(min(5, logits.numel()))
+                    report["final_logits"].update(top_ids=top.indices.tolist(), top_values=top.values.tolist())
         if args.io_detail:
             from profile_io_detail import capture_io
 
@@ -555,7 +614,7 @@ def main():
             if args.timeline:
                 write(args.timeline, {"traceEvents": timeline})
         reference = report["baseline"][0]["ids"]
-        if config.backend == "chatrwkv" and config.mode != "resident":
+        if provider is not None:
             report["raw_accelerator_slab_layer_loads_total"] = (
                 provider._raw_accelerator_slab_layer_loads
             )
