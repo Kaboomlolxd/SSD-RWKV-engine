@@ -89,9 +89,11 @@ prefill and decode on normal files with a warm page cache.
 The [Colab notebook](https://colab.research.google.com/github/Kaboomlolxd/SSD-RWKV-engine/blob/main/bench/albatross_colab.ipynb)
 builds a raw RWKV-7 pack and verifies CUDA, finite logits, and reads through
 the pack provider before collecting performance results. Run the default
-0.1B model first. Use `MODEL_SIZE = "2.9B"` for a larger pack on the same
-runtime. The report includes a warm streaming baseline and trace, a cold
-baseline, and an optional HTTP trace and upstream resident comparison.
+0.1B model first. Use `MODEL_SIZE = "13.3B"` to stream a pinned checkpoint
+larger than an L4's 23.7 GB of VRAM. The checkpoint and pack need about
+55 GB of runtime disk. The report includes a warm streaming baseline and
+trace, a cold baseline, and an optional HTTP trace. The upstream resident
+comparison runs only if the checkpoint file fits in GPU memory.
 
 To reproduce the inference profiles on Linux with an existing pack, complete
 the [Albatross setup](../docs/BACKENDS.md#nvidia-albatross) and run from the

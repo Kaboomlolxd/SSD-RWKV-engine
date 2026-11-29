@@ -211,7 +211,7 @@ The spread is expected on these very short CPU runs.
 | Archived non-RWKV adapters | Retained as research fixtures only; excluded from the maintained engine, CLI, HTTP, and F-tier product contract | `rwkv_ssd/backends/sequence.py`, archived backend modules |
 | HTTP process workers | Bounded spawned pool, session routing/state envelopes, cancellation/restart/metrics contract covered by synthetic integration tests | `app/worker_pool.py`, `tests/test_worker_pool.py`, `tests/test_serve.py` |
 | Intel XPU | Experimental RWKV-7 dense BF16 compute and pack path; not release-qualified | Intel Arc 140V, `torch 2.13.0+xpu`; see below |
-| NVIDIA CUDA / Albatross | Experimental built-in `faster3a_2607` pack adapter. NVIDIA parity and throughput are pending | [Backend setup](BACKENDS.md#nvidia-albatross), [benchmark procedure](../bench/README.md#profile-albatross-cuda-streaming) |
+| NVIDIA CUDA / Albatross | Experimental built-in `faster3a_2607` pack adapter. 0.1B L4 token parity and short throughput profile passed; larger-than-VRAM run pending | [Backend setup](BACKENDS.md#nvidia-albatross), [benchmark procedure](../bench/README.md#profile-albatross-cuda-streaming) |
 | GPUDirect Storage | Research. The current Albatross provider path stages through host memory | [SSD streaming frontier](SSD_STREAMING_FRONTIER.md#linuxnvidia-only-validation) |
 | rwkv.cpp | Supported CPU backend; grouped-U8 native path is CPU-only and quality-qualified per pack | `docs/BACKENDS.md` |
 
@@ -220,8 +220,7 @@ The spread is expected on these very short CPU runs.
 The engine uses the upstream `faster3a_2607` kernels to run ordinary RWKV-7 on
 CUDA with per-block weights supplied through the pack provider. The Colab
 workflow starts with CUDA generation and checks pack reads and finite logits.
-It then profiles warm and cold starts on the 0.1B or 2.9B checkpoint, with an
-optional same-checkpoint resident comparison.
+It then profiles warm and cold starts on the selected checkpoint.
 
 On 28 November, all 17 focused tests passed. A CPU run on Linux confirmed
 that advisory eviction could produce backing-storage reads while preserving
@@ -231,8 +230,18 @@ layer fixture. The first Colab L4 attempt reached extension compilation and
 hit an internal NVCC 13.0.88 assertion. The notebook now retries that compiler
 failure with CUDA 13.1.2. All four CUDA translation units for the Albatross
 extensions compiled locally with the retry compiler for the L4 target.
-CUDA execution, numerical parity, throughput, and VRAM use still need another
-NVIDIA run. [Run the Colab diagnostics](BACKENDS.md#albatross-colab-diagnostics).
+
+The 0.1B L4 run then passed the streaming smoke, warm/cold profiler passes,
+HTTP trace, and the same-checkpoint upstream resident comparison. Warm and
+cold streamed decode measured 10.53 and 9.95 tokens/s. The resident reference
+measured 152.32 decode tokens/s. Both modes generated the same four token IDs
+and the same final top-five token ranks. The cold request read 184.8 MiB from
+backing storage, and provider telemetry recorded 906.99 MiB of logical layer
+reads across prompt prefill and four decode tokens. The model is much smaller
+than L4 VRAM, so these numbers establish execution and parity, but don't
+measure a genuinely over-VRAM model. The Colab notebook now supports a pinned
+13.3B checkpoint whose 26.54 GB weight file exceeds L4 memory. [Run the
+13.3B streaming diagnostic](BACKENDS.md#albatross-colab-diagnostics).
 
 ## XPU status
 

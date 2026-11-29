@@ -61,8 +61,9 @@ Select an NVIDIA runtime and run all cells. A CUDA smoke test verifies that
 the adapter generates with finite logits and reads from the pack provider.
 The full run then reports warm and best-effort cold pack prefill and decode,
 tokens per second, CUDA memory, storage reads, kernel and transfer attribution,
-and an HTTP trace. The optional upstream resident comparison follows the
-streaming test and uses the same checkpoint and WKV mode. Start with the
+and an HTTP trace. If the checkpoint fits VRAM, the optional upstream resident
+comparison follows the streaming test and uses the same checkpoint and WKV
+mode. Start with the
 default `MODEL_SIZE = "0.1B"`. Set it to `"2.9B"` for a larger run with about
 12 GB of local disk space for the checkpoint and pack together.
 
@@ -76,6 +77,38 @@ DeltaLog extensions all compiled locally with CUDA 13.1.2 for the L4's
 `sm_89` target. This verifies the compiler recovery, not runtime kernel
 execution.
 See [NVIDIA's minor-version compatibility guide](https://docs.nvidia.com/deploy/cuda-compatibility/latest/minor-version-compatibility.html).
+
+### First NVIDIA L4 results
+
+The 0.1B L4 run successfully exercised CUDA prefill and decode through the
+streamed pack provider. The four generated token IDs and final top-five token
+ranks matched the upstream resident run. CUDA device allocations peaked at
+233.7 MiB for the streamed run; all streamed layer requests accounted for
+906.99 MiB of logical provider reads across the measured prompt and four
+generated tokens.
+
+Warm and advisory-cold streaming decode measured **10.53** and **9.95
+tokens/s**, respectively. The cold request read **184.8 MiB** from backing
+storage. Repeated layer requests can be served from the page cache during a
+single request. The resident upstream run measured **152.32 decode tokens/s**.
+The streaming mode is about **14.5 times slower** for this small model, which
+fits comfortably in the L4's VRAM.
+
+The warm trace recorded **167.4 ms** of pageable host-to-device copies across
+60 layer sweeps, **99.6 ms** in the Albatross block preparation stage, and
+**61.2 ms** in the traced layer-forward stage. The resident reference's
+end-to-end and decode medians were **32.95 ms** and **26.26 ms**.
+The Python trace recorded 2,050 tensor `to` operations with **207.8 ms**
+aggregate self time. Those CUDA measurements identify host-to-device transfer
+and repeated tensor preparation as the first optimization targets.
+
+The next size option is **13.3B**, using the currently listed
+[`rwkv7-g1l-13.3b-20261031-ctx34304.pth`](https://huggingface.co/BlinkDL/rwkv7-g1/blob/c4a3198d18e5238a66e37974ffd828cfa18a9c62/rwkv7-g1l-13.3b-20261031-ctx34304.pth)
+checkpoint. At **26.54 GB**, the weights exceed L4 VRAM. The notebook selects
+this revision by file hash, skips the upstream resident comparison, and skips
+the lengthy CPU comparison by default. The checkpoint and raw pack together
+need approximately 55 GB of runtime disk. This run can measure the streaming
+path when the full model cannot remain resident.
 
 Warm runs can read from Linux's page cache. The cold run advises eviction
 before each unprofiled request and records process storage-read bytes to
