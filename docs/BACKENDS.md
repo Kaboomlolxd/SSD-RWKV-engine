@@ -26,7 +26,14 @@ output head, and recurrent state stay on the GPU. In streaming mode, each
 prefill chunk of up to 128 tokens makes one layer sweep and decode makes one
 sweep per emitted token. The provider reads through host memory and transfers
 weights to CUDA. GPUDirect Storage is a separate milestone. Use a raw,
-layer-grouped RWKV-7 pack for the first run. DeepEmbed requires the
+layer-grouped RWKV-7 pack for the first run. The default path remains strict
+streaming. For experiments, `RWKV_CUDA_PINNED_SLAB=1` uploads each dense layer
+slab from pinned host memory asynchronously and holds the host buffer until its
+CUDA copy completes. Set `RWKV_ALBATROSS_GPU_CACHE_BYTES` to a byte budget to
+retain prepared CUDA layers that fit in the budget across decode sweeps. A zero
+budget disables layer retention. These switches are opt-in and should be
+profiled against the strict-streaming baseline for token parity, throughput,
+and actual GPU memory use. DeepEmbed requires the
 appropriate ChatRWKV reference path.
 
 On an NVIDIA host, use a CUDA-enabled PyTorch build, a compatible CUDA

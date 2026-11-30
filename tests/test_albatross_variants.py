@@ -111,6 +111,9 @@ def test_albatross_layer_handoff_preserves_residual_and_state(monkeypatch, token
 
     adapter = object.__new__(Albatross2607)
     adapter.upstream = SimpleNamespace(L=2, LN1_TMIX_FUSE=True)
+    adapter.gpu_cache_limit_bytes = 0
+    adapter.gpu_cache_bytes = 0
+    adapter._gpu_layer_cache = {}
     adapter.runner = SimpleNamespace(
         ln=lambda x, scale, bias: x * scale + bias,
         add_ln=lambda x, residual, scale, bias: (x + residual, (x + residual) * scale + bias),
@@ -200,3 +203,63 @@ def test_albatross_prefill_chunks_share_one_provider_sweep_per_chunk():
     assert backend.decode_greedy(state, provider, 1, metrics) == [4]
     assert provider.reads[-2:] == [0, 1]
     assert metrics.prefill_wall_s > 0 and metrics.decode_wall_s > 0
+
+
+def test_albatross_gpu_layer_cache_skips_provider_reads_after_fill():
+    class Target:
+        prefill_chunk_tokens = 1
+        gpu_cache_limit_bytes = 64
+        gpu_cache_bytes = 0
+
+        def __init__(self):
+            self.cache = {}
+
+        def zero_state(self):
+            return []
+
+        def encode(self, text):
+            return [int(token) for token in text]
+
+        def embed(self, token_id, global_tensors):
+            return [token_id]
+
+        def forward_layer(self, layer_id, x, state, weights):
+            value = weights.get("weight")
+            if layer_id not in self.cache and self.gpu_cache_bytes + value.numel() * value.element_size() <= self.gpu_cache_limit_bytes:
+                self.cache[layer_id] = weights
+                self.gpu_cache_bytes += value.numel() * value.element_size()
+            return x, state
+
+        def get_cached_layer(self, layer_id):
+            return self.cache.get(layer_id)
+
+        def logits(self, x, global_tensors):
+            return torch.arange(5, dtype=torch.float16)
+
+    class Provider:
+        def __init__(self):
+            self.reads = []
+
+        def load_layer_tensors_dense(self, entries):
+            self.reads.append(entries[0])
+            return {"weight": torch.ones(8, dtype=torch.float16)}
+
+        def prefetch_layer(self, entries):
+            pass
+
+    backend = AlbatrossBackend()
+    target = Target()
+    backend._adapter = _AlbatrossAdapter(target, metadata={}, device="cpu")
+    backend._globals = {"emb.weight": None, "head.weight": None}
+    backend._layer_entries = {0: [0], 1: [1]}
+    backend._torch = SimpleNamespace(cuda=SimpleNamespace(
+        current_stream=lambda device: SimpleNamespace(synchronize=lambda: None)
+    ))
+    provider = Provider()
+    metrics = MetricsCollector()
+    state = backend.prefill_text("12", provider, metrics)
+    assert provider.reads == [0, 1]
+    backend.decode_greedy(state, provider, 2, metrics)
+    assert provider.reads == [0, 1]
+    assert target.gpu_cache_bytes == 32
+    assert set(target.cache) == {0, 1}

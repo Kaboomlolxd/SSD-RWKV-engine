@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import os
+from threading import Lock
 
 import torch
 
@@ -19,6 +21,8 @@ _DTYPE_MAP = {
 # Precomputed element sizes for each supported dtype (avoids creating a
 # 0-element tensor on every ``tensor_from_bytes`` call just to read
 # ``element_size()`` — that was a hot-path allocation).
+_PINNED_H2D_LOCK = Lock()
+_PENDING_PINNED_SLABS: list[tuple[torch.cuda.Event, torch.Tensor]] = []
 _DTYPE_ELEM_SIZE: dict[torch.dtype, int] = {
     dt: torch.empty(0, dtype=dt).element_size() for dt in _DTYPE_MAP.values()
 }
@@ -29,6 +33,29 @@ def dtype_from_entry(entry: TensorEntry) -> torch.dtype:
     if dt is None:
         raise ValueError(f"unsupported tensor dtype in manifest: {entry.dtype}")
     return dt
+
+
+def _upload_cuda_slab(source: bytes | bytearray | memoryview, device: torch.device) -> torch.Tensor:
+    pinned = os.environ.get("RWKV_CUDA_PINNED_SLAB", "0").strip().lower()
+    if device.type != "cuda" or pinned not in ("1", "true", "on", "yes"):
+        return torch.frombuffer(source, dtype=torch.uint8).to(device=device)
+
+    host = torch.frombuffer(source, dtype=torch.uint8).pin_memory()
+    stream = torch.cuda.current_stream(device)
+    slab = host.to(device=device, non_blocking=True)
+    event = torch.cuda.Event(blocking=False)
+    event.record(stream)
+    with _PINNED_H2D_LOCK:
+        remaining = []
+        for pending_event, pending_host in _PENDING_PINNED_SLABS:
+            if not pending_event.query():
+                remaining.append((pending_event, pending_host))
+        remaining.append((event, host))
+        while len(remaining) > 8:
+            old_event, _ = remaining.pop(0)
+            old_event.synchronize()
+        _PENDING_PINNED_SLABS[:] = remaining
+    return slab
 
 
 def raw_layer_to_device(
@@ -61,7 +88,7 @@ def raw_layer_to_device(
         return None
     view = memoryview(data)
     source = bytearray(view) if view.readonly else view
-    slab = torch.frombuffer(source, dtype=torch.uint8).to(device=device)
+    slab = _upload_cuda_slab(source, device)
     return {
         entry.name: slab[start:stop].view(dtype).reshape(entry.shape)
         for start, stop, entry, dtype in layout

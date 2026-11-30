@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from dataclasses import dataclass
 import importlib.util
 import os
@@ -86,6 +87,16 @@ class Albatross2607:
         self.upstream = upstream
         self.device = device
         self.wkv_mode = mode
+        try:
+            self.gpu_cache_limit_bytes = max(
+                0, int(os.environ.get("RWKV_ALBATROSS_GPU_CACHE_BYTES", "0"))
+            )
+        except ValueError as exc:
+            raise BackendNotAvailableError(
+                "RWKV_ALBATROSS_GPU_CACHE_BYTES must be a non-negative integer"
+            ) from exc
+        self._gpu_layer_cache: OrderedDict[int, dict[str, torch.Tensor]] = OrderedDict()
+        self.gpu_cache_bytes = 0
         # The upstream constructor loads an entire checkpoint. The reused
         # kernel dispatch methods only need z, which is bound per operation.
         self.runner = object.__new__(upstream.RWKV7)
@@ -142,6 +153,22 @@ class Albatross2607:
                 result[name + ".t"] = value.T.contiguous()
         return result
 
+    def get_cached_layer(self, layer_id: int) -> dict[str, torch.Tensor] | None:
+        return self._gpu_layer_cache.get(int(layer_id))
+
+    def _retain_layer(self, layer_id: int, weights: dict[str, torch.Tensor]) -> None:
+        if self.gpu_cache_limit_bytes <= self.gpu_cache_bytes:
+            return
+        storages = {}
+        for tensor in weights.values():
+            storage = tensor.untyped_storage()
+            storages[storage.data_ptr()] = storage.nbytes()
+        size_bytes = sum(storages.values())
+        if size_bytes == 0 or self.gpu_cache_bytes + size_bytes > self.gpu_cache_limit_bytes:
+            return
+        self._gpu_layer_cache[int(layer_id)] = weights
+        self.gpu_cache_bytes += size_bytes
+
     @torch.inference_mode()
     def forward_layer(self, layer_id: int, x: _Activation, state: list[torch.Tensor],
                       weights: dict[str, torch.Tensor]) -> tuple[_Activation, list[torch.Tensor]]:
@@ -150,7 +177,11 @@ class Albatross2607:
 
     def _forward_layer(self, layer_id, activation, state, weights):
         runner = self.runner
-        runner.z = z = self._prepare_block(weights)
+        z = self.get_cached_layer(layer_id)
+        retain_after_forward = z is None and self.gpu_cache_limit_bytes > self.gpu_cache_bytes
+        if z is None:
+            z = self._prepare_block(weights)
+        runner.z = z
         try:
             prefix = f"blocks.{layer_id}."
             x = activation.hidden
@@ -190,6 +221,8 @@ class Albatross2607:
                 ffn = runner.cmix(normalized, shift[layer_id], prefix + "ffn.", path)
             if layer_id + 1 == self.upstream.L:
                 torch.ops.rwkv7_v3a_ops.advance_i32(elapsed, x.shape[1])
+            if retain_after_forward:
+                self._retain_layer(layer_id, z)
             return _Activation(x, path, ffn, first_value), state
         finally:
             runner.z = {}

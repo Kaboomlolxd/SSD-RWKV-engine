@@ -91,9 +91,13 @@ builds a raw RWKV-7 pack and verifies CUDA, finite logits, and reads through
 the pack provider before collecting performance results. Run the default
 0.1B model first. Use `MODEL_SIZE = "13.3B"` to stream a pinned checkpoint
 larger than an L4's 23.7 GB of VRAM. The checkpoint and pack need about
-55 GB of runtime disk. The report includes a warm streaming baseline and
-trace, a cold baseline, and an optional HTTP trace. The upstream resident
-comparison runs only if the checkpoint file fits in GPU memory.
+55 GB of runtime disk. The report includes a warm strict-streaming baseline and
+trace, a pinned-host slab transfer profile, an optional bounded prepared-layer GPU-cache profile, a
+cold baseline, and an optional HTTP trace. Each optimization profile disables
+the other optimization so its effect can be isolated. The upstream resident
+comparison runs only if the checkpoint file fits in GPU memory. The report
+compares greedy token IDs and decode rate with strict streaming and records the
+cache's actual retained bytes.
 
 To reproduce the inference profiles on Linux with an existing pack, complete
 the [Albatross setup](../docs/BACKENDS.md#nvidia-albatross) and run from the
@@ -112,6 +116,18 @@ python bench/profile_inference.py --pack ./rwkv7-cuda.pack \
   --mode streaming --io-backend pread --warmup 1 --baseline-runs 3 --tokens 4 \
   --cold-pack --skip-python --skip-torch --report tmp/albatross-cold.json
 ```
+
+Run the pinned-slab profile separately with caching disabled:
+
+```bash
+RWKV_CUDA_PINNED_SLAB=1 python bench/profile_inference.py --pack ./rwkv7-cuda.pack \
+  --backend albatross --device cuda --strategy 'cuda fp16' \
+  --mode streaming --io-backend pread --warmup 1 --baseline-runs 3 --tokens 4 \
+  --deep --io-detail --report tmp/albatross-pinned.json \
+  --timeline tmp/albatross-pinned.trace.json
+```
+
+To measure only the bounded prepared-layer cache, unset `RWKV_CUDA_PINNED_SLAB` and set `RWKV_ALBATROSS_GPU_CACHE_BYTES` to a byte limit, for example `2147483648` for 2 GiB. Keep the same prompt, token count, warmup, profiler settings, GPU, and pack as the strict-streaming baseline.
 
 - Compare synchronized baseline wall time, prefill/decode time, and decode
   tokens per second. Keep the GPU, pack hash, prompt, output length, paging

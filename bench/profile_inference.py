@@ -553,6 +553,7 @@ def main():
             report["provider_prepare_s"] = time.perf_counter() - started
             report["albatross_variant"] = engine.backend.variant
             report["albatross_wkv_mode"] = engine.backend.wkv_mode
+            report["albatross_gpu_cache_limit_bytes"] = engine.backend._adapter.gpu_cache_limit_bytes
         if provider is not None:
             report["raw_accelerator_slab"] = provider._raw_accelerator_slab
             report["raw_accelerator_slab_max_bytes"] = provider._raw_accelerator_slab_max_bytes
@@ -569,6 +570,8 @@ def main():
                 evict_pack_pages(engine.manifest.shard_files or [engine.manifest.weights_path])
             before = linux_read_bytes() if sys.platform == "linux" else None
             row = request(engine, args, sync, read_disk)
+            if config.backend == "albatross":
+                row["albatross_gpu_cache_bytes"] = engine.backend._adapter.gpu_cache_bytes
             if before is not None:
                 after = linux_read_bytes()
                 if after is not None:

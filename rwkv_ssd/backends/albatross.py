@@ -418,6 +418,18 @@ class _AlbatrossAdapter:
             ((int(token_id), globals_), (globals_, int(token_id)), (int(token_id), globals_["emb.weight"]), (int(token_id),)),
         )
 
+    def get_cached_layer(self, layer_id: int) -> dict[str, Any] | None:
+        cached = getattr(self.target, "get_cached_layer", None)
+        return cached(int(layer_id)) if callable(cached) else None
+
+    @property
+    def gpu_cache_bytes(self) -> int:
+        return int(getattr(self.target, "gpu_cache_bytes", 0))
+
+    @property
+    def gpu_cache_limit_bytes(self) -> int:
+        return int(getattr(self.target, "gpu_cache_limit_bytes", 0))
+
     def embed_tokens(self, token_ids: list[int], globals_: dict[str, Any]) -> Any:
         return self._invoke(
             self._embed_tokens,
@@ -956,9 +968,14 @@ class AlbatrossBackend(PackBackend):
             if control is not None:
                 control.check()
             entries = self._layer_entries[layer_id]
-            if layer_id + 1 in self._layer_entries:
+            layer_tensors = self._adapter.get_cached_layer(layer_id)
+            if (
+                layer_id + 1 in self._layer_entries
+                and self._adapter.get_cached_layer(layer_id + 1) is None
+            ):
                 provider.prefetch_layer(self._layer_entries[layer_id + 1])
-            layer_tensors = provider.load_layer_tensors_dense(entries)
+            if layer_tensors is None:
+                layer_tensors = provider.load_layer_tensors_dense(entries)
             started = time.perf_counter()
             x, state = self._adapter.forward_layer(
                 layer_id, x, state, layer_tensors, self._globals
